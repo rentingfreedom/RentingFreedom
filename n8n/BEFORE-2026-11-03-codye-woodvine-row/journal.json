@@ -1,0 +1,32 @@
+{
+  "written_at": "2026-11-03T13:38:34.533Z",
+  "person": {
+    "id": "3059",
+    "name": "Codye Webb",
+    "stage": "Potential Tenant with Applications",
+    "phone": "2565481908",
+    "email": "codyewebb@yahoo.com"
+  },
+  "property": {
+    "address": "107 Woodvine Way",
+    "key": "107-woodvine-way",
+    "row": 82,
+    "status": "vacant"
+  },
+  "verified": false,
+  "appended": {
+    "person_id": "3059",
+    "property_key": "107-woodvine-way",
+    "cal_link": "cal.com/rentingfreedom/107-woodvine-way",
+    "inquired_at": "2026-11-03T13:38:34.524Z",
+    "link_sent": "FALSE",
+    "link_sent_at": "",
+    "source": "Zillow Rental Application",
+    "event_id": "application-1a19e129b0e15889",
+    "property_address": "107 Woodvine Way",
+    "match_status": "matched",
+    "phone": "2565481908",
+    "email": "codyewebb@yahoo.com",
+    "alert_sent": ""
+  }
+}

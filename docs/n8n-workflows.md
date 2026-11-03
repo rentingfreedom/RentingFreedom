@@ -1049,6 +1049,46 @@ node scripts/n8n-fix-zillow-applicant-name-parse.mjs [--apply] [--revert --apply
 ```
 Backups `n8n/BEFORE-zillow-subject-fix/`, `n8n/BEFORE-zillow-applicant-name-fix/`.
 
+### Zillow dropped the period after the address — `ZILLOW_NO_PERIOD_MARKER` (2026-10-29, APPLIED)
+
+The snippet went from `"<Name> completed an application for 107 Woodvine Way. Zillow Rentals…"`
+to `"…107 Woodvine Way Zillow Rentals…"`. The anchored name regex required that `.`, and the
+fallback cannot help because the snippet is truncated before its comma, so **every application
+became `no_address_or_name_parsed`**: a parse-failed alert and nothing else. First hit
+execution 76758 (Stacey + Charles Frierson, both repeat applicants already processed 10/25–26).
+The address now ends at `. `, ` Zillow Rentals` or end of line; the name half is unchanged.
+
+> **Every verifier case fed `textPlain`, which the real trigger never emits**, so they all
+> stayed green through this. `zillow-flow-verify.mjs` Case E now uses real `Subject` +
+> `snippet` shapes in both formats, and was confirmed red (9) against the unpatched code.
+> Same lesson as the 2026-08-07 parsing bugs. Also the first observed **two-emails-in-one-poll**;
+> the loop handled it correctly.
+
+```bash
+node scripts/n8n-fix-zillow-application-no-period.mjs [--apply] [--revert --apply]
+```
+Backup `n8n/BEFORE-zillow-application-no-period/`. **Observed working 2026-11-02** (Savannah
+Wheatley, Christopher Copeland, executions 80839–80861).
+
+### An all-lowercase name became "Duke Ln …" — `ZILLOW_LOWERCASE_NAME_MARKER` (2026-11-03, APPLIED)
+
+Codye Webb (3059) typed `codye webb`. Both name regexes required `[A-Z]`; the anchored one
+failed, and the **unanchored** fallback started at the first capital anywhere — the "D" of
+`103 Duke Ln` — so FUB got firstName `Duke` and he was texted "Hi Duke" (exec 81043). His
+second email (107 Woodvine, exec 80866) was truncated before the comma and parse-failed, so
+it got **no Inquiries row**. Fix: any first letter; fallback anchored to line start or
+`Great news! ` with no `,`/`!` in the name; an all-lowercase name is title-cased (mixed case
+untouched); a >6-word "name" is rejected into the parse-failed alert rather than a garbage
+FUB person. Case E now replays both real snippets (red against the unpatched code, 6).
+
+```bash
+node scripts/n8n-fix-zillow-applicant-lowercase-name.mjs [--apply] [--revert --apply]   # self-tests 10 shapes
+node scripts/_oneoff-2026-11-03-codye-woodvine-row.mjs [--apply]   # the missing Woodvine row
+```
+Backup `n8n/BEFORE-zillow-applicant-lowercase-name/`. Applied 2026-11-03, `active=true`,
+`errorWorkflow` intact; zillow-flow, application-alert-cc (63), application-inquiry-row (64)
+and application-review-task (86) verifiers all pass. **Not yet observed on a real email.**
+
 > **Process gotcha.** The first `--apply` was silently clobbered: the n8n editor tab was
 > open from before the fix, and pinning test data made the editor autosave the **entire
 > workflow** from its stale in-memory copy — also adding `"binaryMode": "separate"` to
@@ -1067,8 +1107,9 @@ Live-verified: person/note creation in the intended stage, the parsing regexes a
 the real captured email, the append mapping, `?name=` dedup both ways, the full
 new-applicant branch including a real Twilio send, the Gmail Trigger against six real
 applications, and the **existing-match branch end to end** (execution 28417, Omisha
-Burns) — unexercised since 2026-08-07. **Multi-email-per-poll is still not observed** and
-genuinely open.
+Burns) — unexercised since 2026-08-07. **Multi-email-per-poll was first observed
+2026-10-29** (execution 76758, two emails, two items, each handled independently) — but both
+failed parsing, so the downstream branches have still only ever seen one item per poll.
 
 > **An existing-match does NOT move the person's stage** — by design, it never silently
 > overwrites. So an applicant matched to someone in an untracked stage stays there, the

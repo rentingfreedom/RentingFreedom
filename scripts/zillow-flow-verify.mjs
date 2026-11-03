@@ -277,6 +277,80 @@ console.log("─".repeat(72));
   console.log("  → would route to \"Should Process?\" → FUB - Search Existing Person, like any applicant");
 }
 
+// ─── Case E: the REAL Gmail Trigger shape — subject + snippet, no textPlain ──
+// Every case above feeds `textPlain`, which the real Gmail Trigger never emits;
+// the parser only ever sees Gmail's `snippet`. Zillow changed that snippet on
+// 2026-10-29 (no "." after the address) and every application failed to parse
+// while all the cases above stayed green. These are the real snippets, both
+// formats. ZILLOW_NO_PERIOD_MARKER.
+console.log("\n" + "─".repeat(72));
+console.log("Case E — real Gmail snippet shapes (Subject + snippet, no textPlain)");
+console.log("─".repeat(72));
+{
+  const props = [{ street_address: "107 Woodvine Way", property_key: "107-woodvine-way" }];
+  const snippetEmail = (id, address, snippet) => ({
+    id,
+    Subject: `You have a new rental application for ${address}!`,
+    snippet,
+  });
+  const cases = [
+    ["with period (pre-2026-10-29, exec 72557)", "Stacey Frierson",
+      "Stacey Frierson completed an application for 107 Woodvine Way. Zillow Rentals Zillow Rentals Application received Hi Renting, Great news! Stacey Frierson has completed their rental application for 107"],
+    ["NO period (2026-10-29, exec 76758)", "Stacey Frierson",
+      "Stacey Frierson completed an application for 107 Woodvine Way Zillow Rentals Zillow Rentals Application received Hi Renting, Great news! Stacey Frierson has completed their rental application for 107"],
+    ["NO period, lowercase surname (exec 76758)", "Charles frierson",
+      "Charles frierson completed an application for 107 Woodvine Way Zillow Rentals Zillow Rentals Application received Hi Renting, Great news! Charles frierson has completed their rental application for 107"],
+  ];
+  cases.forEach(([label, name, snippet], i) => {
+    const out = runParse(parseCode, {
+      emails: [snippetEmail(`real-snippet-${i}`, "107 Woodvine Way", snippet)],
+      properties: props, settings: settingsRows, appRows: [],
+    });
+    const j = out[0].json;
+    console.log(`\n  ${label}`);
+    expect("skip", j.skip, false);
+    expect("applicant_name", j.applicant_name, name);
+    expect("property_address", j.property_address, "107 Woodvine Way");
+    expect("match_status", j.match_status, "matched");
+  });
+
+  // Both emails arrived in ONE poll on 2026-10-29 — the first multi-email poll
+  // observed. Each must come out as its own item, in order.
+  const both = runParse(parseCode, {
+    emails: cases.slice(1).map(([, , snippet], i) => snippetEmail(`real-batch-${i}`, "107 Woodvine Way", snippet)),
+    properties: props, settings: settingsRows, appRows: [],
+  });
+  console.log("\n  two emails in one poll");
+  expect("item count", both.length, 2);
+  expect("names, in order", both.map((x) => x.json.applicant_name), ["Stacey Frierson", "Charles frierson"]);
+
+  // ZILLOW_LOWERCASE_NAME_MARKER: Codye Webb typed his name all lower case
+  // (2026-11-02). The capital-only regexes produced firstName "Duke" for one
+  // email (exec 80877) and a parse failure for the other (exec 80866).
+  const lcProps = [
+    { street_address: "103 Duke Ln", property_key: "103-duke-ln" },
+    { street_address: "107 Woodvine Way", property_key: "107-woodvine-way" },
+  ];
+  const lcCases = [
+    ["all-lowercase name, 103 Duke Ln (exec 80877)", "103 Duke Ln", "103-duke-ln",
+      "codye webb completed an application for 103 Duke Ln Zillow Rentals Zillow Rentals Application received Hi Renting, Great news! codye webb has completed their rental application for 103 Duke Ln,"],
+    ["all-lowercase name, 107 Woodvine Way (exec 80866)", "107 Woodvine Way", "107-woodvine-way",
+      "codye webb completed an application for 107 Woodvine Way Zillow Rentals Zillow Rentals Application received Hi Renting, Great news! codye webb has completed their rental application for 107 Woodvine"],
+  ];
+  lcCases.forEach(([label, address, key, snippet], i) => {
+    const out = runParse(parseCode, {
+      emails: [snippetEmail(`real-lc-${i}`, address, snippet)],
+      properties: lcProps, settings: settingsRows, appRows: [],
+    });
+    const j = out[0].json;
+    console.log(`\n  ${label}`);
+    expect("skip", j.skip, false);
+    expect("applicant_name (title-cased)", j.applicant_name, "Codye Webb");
+    expect("first_name", j.first_name, "Codye");
+    expect("property_key", j.property_key, key);
+  });
+}
+
 // ─── Wiring: confirm the IF-node graph actually routes where the code assumes ──
 console.log("\n" + "─".repeat(72));
 console.log("Node-graph wiring (read directly from the live workflow JSON)");
