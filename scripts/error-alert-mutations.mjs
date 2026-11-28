@@ -43,10 +43,11 @@ const DIR = resolve(__dirname, "../node_modules/.cache/error-alert-mutations");
 const FILES = {
   alert: `${DIR}/Build Failure Alert.js`,
   recovery: `${DIR}/Check Recovery.js`,
+  email: `${DIR}/Build Alert Email.js`,
 };
 
-const { BUILD_ALERT_JS, RECOVERY_JS } = await import("./n8n-create-error-workflow.mjs");
-const BASE = { alert: BUILD_ALERT_JS, recovery: RECOVERY_JS };
+const { BUILD_ALERT_JS, RECOVERY_JS, EMAIL_JS } = await import("./n8n-create-error-workflow.mjs");
+const BASE = { alert: BUILD_ALERT_JS, recovery: RECOVERY_JS, email: EMAIL_JS };
 
 if (!BUILD_ALERT_JS.includes("TRIGGER_CONFIRM_SPAN_MS") || !RECOVERY_JS?.includes("RECOVERY_MARKER")) {
   console.error("The builder carries no outage-span gate or no all-clear node — nothing to mutate.");
@@ -88,6 +89,19 @@ const MUTATIONS = [
                      "// this node re-send the all-clear on every tick.\n")],
   ["M12 the all-clear claims the problem was FIXED", "recovery",
     (s) => s.replace("'RF AUTOMATION ALL CLEAR\\n'", "'RF AUTOMATION ALL CLEAR - fixed\\n'")],
+  // ALERT_EMAIL_MARKER (M13–M16)
+  ["M13 one email PER SMS RECIPIENT instead of one per alert", "email",
+    (s) => s.replace("const d = items[0];\nif (!d) return [];",
+                     "const d = items[0];\nif (!d) return [];\nif (items.length > 1) return items.map(() => rfAlertEmail({ type: 'execution_failure', key: 'dup', lines: [] }));")],
+  ["M14 the subject key drops the execution id", "email",
+    (s) => s.replace("String(d.workflow_id || 'unknown') + ' exec ' + String(d.failed_execution_id || 'unknown');",
+                     "String(d.workflow_id || 'unknown');")],
+  ["M15 the JSON block is not emitted", "email",
+    (s) => s.replace("rfWrapSafeJson(payload),", "'(omitted)',")],
+  ["M16 the stack is dropped from the alert data", "alert",
+    (s) => s.replace("error_stack: String(errObj.stack ?? '')", "error_stack: String('')")],
+  ["M17 JSON spaces are not escaped (Gmail's wrap breaks JSON.parse)", "email",
+    (s) => s.replace("rfWrapSafeJson(payload),", "JSON.stringify(payload, null, 2),")],
 ];
 
 // This verifier's two summary lines are "✓ N assertions passed, 0 failures."

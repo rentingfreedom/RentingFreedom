@@ -415,6 +415,23 @@ person-lookup node was audited and is clean.
 `node scripts/n8n-fix-inquiry-person-lookup.mjs [--apply] [--revert --apply]`, backup
 `n8n/BEFORE-inquiry-person-lookup-fix/`. Post-mortem: `docs/n8n-history.md`, gotcha 17.
 
+### "Point" didn't match "Pt" — `ADDRESS_SUFFIX_FOLD_MARKER` (2026-11-08, APPLIED)
+
+Six Zillow applications for `105 Kitridge Point` (10/02–10/23) were recorded `unmatched`
+although Properties has `105 Kitridge Pt`: `normalizeAddress` strips a fixed suffix list
+and point/pt wasn't on it. It now **folds** point→pt, parkway→pkwy, trail→trl, cove→cv,
+landing→lndg first (the pairs in `src/lib/doorloop/address-matcher.mjs`). Folded, never
+stripped, so a name word like "Sandy Point" is kept. The identical line lives in
+`Parse & Resolve Application` (Zillow) and `Resolve Inquiry`; the verifier asserts they
+match. At apply: 0 new Properties collisions, and the only historical address whose match
+changes is Kitridge. Not backfilled: the house leased 10/28 and all six were rejected.
+
+```bash
+node scripts/n8n-fix-address-suffix-fold.mjs [--apply] [--revert --apply]
+node scripts/address-suffix-fold-verify.mjs                 # 18 assertions, incl. live impact
+```
+Backup `n8n/BEFORE-address-suffix-fold/`. **Not yet observed on a real inquiry.**
+
 ### Append-race fix — verify-and-retry (2026-08-05)
 
 Two inquiry events ~800ms apart produced only **one row**, and a lost row here means the
@@ -658,8 +675,8 @@ last-10 — so two presses, two rows, or a duplicate FUB record cannot double-se
 node scripts/identity-restart-setup.mjs [--apply]                     # the source column
 node scripts/n8n-add-identity-restart-ladder.mjs [--apply] [--revert --apply] [--emit-js <dir>]
 node scripts/n8n-create-identity-restart.mjs [--apply] [--update --apply] [--activate --apply]
-node scripts/identity-restart-verify.mjs [--live]                     # 69 assertions
-node scripts/identity-restart-mutations.mjs                           # 21 mutations
+node scripts/identity-restart-verify.mjs [--live]                     # 73 assertions
+node scripts/identity-restart-mutations.mjs                           # 23 mutations
 node scripts/identity-reminders-verify.mjs [--js <dir>]               # section 6 is the ladder
 ```
 Backup `n8n/BEFORE-identity-restart-ladder/`. **Live-verified:** auth (403/403), an
@@ -668,6 +685,31 @@ Stripe never called). **The SEND path is NOT live-verified** — every test cont
 Andrew's phone, which already has verified rows, so none can pass the guards. The first
 real press is the live test: watch for the SMS, the FUB note, the `manual_restart` row,
 and reminder #1 at the next 10am ET.
+
+### A restart-minted verification died in the sweep — `RESTART_REPLAY_BODY_MARKER` (2026-11-12, APPLIED)
+
+**`Identity_Verifications.original_webhook_body` is not a log field — it is a replay
+payload.** The Result Handler's `Trigger Cal Link SMS Workflow` re-POSTs it **verbatim**
+to the sweep, whose `FUB - Get Person` reads `body.uri`. `Log Restart Row` wrote
+`{"restarted_by": …}`, so a lead who verified on a restart session hit
+`Invalid URL: &fields=allFields` and got nothing: Kiyla Bolger (3087), exec 91710. It
+**spread**: `Find Due Reminders` copies `latest.original_webhook_body` into every reminder
+row, so days 1–4 of a restart ladder carried it too (9 rows at fix time; all but 3087's on
+Stripe sessions past their 48h life, so not re-triggerable). Now
+`{"uri":"https://api.followupboss.com/v1/people?id=<id>"}` (the Gate rows' shape); the
+actor is still in the FUB note and the dashboard audit log. No Response Follow-Up never
+reads the column. **Any new writer of an Identity_Verifications row must store a `uri`.**
+
+```bash
+node scripts/n8n-fix-restart-replay-body.mjs [--apply] [--revert --apply]   # string shared with the builder
+node scripts/_oneoff-2026-11-12-kiyla-replay.mjs [--apply]                 # the 3087 repair
+```
+Backup `n8n/BEFORE-restart-replay-body/`; verifier section F (red against the pre-fix
+node), mutations M22/M23. **3087 repaired 2026-11-12, exec 91731**: one SMS + one email.
+She held **two** unsent Inquiries rows for one property (events 2300, 2326) and the sweep
+**does not dedupe within a run**, so the older row was stamped `skipped_duplicate` first
+(journal `n8n/BEFORE-2026-11-12-kiyla-replay/`). That within-run gap is open: a re-inquiry
+on the same property before the link is sent produces a double send.
 
 ### `Log to Identity Verifications` fails AFTER the SMS — the record can be lost
 
@@ -682,6 +724,30 @@ workflow, and `already_sent` won't block a duplicate later. Observed live 2026-0
 > alert, or write the row *before* the send. Not changed unilaterally — reordering the
 > send is a behaviour change to the most critical path in the system. The 2026-08-31
 > fan-out fix removed the usual *cause*.
+
+### Failed-ID SMS went to "+<10 digits>" — `RESULT_HANDLER_PHONE_MARKER` (2026-11-05, APPLIED)
+
+**`Identity_Verifications.phone` has two shapes by writer.** The Gate logs `+1…` (Sheets
+keeps 11 digits); Identity Reminders and Identity Restart log the **raw FUB phone** (10
+digits). Live 2026-11-05: 274/274 Gate rows 11-digit, 511/511 reminder/restart rows 10.
+The Result Handler's `Find Verification Row` only prefixed `+`, so any **failed** Stripe
+result on a reminder- or restart-minted session sent to an invalid number (Twilio 21211).
+First hit: Alondra Perez Garcia (3062), exec 83600 — she was never told. The verified path
+never reads the phone and was unaffected. **Any new reader of that column must normalise.**
+
+- `Find Verification Row`: digits only, 10 → `+1`, else `+`, empty stays empty (the
+  Gate's formula).
+- `Send Failed SMS`: `onError: continueRegularOutput`, so `Update Verification Row -
+  Failed` still runs. Before, the row stayed `pending` and the reminders kept texting.
+- New terminal `Assert Failed SMS Sent` **throws** if the send errored. Without it, onError
+  would turn an untold lead into a green execution that never pages anyone.
+
+```bash
+node scripts/n8n-fix-result-handler-phone.mjs [--apply] [--revert --apply]
+node scripts/result-handler-phone-verify.mjs [--simulate] [--from <wf.json>]   # 21 assertions
+```
+Backup `n8n/BEFORE-result-handler-phone/`; the verifier is red (11) against it. **Not
+yet observed on a real failed result.**
 
 ### Verification is not coupled to deliverability — leads can be asked to verify for nothing
 
@@ -1858,11 +1924,15 @@ node scripts/n8n-add-property-leased-task.mjs [--apply] [--revert --apply] [--em
 node scripts/property-leased-task-verify.mjs [--js <dir>]     # 26 live (16 with --js)
 ```
 Backup `n8n/BEFORE-property-leased-task/`. Applied 2026-10-28; ET-date and id checks
-confirmed red under mutation. **Live-tested 2026-10-28**, execution 75243: test contact 2652 with no phone or email, so only the task branch ran. FUB task 10741 was created on Nicole, Follow Up, due the ET date, then deleted. D(c): **interim
-copy live 2026-10-28** ("...has been leased. Someone from our team will be reaching out to
-discuss other options."), `node scripts/property-leased-interim-copy.mjs [--apply] [--revert --apply]`,
-old values in `n8n/BEFORE-property-leased-interim-copy/`. The client's final wording replaces
-`property_leased_sms_template` / `_email_body` in Settings when it arrives.
+confirmed red under mutation. **Live-tested 2026-10-28**, execution 75243: test contact 2652 with no phone or email, so only the task branch ran. FUB task 10741 was created on Nicole, Follow Up, due the ET date, then deleted. D(c): **Nicole's final copy
+live 2026-11-02** ("Thank you for your interest! Unfortunately, the home you inquired about
+is no longer available. ... current listings here: https://www.rentingfreedom.com/listings
+..."), SMS and email alike. Her text has no address and no "someone will reach out" line.
+We kept the `Hi {{first_name}},` greeting and the cancel note for booked leads only, after
+"no longer available." Plain ASCII, so it stays GSM-7, but it is now ~4 SMS segments.
+`node scripts/property-leased-interim-copy.mjs [--apply] [--revert --apply]`. The backup in
+`n8n/BEFORE-property-leased-interim-copy/` holds the pre-10-28 copy, so `--revert` goes back
+to that, not to the interim text.
 
 ## Per-category booking notifications (B, built 2026-09-01, APPLIED)
 
@@ -2143,6 +2213,35 @@ pins it (red against the pre-fix code); the 5 two-window mutations, lockbox-park
 and rejection-cancel (73) still pass. **If the `.first()` references are ever rewritten
 to `.item`, this can be lifted** — and the A-2 gate must move with them.
 
+> **One-per-tick turned a failing row into a queue blocker** — a failed send leaves the
+> row ready (no stamp, straight to `Loop Back`), so if it is the soonest it is picked
+> every tick. Fired 2026-11-02, see below. Phoneless rows are now excluded; **any
+> other permanently-failing row still blocks** (a 10-digit number Twilio rejects, a
+> Populife outage). Scoped, not built: `docs/scope-dispatch-queue-failures.md`.
+
+### Phoneless showings are not dispatched — `DISPATCH_SKIP_PHONELESS_MARKER` (2026-11-02, APPLIED)
+
+Garrett Kaplan (no `person_phone`, bare link) headed the queue from T-2h to his
+showing, minting ~20 Populife codes and failing Twilio every tick, while **Aneisa
+Langston (3044)** waited behind him: both her windows were starved and her code went
+out 30 min before her showing (executions 80550–80645; `docs/n8n-history.md`).
+
+`Find Ready Showings` now skips a due row whose `person_phone` has under 10 digits,
+logged as `[dispatch-skip-phoneless]`. **The predicate is the sweep's `hasUsablePhone`
+verbatim** (`NO_PHONE_ALERT_MARKER`), so every skipped row is one staff are texted
+about, and again as `no_code_sent` once it passes — skipping is never silent. A phone
+added to the Showings row by hand makes it ready on the next tick. The builder refuses
+if `Build SMS (Cron)` stops sending to `row.person_phone`. **Keep the two predicates
+identical**: a row this skips that the sweep does not flag is a silent no-code.
+
+```bash
+node scripts/n8n-dispatch-skip-phoneless.mjs [--apply] [--revert --apply] [--emit-js <dir>]
+```
+Backup `n8n/BEFORE-dispatch-skip-phoneless/`. Two-window verifier A12–A18 (A13 replays
+the incident; red against the pre-fix code), mutations M6/M7. Fixture rows in that
+verifier and lockbox-park D3/D4 now carry a phone — without one, D3 would pass for
+the wrong reason.
+
 ### Two-window access codes — `ACCESS_CODE_TWO_WINDOW_MARKER` (item 3, 2026-09-28)
 
 Client decision 2026-09-28: the door code goes out at **T-2h AND T-1h** before a
@@ -2211,7 +2310,7 @@ node scripts/showings-add-two-window-codes.mjs [--apply]                        
 node scripts/n8n-add-two-window-access-codes-booking-handler.mjs [--apply] [--revert --apply]
 node scripts/n8n-add-two-window-access-codes-access-dispatch.mjs [--apply] [--revert --apply]
 node scripts/n8n-add-showing-code-timing-note.mjs [--apply] [--revert --apply]     # item 2, confirmation email
-node scripts/two-window-access-codes-verify.mjs [--js <dir>]      # 39 assertions (24 without the graph)
+node scripts/two-window-access-codes-verify.mjs [--js <dir>]      # 47 assertions (32 without the graph)
 node scripts/two-window-access-codes-mutations.mjs                # 5 mutations, proves the above
 ```
 Backups `n8n/BEFORE-two-window-access-codes-booking-handler/`,
@@ -3338,8 +3437,8 @@ alert, which is the correct direction for an alarm.
 ```bash
 node scripts/n8n-create-error-workflow.mjs [--apply] [--update-code --apply] [--delete <id>] [--emit-js <dir>]
 node scripts/n8n-attach-error-workflow.mjs [--apply] [--revert --apply] [--only <id>] [--include-inactive]
-node scripts/error-workflow-verify.mjs [--local] [--js <dir>]   # 83 assertions (63 without the live graph)
-node scripts/error-alert-mutations.mjs                          # 12 mutations, proves the above
+node scripts/error-workflow-verify.mjs [--local] [--js <dir>]   # 111 assertions (84 without the live graph)
+node scripts/error-alert-mutations.mjs                          # 17 mutations, proves the above
 ```
 Backups `n8n/BEFORE-error-workflow-attach/` (full pre-change JSON per workflow),
 `n8n/BEFORE-error-alert-recovery/` (the alerter before the 2026-10-22 change).
@@ -3484,6 +3583,82 @@ Backup `n8n/BEFORE-no-phone-alert/` (`--revert` restores `original-find-missed.j
 `errorWorkflow` intact. Section E was confirmed red against the unpatched code. **Not yet
 observed on a real booking.** `missed-code-sweep-verify.mjs` A10 ("sweep is NOT active")
 has been stale since the sweep was activated 2026-09-15 and fails; not a regression.
+
+## Alert emails + Claude triage — `ALERT_EMAIL_MARKER` (2026-11-04, APPLIED)
+
+Every staff-alert SMS is now **also emailed to `andrew@compoundconsulting.ai`**, with the
+detail an SMS cannot hold, and a scheduled Claude task triages those emails every 30
+minutes and pushes a notification **only for system faults**. Asked for after the
+2026-11 MISSED ACCESS CODE texts turned out to be operator/data issues, not bugs.
+Scope: `docs/scope-booking-identity-and-alert-triage.md` Part 3.
+
+| Source | Workflow | Email branch (parallel to the SMS) | Subject |
+|---|---|---|---|
+| any failed execution / confirmed trigger failure / all-clear | `zvwMJSOZBwqVM8Lo` | `Build Alert Email` -> `Send Alert Email`, off both `Build Failure Alert` and `Check Recovery` | `execution_failure <wf> exec <id>` · `trigger_failure <wf>` · `all_clear` |
+| missed / no-phone code | `PKdaOsoHatbuRTfZ` | `Build Missed Code Email` -> `Send Missed Code Email` | `missed_code <kind> <booking_uid>` — **one email per finding** |
+| no lockbox | `gR6FWXMcc08ps8LT` | `Build Lockbox Email` -> `Send Lockbox Email` | `no_lockbox <booking_uid>` |
+| Sheets unavailable | `L13GUyrWbjSJwn8p` | `Build Sheets-Unavailable Email` -> `Send Sheets-Unavailable Email` | `sheets_unavailable person <id>` |
+| Cal reminder send failure | `3hGnl6mPnu2AMbZ1` | `Build Send-Failure Email` -> `Send Send-Failure Email` | `cal_send_failure <step> <booking_uid>` |
+
+All subjects start `[RF-ALERT] `. Body: human lines, the SMS verbatim, then one JSON block
+between `---RF-ALERT-JSON---` and `---END-RF-ALERT-JSON---` (schema `rf-alert/1`: type,
+key, the alerting execution's id/URL, SMS text + recipients, and a `data` object with the
+source rows). The shared core is `scripts/alert-email-helper.mjs`, prepended verbatim to
+all five build nodes; `alert-email-verify.mjs` asserts they are byte-identical.
+
+- **Parallel and terminal everywhere, nothing inserted in front** (gotcha 19). Build and Gmail
+  nodes carry `onError: continueRegularOutput` and the build body is try/catch -> `[]`, so
+  a Gmail outage can only cost the email. No new Sheets reads.
+- **The alarm's throttle applies to the email for free**: a held/suppressed failure returns
+  `[]` upstream, so the email node never runs. One email per delivered alert, not per SMS
+  recipient. The address is hardcoded (the alarm reads no Sheet, by design).
+- **Cal Cron Poll**: the failure path is inside a SplitInBatches loop. The email branch does
+  NOT rejoin `Loop Back` (that would advance the batch twice) and sits **above**
+  `Mark Step Failed` on the canvas, because executionOrder v1 runs sibling branches top to
+  bottom — so it sends before the loop moves on.
+- **The door code and reconfirm token are never emailed** — replaced by `*_present` booleans.
+- **Gmail hard-wraps text/plain at spaces (~76 chars).** Seen on the first live sample: the
+  wrap landed inside JSON strings and broke `JSON.parse`. Every space inside a JSON string
+  is now written as `\u0020`, and the markers contain no spaces, so a wrap can only fall
+  between tokens. Both verifiers replace EVERY space with CRLF and require a parse; mutation
+  M17 removes the escaping and must go red.
+
+> **Sender is `Justin Artis <contact@rentingfreedom.com>`** — the estate's only Gmail
+> credential (`8F2JkQuOKIKFO18Z`). So every alert email also sits in the **client's Sent
+> folder**. Accepted for now; the clean fix is a second n8n Gmail credential authorised as
+> `andrew@compoundconsulting.ai` (needs an OAuth login in the n8n UI) and swapping
+> `GMAIL_CRED` in the helper. The triage query keys on this From address — change both together.
+
+```bash
+node scripts/n8n-create-error-workflow.mjs --update-code [--apply]      # the alarm (backup n8n/BEFORE-error-alert-email/)
+node scripts/n8n-add-alert-emails.mjs [--apply] [--update-code --apply] [--revert --apply] [--emit-js <dir>]
+node scripts/alert-email-verify.mjs [--js <dir>]                        # 80 live / 45 with --js
+node scripts/error-workflow-verify.mjs                                  # section E is the alarm's email
+node scripts/error-alert-mutations.mjs                                  # M13–M17 cover the email
+```
+Backup `n8n/BEFORE-alert-emails/` (pre-change JSON of the four workflows). **Live-verified
+2026-11-04** with sample emails rendered by the real build code and sent through the real
+Gmail node definition in a throwaway workflow (since deleted): delivered, plain text, JSON
+parses after Gmail's wrap. **No real alert has been emailed yet** — the next one is the live test.
+
+### The triage task — `rf-alert-triage` (Claude desktop scheduled task, every 30 min, Sonnet)
+
+Stored at `C:\Users\merri\.claude\scheduled-tasks\rf-alert-triage\SKILL.md` (outside the
+repo). Runs **only while the Claude desktop app is open**; a missed run fires on next launch.
+Each run: Gmail (Google Workspace connector, `andrew@compoundconsulting.ai`) query
+`from:contact@rentingfreedom.com subject:"RF-ALERT" -label:RF/triaged newer_than:7d` ->
+per email, `node scripts/alert-triage-context.mjs <body-file>` (**GET-only**: the failed
+execution + recent runs, the current Cal Bookings / Showings / Properties /
+Identity_Verifications rows, FUB person, FUB text **timing**/direction/sender — bodies are not
+exposed, and narrowing is asserted per gotchas 17/23) -> verdict
+(`system_fault | needs_human | data_operator | external | already_handled | info | test`) ->
+label `RF/triaged` (+ `RF/system-fault`), append to `logs/alert-triage-log.md` (gitignored:
+it holds lead names), and one PushNotification only for `system_fault` / `needs_human`.
+
+> **The task is READ-ONLY by instruction** (no PUTs, no `--apply`, no sends, no restarts —
+> CLAUDE.md's VPS rules). Its only writes are Gmail labels, the log, and `logs/.triage-tmp/`.
+> The plain-link heuristic proven on Erica is in its rules: no `fub_person_id` + an outbound
+> FUB text from staff 1–30 min before the booking = a hand-sent bare link, not a fault.
 
 ## Sheets retry strategy
 
@@ -4974,7 +5149,7 @@ write nothing, and touch no n8n state.
 | `zillow-flow-verify.mjs` | parse + dedup against the **real** FUB search endpoint |
 | `application-alert-cc-verify.mjs` | **63** — message byte-identity, recipient fan-out |
 | `doorloop-recon-verify.mjs` / `doorloop-recon-cases.mjs` | the report; `--live` diffs deployed jsCode |
-| `sheets-retry-verify.mjs` | **62** — the retry cap, the served-filter, the wiring |
+| `sheets-retry-verify.mjs` | **63** — the retry cap, the served-filter, the wiring (incl. the parallel alert-email branch) |
 | `no-phone-skip-verify.mjs` | **57** — the sentinel allowlist, recipient keying, and the 1c gate's position in the chain |
 | `application-inquiry-row-verify.mjs` | **64** — cal_link resolution, both dedup rules, fail-closed |
 | `application-review-task-verify.mjs` | **86** — the stage gate both ways, both branches, ET due date, wiring |
@@ -5000,13 +5175,14 @@ write nothing, and touch no n8n state.
 | `funnel-metrics-verify.mjs` | **59 offline** — the four data rules, plus section G: the on/off cohort split |
 | `inquiry-alert-verify.mjs` | **36** — all three `Row Recorded?` wirings, fan-out |
 | `missed-code-sweep-verify.mjs` | **68** — the five finding kinds (incl. `no_phone`), both windows, dedupe, recipients, graph; A10 is stale-red |
-| `error-workflow-verify.mjs` | **83** — the alarm's structure, throttle, outage-span confirm (incl. replays of the 10/20 and 10/22 outages), the all-clear, self-exclusion, and that every active workflow is attached |
+| `alert-email-verify.mjs` | **80** — the four alert-email branches: parallel terminal wiring, one email per finding/alert, door code never emailed, JSON survives Gmail's wrap |
+| `error-workflow-verify.mjs` | **111** — the alarm's structure, its email branch (section E), throttle, outage-span confirm (incl. replays of the 10/20 and 10/22 outages), the all-clear, self-exclusion, and that every active workflow is attached |
 | `lockbox-park-verify.mjs` | **64** — item 1a: parking, the alert fan-out, the graph, and that a parked row is inert in the dispatch cron |
 | `non-showing-skip-verify.mjs` | **24** — consult/walkthrough skipped, showings untouched, classify() parity, no event-type collision |
 | `fub-status-verify.mjs` | **25** — the dashboard's FUB status column: rejected / progressed / active / out-of-scope, pinned to synthetic stages |
 | `showing-code-gate-verify.mjs` | **57** — item 1c: the 6 gated rules (day-0 `followup` dropped from showing entirely, item 1 2026-09-28), the category clause, the sentinel allowlist, defer-don't-decide |
-| `two-window-access-codes-verify.mjs` | **39** — item 3: T-2h/T-1h window selection, booking-time due flags, code reuse (never touches Generate Code on the reuse branch), and that an earlier pass's stamp survives a later one |
-| `identity-restart-verify.mjs` | **69** — the restart's guards, one-per-person cooldown, original template + footer, every branch answers the webhook, the loud row write |
+| `two-window-access-codes-verify.mjs` | **47** — item 3: T-2h/T-1h window selection, booking-time due flags, code reuse (never touches Generate Code on the reuse branch), that an earlier pass's stamp survives a later one, and that a phoneless row never blocks the queue |
+| `identity-restart-verify.mjs` | **73** — the restart's guards, a replayable `original_webhook_body` (section F), one-per-person cooldown, original template + footer, every branch answers the webhook, the loud row write |
 | `followup-verify.mjs` | **98** (`--js <dir>`) — section J is `FOLLOWUP_RETRIGGER_MARKER`: a closed flow is not reopened by the same reminder, and a restart's abandoned ladder is ignored. Part 5: all four phases' candidate selection and guard/resolve logic, the responded/cancelled/send precedence, per-track outreach suppression, and the tag-dedup-is-unreachable-by-default finding |
 | `delete-multirow-verify.mjs` | **36** — Delete Property multi-row: simulated deleteDimension, fail-closed guards, the `.item` rewrites |
 | `launch-audit.mjs` | all 12 workflows, 16 hard gates, 3 alert phones |

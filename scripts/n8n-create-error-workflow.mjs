@@ -101,6 +101,7 @@
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from "fs";
 import { resolve, dirname } from "path";
 import { fileURLToPath, pathToFileURL } from "url";
+import { wrapEmailBuild, gmailNode } from "./alert-email-helper.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const envPath = resolve(__dirname, "../.env.local");
@@ -365,6 +366,22 @@ for (const raw of RECIPIENTS) {
     workflow_name: wfName,
     node,
     failed_execution_url: url,
+    // ALERT_EMAIL_MARKER: extra keys for the parallel 'Build Alert Email'
+    // branch. Twilio reads only phone/from_number/message, so adding keys here
+    // changes nothing about the SMS.
+    kind: 'failure',
+    is_trigger_failure: isTriggerFailure,
+    failed_execution_id: String(execution.id ?? ''),
+    execution_mode: String(execution.mode ?? trigger.mode ?? ''),
+    error_message: rawMsg.slice(0, 4000),
+    error_stack: String(errObj.stack ?? '').split('\\n').slice(0, 25).join('\\n'),
+    error_detail: (() => {
+      try { const { stack, ...rest } = (errObj && typeof errObj === 'object') ? errObj : {};
+            return JSON.stringify(rest).slice(0, 4000); } catch (e) { return ''; }
+    })(),
+    also_suppressed: alsoSuppressed,
+    trigger_failures_24h: triggerCount,
+    outage_minutes: episodeMins,
   }});
 }
 
@@ -445,12 +462,81 @@ for (const raw of RECIPIENTS) {
   const digits = String(raw).replace(/\\D/g, '').slice(-10);
   if (digits.length !== 10 || seen.has(digits)) continue;
   seen.add(digits);
-  out.push({ json: { phone: raw, from_number: FROM_NUMBER, message: text, kind: 'recovery' } });
+  out.push({ json: { phone: raw, from_number: FROM_NUMBER, message: text, kind: 'recovery',
+    // ALERT_EMAIL_MARKER: facts for the parallel email; Twilio ignores them.
+    incident_opened_at: Number.isFinite(inc.openedAt) ? new Date(inc.openedAt).toISOString() : '',
+    last_failure_at: new Date(last).toISOString(),
+    quiet_minutes: quietMin, failures, alerts } });
 }
 console.log('[recovery] ALL CLEAR sent to ' + out.length + ' recipient(s): ' + failures +
             ' failures / ' + alerts + ' alerts, quiet ' + quietMin + ' min');
 return out;
 `.trim();
+
+// ───────────────────────── the email node ─────────────────────────────────
+// ALERT_EMAIL_MARKER (2026-11-04). Hangs off Build Failure Alert AND Check
+// Recovery in PARALLEL with the Twilio node, so it fires exactly when an SMS
+// goes out — the throttle, the confirm-before-alert gate and self-exclusion
+// all apply to the email for free, because a held/suppressed failure returns
+// [] upstream and this node never runs. One email per delivered alert, not one
+// per recipient: it reads only the first item.
+export const EMAIL_BODY_JS = `
+const items = $input.all().map((i) => i.json);
+const d = items[0];
+if (!d) return [];
+const recipients = items.map((i) => i.phone).filter(Boolean);
+
+if (d.kind === 'recovery') {
+  return [rfAlertEmail({
+    type: 'all_clear',
+    key: 'incident ' + (d.incident_opened_at || 'unknown'),
+    summary: d.failures + ' failures / ' + d.alerts + ' alerts, quiet ' + d.quiet_minutes + ' min',
+    lines: [
+      'No new failures since ' + rfFmtET(d.last_failure_at) + ' (' + d.quiet_minutes + ' min quiet).',
+      'Incident opened: ' + rfFmtET(d.incident_opened_at),
+      'Failures during the incident (held/suppressed included): ' + d.failures,
+      'Alerts sent during the incident: ' + d.alerts,
+      'This means nothing NEW has failed. It does not mean an earlier failure was repaired.',
+    ],
+    smsText: d.message, smsRecipients: recipients,
+    data: { incident_opened_at: d.incident_opened_at, last_failure_at: d.last_failure_at,
+            quiet_minutes: d.quiet_minutes, failures: d.failures, alerts: d.alerts },
+  })];
+}
+
+const isTrig = d.is_trigger_failure === true;
+const type = isTrig ? 'trigger_failure' : 'execution_failure';
+const key = isTrig ? String(d.workflow_id || 'unknown')
+                   : String(d.workflow_id || 'unknown') + ' exec ' + String(d.failed_execution_id || 'unknown');
+const lines = [
+  'Workflow: ' + d.workflow_name + ' (' + d.workflow_id + ')',
+  isTrig ? 'Failure: the TRIGGER itself (poll could not run; it consumed nothing)'
+         : 'Failed node: ' + d.node,
+  'Execution: ' + (d.failed_execution_id || '(none - trigger failure)') + '  mode=' + (d.execution_mode || '?'),
+  'Link: ' + (d.failed_execution_url || '(none)'),
+];
+if (isTrig) lines.push('Trigger failures in 24h: ' + d.trigger_failures_24h + ', this outage: ' + d.outage_minutes + ' min');
+if (d.also_suppressed > 0) lines.push('Other failures suppressed since the last alert: ' + d.also_suppressed);
+lines.push('', 'Error message:', d.error_message || '(none)');
+if (d.error_detail && d.error_detail !== '{}') lines.push('', 'Error detail:', d.error_detail);
+if (d.error_stack) lines.push('', 'Stack (first lines):', d.error_stack);
+
+return [rfAlertEmail({
+  type, key,
+  summary: d.workflow_name + (isTrig ? '' : ' / ' + d.node),
+  lines,
+  smsText: d.message, smsRecipients: recipients,
+  data: {
+    workflow_id: d.workflow_id, workflow_name: d.workflow_name, node: d.node,
+    is_trigger_failure: isTrig, failed_execution_id: d.failed_execution_id,
+    failed_execution_url: d.failed_execution_url, execution_mode: d.execution_mode,
+    error_message: d.error_message, error_detail: d.error_detail, error_stack: d.error_stack,
+    also_suppressed: d.also_suppressed, trigger_failures_24h: d.trigger_failures_24h,
+    outage_minutes: d.outage_minutes,
+  },
+})];
+`;
+export const EMAIL_JS = wrapEmailBuild("error-workflow", EMAIL_BODY_JS);
 
 export const nodes = [
   {
@@ -502,15 +588,36 @@ export const nodes = [
     position: [240, 220],
     parameters: { mode: "runOnceForAllItems", jsCode: RECOVERY_JS },
   },
+  {
+    id: "err-email-build",
+    name: "Build Alert Email",
+    type: "n8n-nodes-base.code",
+    typeVersion: 2,
+    position: [480, -200],
+    // The body is wrapped in try/catch and returns [] on a bug; this is the
+    // second belt. Nothing downstream of the SMS depends on this branch.
+    onError: "continueRegularOutput",
+    parameters: { mode: "runOnceForAllItems", jsCode: EMAIL_JS },
+  },
+  gmailNode({ id: "err-email-send", name: "Send Alert Email", position: [720, -200] }),
 ];
 
 // Check Recovery feeds the SAME Twilio node. It reads only $json, and both
 // build nodes emit the same { phone, from_number, message } shape.
+// ALERT_EMAIL_MARKER: Build Alert Email is a PARALLEL sibling of the Twilio
+// node on both paths — never in front of it (gotcha 19).
 export const connections = {
   "Error Trigger": { main: [[{ node: "Build Failure Alert", type: "main", index: 0 }]] },
-  "Build Failure Alert": { main: [[{ node: "Send Failure Alert", type: "main", index: 0 }]] },
+  "Build Failure Alert": { main: [[
+    { node: "Send Failure Alert", type: "main", index: 0 },
+    { node: "Build Alert Email", type: "main", index: 0 },
+  ]] },
   "Every 5 Minutes": { main: [[{ node: "Check Recovery", type: "main", index: 0 }]] },
-  "Check Recovery": { main: [[{ node: "Send Failure Alert", type: "main", index: 0 }]] },
+  "Check Recovery": { main: [[
+    { node: "Send Failure Alert", type: "main", index: 0 },
+    { node: "Build Alert Email", type: "main", index: 0 },
+  ]] },
+  "Build Alert Email": { main: [[{ node: "Send Alert Email", type: "main", index: 0 }]] },
 };
 
 async function main() {
@@ -521,6 +628,7 @@ async function main() {
     mkdirSync(dir, { recursive: true });
     writeFileSync(resolve(dir, "Build Failure Alert.js"), BUILD_ALERT_JS);
     writeFileSync(resolve(dir, "Check Recovery.js"), RECOVERY_JS);
+    writeFileSync(resolve(dir, "Build Alert Email.js"), EMAIL_JS);
     console.log(`✓ wrote jsCode to ${dir}`);
     return done(0);
   }
@@ -563,7 +671,7 @@ async function main() {
 
     // Deployed nodes keep their own id/webhookId/credentials; only the fields
     // the builder owns are replaced. New nodes come straight from the builder.
-    const OWNED = ["type", "typeVersion", "parameters", "onError", "position"];
+    const OWNED = ["type", "typeVersion", "parameters", "onError", "position", "credentials"];
     const deployedByName = Object.fromEntries(w.nodes.map((n) => [n.name, n]));
     const nextNodes = nodes.map((b) => {
       const d = deployedByName[b.name];
@@ -591,14 +699,17 @@ async function main() {
     if (!APPLY) { console.log("\nDry run — nothing written. Re-run with --update-code --apply."); return done(0); }
 
     // Backup before writing — the house convention, and the only revert data.
-    const backupDir = resolve(__dirname, "../n8n/BEFORE-error-alert-recovery");
+    // Each change gets its OWN backup directory (house rule) — this one is the
+    // ALERT_EMAIL_MARKER change; BEFORE-error-alert-recovery holds the previous.
+    const BACKUP_NAME = "BEFORE-error-alert-email";
+    const backupDir = resolve(__dirname, `../n8n/${BACKUP_NAME}`);
     mkdirSync(backupDir, { recursive: true });
     const backupPath = resolve(backupDir, `${found.id}.json`);
     if (!existsSync(backupPath)) {
       writeFileSync(backupPath, JSON.stringify(w, null, 2));
-      console.log(`✓ backup written to n8n/BEFORE-error-alert-recovery/${found.id}.json`);
+      console.log(`✓ backup written to n8n/${BACKUP_NAME}/${found.id}.json`);
     } else {
-      console.log(`  backup already exists, not overwritten: n8n/BEFORE-error-alert-recovery/${found.id}.json`);
+      console.log(`  backup already exists, not overwritten: n8n/${BACKUP_NAME}/${found.id}.json`);
     }
 
     // staticData is resent as fetched: it holds the live throttle and the new

@@ -207,3 +207,54 @@ decide policy. **Wrong numbers still look like numbers.**
 > months-long inquiry-to-lease cycle, lease counts per cohort will be single
 > digits well past the point where booking rates are readable. This is a metric
 > to start recording now and read much later.
+
+---
+
+## Handle SMS opt-outs (STOP) instead of alerting on them
+
+**Raised** 2026-11-11, after two "RF ALERT: followup_3day_sms ... Bad request"
+texts (Emily Torris 3066, Katelyn Groat 3067, both 303 E Pandora Dr). Not built;
+to propose.
+
+### What happened
+
+Both numbers were valid and had received earlier follow-ups, then every later
+SMS to them failed. Emily's day-1 text went through and days 2 and 3 failed.
+Katelyn's days 1 and 2 went through and day 3 failed. That pattern is almost
+certainly Twilio **21610**: the recipient replied STOP, and Twilio blocks every
+later send. **Not confirmed.** No Twilio credentials on this machine; check
+Twilio console, Monitor, Logs, Errors.
+
+### Two parts
+
+1. **Put the Twilio error code in the alert.** Every lead-facing Twilio node
+   carries `onError: continueRegularOutput`, and with that n8n keeps only the
+   generic `"Bad request - please check your parameters"`. The code (21610,
+   21211, ...) is lost. Compare execution 83600, a node *without* onError, whose
+   run error kept the full `400 - {"code":21211,...}`. Options: re-read the
+   message from Twilio's API on failure, or send through an HTTP Request node so
+   the response body survives. Then the alert says "opted out" / "invalid
+   number" rather than "Bad request", and its "resend by hand" advice is only
+   given when resending is actually right. **Never resend an SMS by hand to
+   someone who sent STOP.**
+2. **Treat 21610 as an opt-out, not a failure.** Write an `Outreach_Suppression`
+   row (`scope: all`, reason `sms_opt_out`) through the existing
+   `/api/outreach/auto-suppress` route (`LEAD_CANCEL_MARKER` already calls it
+   from n8n), and send no alert. Today each remaining SMS step fails and alerts
+   on its own.
+
+### What makes it harder than it looks
+
+- **About ten lead-facing send nodes across eight workflows**, per the
+  `SMS_FOOTER_MARKER` census, not just the Cal Cron Poll. Part 1 has to be
+  applied to all of them or the alerts stay inconsistent.
+- **Door codes.** Suppression never blocks the access code, by design, but
+  Twilio will. An opted-out lead with a booked showing **cannot be texted their
+  code at all**. That needs a staff alert, not silence. The Missed Access Code
+  Sweep would catch it as `no_code_sent`, but late.
+- **Opt-in again.** A lead who replies START can be texted again, and nothing
+  reads inbound replies (Option B declined). So a suppression written on 21610
+  would have to be lifted by hand. Alternatively, ask Twilio for the current
+  opt-out state rather than storing it.
+- **Email still works.** `scope: all` would also stop the email twins. A
+  narrower "SMS only" scope does not exist yet.

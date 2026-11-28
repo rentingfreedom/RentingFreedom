@@ -82,6 +82,12 @@ const MUTATIONS = [
   ["build-sms",
     "M5 reuse check removed — always regenerates via Populife, even when a code already exists",
     (s) => s.replace("const reuseCode = String(row.access_code ?? '').trim() !== '';", "const reuseCode = false;")],
+  ["find-ready",
+    "M6 phoneless skip removed — a no-phone row heads the queue again (11-02 Aneisa starvation)",
+    (s) => s.replace("  if (!hasUsablePhone(r)) { skippedNoPhone.push(r); return false; }\n", "")],
+  ["find-ready",
+    "M7 phone threshold loosened to 'any digit' — a 9-digit stub is dispatched",
+    (s) => s.replace(".replace(/\\D/g, '').length >= 10;", ".replace(/\\D/g, '').length >= 1;")],
 ];
 
 const verdict = () => {

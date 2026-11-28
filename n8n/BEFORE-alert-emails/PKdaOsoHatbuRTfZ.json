@@ -1,0 +1,587 @@
+{
+  "updatedAt": "2026-10-09T19:12:56.049Z",
+  "createdAt": "2026-09-15T16:51:31.755Z",
+  "id": "PKdaOsoHatbuRTfZ",
+  "name": "RentingFreedom Production - Missed Access Code Sweep",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "id": "mcs-trigger",
+      "name": "Every Hour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mcs-read-settings",
+      "name": "Read Settings",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1wo_G5EVfT80lUd-2FFi_TVrCQuiXTPrpdVIG1Tr_iuw",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Settings",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "B1NdndfWsQ3pFzEV",
+          "name": "Google Sheets account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 15000
+    },
+    {
+      "id": "mcs-read-cal-bookings",
+      "name": "Read Cal Bookings",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1wo_G5EVfT80lUd-2FFi_TVrCQuiXTPrpdVIG1Tr_iuw",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Cal Bookings",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "B1NdndfWsQ3pFzEV",
+          "name": "Google Sheets account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 15000,
+      "executeOnce": true
+    },
+    {
+      "id": "mcs-read-showings",
+      "name": "Read Showings",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1wo_G5EVfT80lUd-2FFi_TVrCQuiXTPrpdVIG1Tr_iuw",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Showings",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "B1NdndfWsQ3pFzEV",
+          "name": "Google Sheets account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 15000,
+      "executeOnce": true
+    },
+    {
+      "id": "mcs-find",
+      "name": "Find Missed Codes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// MISSED_CODE_SWEEP_MARKER\n// Cal Bookings is the AUTHORITY. It is written by the Cal.com Immediate Sends\n// webhook, which is a different execution from the Booking Handler — so when the\n// Booking Handler dies at `Find Property` the booking row still exists and the\n// Showings row does not. That asymmetry is the whole detection.\n\nconst MAX_LISTED   = 5;                    // findings named in the SMS\nconst DEDUPE_TTL_MS = 30 * 24 * 60 * 60 * 1000;\nconst FALLBACK_PHONES = ['+18434945244', '+18038047847'];  // Nicole, Andrew\n\nconst low = (v) => String(v ?? '').trim().toLowerCase();\n\nconst settingsRows = $('Read Settings').all().map((i) => i.json);\nconst settings = {};\nfor (const r of settingsRows) {\n  const k = String(r.key ?? '').trim();\n  if (k) settings[k] = String(r.value ?? '').trim();\n}\n\nif (low(settings.missed_code_sweep_enabled ?? 'true') === 'false') {\n  console.log('[missed-code] disabled via missed_code_sweep_enabled');\n  return [];\n}\n\nconst num = (key, dflt) => {\n  const n = Number(settings[key]);\n  return Number.isFinite(n) && n > 0 ? n : dflt;   // non-numeric falls back, never to 0\n};\nconst lookaheadMs = num('missed_code_lookahead_hours', 48) * 3600 * 1000;\nconst lookbackMs  = num('missed_code_lookback_hours', 168) * 3600 * 1000;\n// NO_PHONE_ALERT_MARKER: how close to the start an undeliverable (no phone) showing alerts.\nconst noPhoneMs   = num('missed_code_nophone_hours', 2) * 3600 * 1000;\n// Build SMS (Cron) texts Showings.person_phone, so that is the field that matters.\nconst hasUsablePhone = (s) => String(s?.person_phone ?? '').replace(/\\D/g, '').length >= 10;\n\nconst bookings = $('Read Cal Bookings').all().map((i) => i.json);\nconst showings = $('Read Showings').all().map((i) => i.json);\n\nconst showByUid = new Map();\nfor (const s of showings) {\n  const uid = String(s.booking_uid ?? '').trim();\n  if (uid) showByUid.set(uid, s);\n}\n\n// Statuses that mean \"this showing is resolved and needs no alert\".\n// blocked_rejected is A-2 deliberately withholding a code from a rejected lead.\nconst RESOLVED = new Set(['code_sent', 'cancelled']);\nconst DELIBERATE = new Set(['blocked_rejected']);\n\nconst now = Date.now();\nconst findings = [];\n\nfor (const b of bookings) {\n  const uid = String(b.booking_uid ?? '').trim();\n  if (!uid) continue;\n  if (low(b.event_category) !== 'showing') continue;   // only showings get door codes\n  if (low(b.is_test) === 'true') continue;\n  if (low(b.status) === 'cancelled') continue;\n\n  const startMs = new Date(String(b.start_time ?? '')).getTime();\n  if (!Number.isFinite(startMs)) continue;             // unparseable: not evidence of a fault\n\n  const ahead = startMs - now;\n  const isUpcoming = ahead > 0 && ahead <= lookaheadMs;\n  const isMissed   = ahead <= 0 && -ahead <= lookbackMs;\n  if (!isUpcoming && !isMissed) continue;              // outside both windows\n\n  const s = showByUid.get(uid);\n  const status = low(s?.status);\n\n  let kind = null;\n  if (!s) {\n    kind = 'no_showings_row';\n  } else if (DELIBERATE.has(status)) {\n    kind = null;                                       // withheld on purpose\n  } else if (status.startsWith('blocked')) {\n    kind = 'blocked:' + status;                        // parked, needs a human (item 1a)\n  } else if (isMissed && !RESOLVED.has(status)) {\n    // The spec's original case: the row exists, the showing has passed, and no\n    // code went out. Dispatch ran and Populife failed, or the cron never fired.\n    kind = 'no_code_sent';\n  } else if (isUpcoming && ahead <= noPhoneMs && status === 'scheduled' && !hasUsablePhone(s)) {\n    kind = 'no_phone';                                 // NO_PHONE_ALERT_MARKER: a code is minted but can never be texted\n  }\n  // An UPCOMING booking sitting at 'scheduled' is NORMAL — the code is minted\n  // about an hour ahead. Alerting on it would alert on every booking twice.\n\n  if (!kind) continue;\n\n  findings.push({\n    uid,\n    kind,\n    window: isUpcoming ? 'UPCOMING' : 'MISSED',\n    start_time: String(b.start_time ?? ''),\n    startMs,\n    property: String(b.property_address ?? '').trim() || '(unknown property)',\n    who: String(b.invitee_name ?? '').trim() || '(unknown)',\n    phone: String(b.invitee_phone ?? '').trim(),\n    showings_status: s ? String(s.status ?? '') : '(no row)',\n  });\n}\n\n// ── dedupe: each (booking, kind) is worth saying exactly once ──────────────\nconst sd = $getWorkflowStaticData('global');\nsd.alerted = (sd.alerted && typeof sd.alerted === 'object') ? sd.alerted : {};\nfor (const [k, t] of Object.entries(sd.alerted)) {\n  if (!Number.isFinite(t) || now - t > DEDUPE_TTL_MS) delete sd.alerted[k];\n}\n\nconst fresh = [];\nfor (const f of findings) {\n  const key = f.uid + '|' + f.kind;\n  if (sd.alerted[key]) continue;\n  fresh.push(f);\n}\n\nconsole.log('[missed-code] candidates=' + findings.length + ' new=' + fresh.length);\nfor (const f of findings) {\n  console.log('  [' + f.window + '] ' + f.kind + ' ' + f.uid + ' ' + f.start_time +\n              ' ' + f.property + ' / ' + f.who + ' (showings: ' + f.showings_status + ')' +\n              (fresh.includes(f) ? '' : '  — already alerted'));\n}\nif (fresh.length === 0) return [];\n\n// Upcoming first, then soonest first — the actionable ones lead.\nfresh.sort((a, b) =>\n  (a.window === b.window ? 0 : a.window === 'UPCOMING' ? -1 : 1) || a.startMs - b.startMs);\n\nfor (const f of fresh) sd.alerted[f.uid + '|' + f.kind] = now;\n\nconst fmt = (f) => {\n  const d = new Date(f.startMs);\n  const stamp = String(d.getUTCMonth() + 1).padStart(2, '0') + '-' +\n                String(d.getUTCDate()).padStart(2, '0') + ' ' +\n                String(d.getUTCHours()).padStart(2, '0') + ':' +\n                String(d.getUTCMinutes()).padStart(2, '0') + 'Z';\n  const why = f.kind === 'no_showings_row'\n    ? 'NO Showings row - no code will ever be sent'\n    : f.kind === 'no_code_sent'\n      ? 'showing passed with no code (status ' + f.showings_status + ')'\n      : f.kind === 'no_phone'\n        ? 'NO PHONE on this booking - code cannot be texted, send it by hand'\n        : f.kind;\n  return '[' + f.window + '] ' + stamp + ' ' + f.property + ' - ' + f.who + ': ' + why;\n};\n\nconst listed = fresh.slice(0, MAX_LISTED).map(fmt);\nif (fresh.length > MAX_LISTED) listed.push('+' + (fresh.length - MAX_LISTED) + ' more');\n\nconst text = 'RF MISSED ACCESS CODE - ' + fresh.length + ' issue(s)\\n' + listed.join('\\n');\n\n// Recipients: a comma-separated Settings list, fanned out ONE ITEM EACH.\n// Never comma-separate a Twilio `To` (error 21211).\n// An EMPTY value falls back to the hardcoded pair rather than muting — unlike\n// alert_cc_phones, this key is not an off switch. missed_code_sweep_enabled is.\nconst raw = String(settings.missed_code_alert_phones ?? '').trim();\nconst wanted = (raw ? raw.split(',') : FALLBACK_PHONES).map((p) => p.trim()).filter(Boolean);\nconst fromNumber = String(settings.from_number ?? '').trim() || '+18548886242';\n\nconst seen = new Set();\nconst out = [];\nfor (const p of (wanted.length ? wanted : FALLBACK_PHONES)) {\n  const digits = p.replace(/\\D/g, '').slice(-10);\n  if (digits.length !== 10 || seen.has(digits)) continue;\n  seen.add(digits);\n  out.push({ json: {\n    phone: p.startsWith('+') ? p : '+1' + digits,\n    from_number: fromNumber,\n    message: text,\n    finding_count: fresh.length,\n    findings: fresh,\n  }});\n}\n\nif (out.length === 0) {\n  console.log('[missed-code] no valid recipients — nothing sent. findings: ' + fresh.length);\n  return [];\n}\nconsole.log('[missed-code] alerting ' + out.length + ' recipient(s) about ' + fresh.length + ' finding(s)');\nreturn out;"
+      }
+    },
+    {
+      "id": "mcs-send",
+      "name": "Send Missed Code Alert",
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "from": "={{ $json.from_number }}",
+        "to": "={{ $json.phone }}",
+        "message": "={{ $json.message }}",
+        "options": {}
+      },
+      "credentials": {
+        "twilioApi": {
+          "id": "jP1l69eHLQAJsyBz",
+          "name": "Twilio account"
+        }
+      }
+    },
+    {
+      "id": "alert-email-build-missed-code",
+      "name": "Build Missed Code Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        200
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// ── ALERT_EMAIL_MARKER helper (rf-alert/1) — byte-identical in every alert-email node ──\nconst RF_ALERT_EMAIL_TO = 'andrew@compoundconsulting.ai';\nconst rfFmtET = (v) => {\n  const d = new Date(v);\n  if (v === undefined || v === null || v === '' || !Number.isFinite(d.getTime())) return String(v ?? '');\n  return d.toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short',\n    day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET';\n};\nconst rfClip = (s, n) => { const t = String(s ?? ''); return t.length > n ? t.slice(0, n - 3) + '...' : t; };\nconst rfAlertEmail = ({ type, key, summary, lines, smsText, smsRecipients, data }) => {\n  const now = new Date();\n  const wf = (typeof $workflow !== 'undefined' && $workflow) ? $workflow : {};\n  const ex = (typeof $execution !== 'undefined' && $execution) ? $execution : {};\n  const alertExecUrl = (wf.id && ex.id)\n    ? 'https://automation.rentingfreedom.com/workflow/' + wf.id + '/executions/' + ex.id : '';\n  const payload = {\n    schema: 'rf-alert/1',\n    type: String(type),\n    key: String(key),\n    sent_at: now.toISOString(),\n    sent_at_et: rfFmtET(now),\n    alert_workflow_id: String(wf.id ?? ''),\n    alert_workflow_name: String(wf.name ?? ''),\n    alert_execution_id: String(ex.id ?? ''),\n    alert_execution_url: alertExecUrl,\n    sms_text: smsText ? String(smsText) : null,\n    sms_recipients: Array.isArray(smsRecipients) ? smsRecipients.map(String) : [],\n    data: data ?? {},\n  };\n  const subject = rfClip(('[RF-ALERT] ' + type + ' ' + key + (summary ? ' - ' + summary : ''))\n    .replace(/\\s+/g, ' ').trim(), 200);\n  const body = [\n    'RF ALERT: ' + type + '  (key: ' + key + ')',\n    'Sent ' + payload.sent_at_et + '  |  alert execution: ' + (alertExecUrl || '(unknown)'),\n    '',\n    ...(Array.isArray(lines) ? lines.map((l) => String(l ?? '')) : []),\n    '',\n    smsText ? 'SMS sent to ' + payload.sms_recipients.length + ' recipient(s):\\n' + smsText\n            : 'No SMS accompanies this email.',\n    '',\n    '--- RF-ALERT-JSON ---',\n    JSON.stringify(payload, null, 2),\n    '--- END RF-ALERT-JSON ---',\n  ].join('\\n');\n  return { json: { to: RF_ALERT_EMAIL_TO, subject, message: body, alert_type: payload.type, alert_key: payload.key } };\n};\n// ── end ALERT_EMAIL_MARKER helper ──\n\ntry {\nconst rfScrub = (row) => {\n  const out = {};\n  for (const [k, v] of Object.entries(row ?? {})) {\n    if (k === 'access_code' || k === 'reconfirm_token') out[k + '_present'] = String(v ?? '').trim() !== '';\n    else out[k] = v;\n  }\n  return out;\n};\nconst items = $input.all().map((i) => i.json);\nconst first = items[0];\nif (!first || !Array.isArray(first.findings) || first.findings.length === 0) return [];\nconst recipients = items.map((i) => i.phone).filter(Boolean);\n\nconst low = (v) => String(v ?? '').trim();\nconst byUid = (rows) => { const m = new Map(); for (const r of rows) { const u = low(r.booking_uid); if (u) m.set(u, r); } return m; };\nconst bookings = byUid($('Read Cal Bookings').all().map((i) => i.json));\nconst showings = byUid($('Read Showings').all().map((i) => i.json));\n\nconst WHY = {\n  no_showings_row: 'NO Showings row: the Booking Handler never recorded this showing, so no code will ever be sent.',\n  no_code_sent: 'The showing has passed and no code was sent.',\n  no_phone: 'The Showings row has NO PHONE: a code is minted but can never be texted.',\n};\n\n// One email PER FINDING, so each can be triaged and labelled on its own.\nreturn first.findings.map((f) => {\n  const b = bookings.get(f.uid) ?? {};\n  const s = showings.get(f.uid) ?? null;\n  const fubId = low(b.fub_person_id);\n  const lines = [\n    'Finding: ' + f.kind + '  [' + f.window + ']',\n    WHY[f.kind] ?? ('Showings status: ' + f.showings_status),\n    '',\n    'Showing: ' + rfFmtET(f.start_time) + '  (' + f.start_time + ')',\n    'Property: ' + f.property,\n    'Booking uid: ' + f.uid,\n    'Invitee as booked: ' + (low(b.invitee_name) || f.who) + ' | ' + (low(b.invitee_email) || '(no email)') +\n      ' | ' + (low(b.invitee_phone) || '(no phone)'),\n    'FUB person id: ' + (fubId || 'NONE - booked via a plain link (no metadata)'),\n    'Cal Bookings created_at: ' + (low(b.created_at) ? rfFmtET(b.created_at) + ' (' + low(b.created_at) + ')' : '(unknown)'),\n    'Showings row: ' + (s ? 'status=' + low(s.status) + ' lock=' + (low(s.populife_lock_id) || '(none)') +\n      ' phone=' + (low(s.person_phone) || '(none)') + ' code_sent_at=' + (low(s.code_sent_at) || '(none)') : '(none)'),\n  ];\n  return rfAlertEmail({\n    type: 'missed_code',\n    key: f.kind + ' ' + f.uid,\n    summary: f.property + ' ' + rfFmtET(f.start_time),\n    lines,\n    smsText: first.message, smsRecipients: recipients,\n    data: { finding: f, fub_person_id: fubId || null, booked_via_plain_link: !fubId,\n            cal_booking: rfScrub(b), showing: s ? rfScrub(s) : null,\n            findings_in_this_tick: first.findings.length },\n  });\n});\n} catch (e) {\n  console.log('[alert-email:missed-code] build failed, no email sent: ' + (e && e.message ? e.message : e));\n  return [];\n}"
+      }
+    },
+    {
+      "id": "alert-email-send-missed-code",
+      "name": "Send Missed Code Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1320,
+        200
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.message }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "8F2JkQuOKIKFO18Z",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every Hour": {
+      "main": [
+        [
+          {
+            "node": "Read Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Settings": {
+      "main": [
+        [
+          {
+            "node": "Read Cal Bookings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Cal Bookings": {
+      "main": [
+        [
+          {
+            "node": "Read Showings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Showings": {
+      "main": [
+        [
+          {
+            "node": "Find Missed Codes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Missed Codes": {
+      "main": [
+        [
+          {
+            "node": "Send Missed Code Alert",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build Missed Code Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Missed Code Email": {
+      "main": [
+        [
+          {
+            "node": "Send Missed Code Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "zvwMJSOZBwqVM8Lo"
+  },
+  "staticData": {
+    "node:Every Hour": {
+      "recurrenceRules": []
+    },
+    "global": {
+      "alerted": {
+        "hQQEevYmfdMEXTUxpyFhqC|blocked:blocked_no_lockbox": 1791378020395,
+        "xssU2BigSY7GRhmPCxmHdg|no_code_sent": 1791565220781,
+        "rTvtD5v5FG2kwpQuys39Tz|no_phone": 1791640820820,
+        "rTvtD5v5FG2kwpQuys39Tz|no_code_sent": 1791648020641,
+        "hqnsKoiGiymReWGaT39j9M|no_code_sent": 1793026820320,
+        "uLRJtuV4JBfeXypqE7UWGb|blocked:blocked_no_lockbox": 1793037620248,
+        "3qknewzPK9XSy5dkVwdRz8|blocked:blocked_no_lockbox": 1793044820408,
+        "vNCbm2pEDC7mNfATkBFB1G|blocked:blocked_no_lockbox": 1793048420627,
+        "4ebUSA56gaxbB52Jqz4QG7|no_code_sent": 1793124020709,
+        "uSfVy6hMh7hPP9BpjcuMkn|no_code_sent": 1793466020320,
+        "taqgyCeS2SM9fzNQWsXzzF|no_phone": 1793559620293,
+        "dbsfG78rqQkwytqHJ4w6Ss|no_phone": 1793563220372,
+        "taqgyCeS2SM9fzNQWsXzzF|no_code_sent": 1793566820294,
+        "dbsfG78rqQkwytqHJ4w6Ss|no_code_sent": 1793570420226,
+        "wtJ2Pj3Gvt41jRJVNSJiKU|no_phone": 1793631621140,
+        "wtJ2Pj3Gvt41jRJVNSJiKU|no_code_sent": 1793638820211,
+        "9GLhkpTE5SdhbASQKXE3ih|no_phone": 1793826020705,
+        "u6K7Z7FMFAaXGTQNxgyoXu|no_phone": 1793826020705,
+        "9GLhkpTE5SdhbASQKXE3ih|no_code_sent": 1793833220407,
+        "u6K7Z7FMFAaXGTQNxgyoXu|no_code_sent": 1793833220407
+      }
+    }
+  },
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": null,
+  "versionId": "4a92c827-ebc4-4dba-8378-f04f446b1302",
+  "activeVersionId": "4a92c827-ebc4-4dba-8378-f04f446b1302",
+  "versionCounter": 3,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "shared": [
+    {
+      "updatedAt": "2026-09-15T16:51:31.755Z",
+      "createdAt": "2026-09-15T16:51:31.755Z",
+      "role": "workflow:owner",
+      "workflowId": "PKdaOsoHatbuRTfZ",
+      "projectId": "STieulzSPBso8RKA",
+      "project": {
+        "updatedAt": "2026-06-12T01:53:40.035Z",
+        "createdAt": "2026-06-12T01:25:32.099Z",
+        "id": "STieulzSPBso8RKA",
+        "name": "Justin Artis <contact@rentingfreedom.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "dfa0fae0-e632-4870-855c-ea330141bca0"
+      }
+    }
+  ],
+  "tags": [],
+  "activeVersion": {
+    "updatedAt": "2026-10-09T19:12:56.050Z",
+    "createdAt": "2026-10-09T19:12:56.050Z",
+    "versionId": "4a92c827-ebc4-4dba-8378-f04f446b1302",
+    "workflowId": "PKdaOsoHatbuRTfZ",
+    "nodes": [
+      {
+        "id": "mcs-trigger",
+        "name": "Every Hour",
+        "type": "n8n-nodes-base.scheduleTrigger",
+        "typeVersion": 1.2,
+        "position": [
+          0,
+          0
+        ],
+        "parameters": {
+          "rule": {
+            "interval": [
+              {
+                "field": "hours",
+                "hoursInterval": 1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "mcs-read-settings",
+        "name": "Read Settings",
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.5,
+        "position": [
+          220,
+          0
+        ],
+        "parameters": {
+          "documentId": {
+            "__rl": true,
+            "value": "1wo_G5EVfT80lUd-2FFi_TVrCQuiXTPrpdVIG1Tr_iuw",
+            "mode": "id"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "Settings",
+            "mode": "name"
+          },
+          "options": {}
+        },
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "B1NdndfWsQ3pFzEV",
+            "name": "Google Sheets account"
+          }
+        },
+        "retryOnFail": true,
+        "maxTries": 5,
+        "waitBetweenTries": 15000
+      },
+      {
+        "id": "mcs-read-cal-bookings",
+        "name": "Read Cal Bookings",
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.5,
+        "position": [
+          440,
+          0
+        ],
+        "parameters": {
+          "documentId": {
+            "__rl": true,
+            "value": "1wo_G5EVfT80lUd-2FFi_TVrCQuiXTPrpdVIG1Tr_iuw",
+            "mode": "id"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "Cal Bookings",
+            "mode": "name"
+          },
+          "options": {}
+        },
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "B1NdndfWsQ3pFzEV",
+            "name": "Google Sheets account"
+          }
+        },
+        "retryOnFail": true,
+        "maxTries": 5,
+        "waitBetweenTries": 15000,
+        "executeOnce": true
+      },
+      {
+        "id": "mcs-read-showings",
+        "name": "Read Showings",
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.5,
+        "position": [
+          660,
+          0
+        ],
+        "parameters": {
+          "documentId": {
+            "__rl": true,
+            "value": "1wo_G5EVfT80lUd-2FFi_TVrCQuiXTPrpdVIG1Tr_iuw",
+            "mode": "id"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "Showings",
+            "mode": "name"
+          },
+          "options": {}
+        },
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "B1NdndfWsQ3pFzEV",
+            "name": "Google Sheets account"
+          }
+        },
+        "retryOnFail": true,
+        "maxTries": 5,
+        "waitBetweenTries": 15000,
+        "executeOnce": true
+      },
+      {
+        "id": "mcs-find",
+        "name": "Find Missed Codes",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          880,
+          0
+        ],
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "jsCode": "// MISSED_CODE_SWEEP_MARKER\n// Cal Bookings is the AUTHORITY. It is written by the Cal.com Immediate Sends\n// webhook, which is a different execution from the Booking Handler — so when the\n// Booking Handler dies at `Find Property` the booking row still exists and the\n// Showings row does not. That asymmetry is the whole detection.\n\nconst MAX_LISTED   = 5;                    // findings named in the SMS\nconst DEDUPE_TTL_MS = 30 * 24 * 60 * 60 * 1000;\nconst FALLBACK_PHONES = ['+18434945244', '+18038047847'];  // Nicole, Andrew\n\nconst low = (v) => String(v ?? '').trim().toLowerCase();\n\nconst settingsRows = $('Read Settings').all().map((i) => i.json);\nconst settings = {};\nfor (const r of settingsRows) {\n  const k = String(r.key ?? '').trim();\n  if (k) settings[k] = String(r.value ?? '').trim();\n}\n\nif (low(settings.missed_code_sweep_enabled ?? 'true') === 'false') {\n  console.log('[missed-code] disabled via missed_code_sweep_enabled');\n  return [];\n}\n\nconst num = (key, dflt) => {\n  const n = Number(settings[key]);\n  return Number.isFinite(n) && n > 0 ? n : dflt;   // non-numeric falls back, never to 0\n};\nconst lookaheadMs = num('missed_code_lookahead_hours', 48) * 3600 * 1000;\nconst lookbackMs  = num('missed_code_lookback_hours', 168) * 3600 * 1000;\n// NO_PHONE_ALERT_MARKER: how close to the start an undeliverable (no phone) showing alerts.\nconst noPhoneMs   = num('missed_code_nophone_hours', 2) * 3600 * 1000;\n// Build SMS (Cron) texts Showings.person_phone, so that is the field that matters.\nconst hasUsablePhone = (s) => String(s?.person_phone ?? '').replace(/\\D/g, '').length >= 10;\n\nconst bookings = $('Read Cal Bookings').all().map((i) => i.json);\nconst showings = $('Read Showings').all().map((i) => i.json);\n\nconst showByUid = new Map();\nfor (const s of showings) {\n  const uid = String(s.booking_uid ?? '').trim();\n  if (uid) showByUid.set(uid, s);\n}\n\n// Statuses that mean \"this showing is resolved and needs no alert\".\n// blocked_rejected is A-2 deliberately withholding a code from a rejected lead.\nconst RESOLVED = new Set(['code_sent', 'cancelled']);\nconst DELIBERATE = new Set(['blocked_rejected']);\n\nconst now = Date.now();\nconst findings = [];\n\nfor (const b of bookings) {\n  const uid = String(b.booking_uid ?? '').trim();\n  if (!uid) continue;\n  if (low(b.event_category) !== 'showing') continue;   // only showings get door codes\n  if (low(b.is_test) === 'true') continue;\n  if (low(b.status) === 'cancelled') continue;\n\n  const startMs = new Date(String(b.start_time ?? '')).getTime();\n  if (!Number.isFinite(startMs)) continue;             // unparseable: not evidence of a fault\n\n  const ahead = startMs - now;\n  const isUpcoming = ahead > 0 && ahead <= lookaheadMs;\n  const isMissed   = ahead <= 0 && -ahead <= lookbackMs;\n  if (!isUpcoming && !isMissed) continue;              // outside both windows\n\n  const s = showByUid.get(uid);\n  const status = low(s?.status);\n\n  let kind = null;\n  if (!s) {\n    kind = 'no_showings_row';\n  } else if (DELIBERATE.has(status)) {\n    kind = null;                                       // withheld on purpose\n  } else if (status.startsWith('blocked')) {\n    kind = 'blocked:' + status;                        // parked, needs a human (item 1a)\n  } else if (isMissed && !RESOLVED.has(status)) {\n    // The spec's original case: the row exists, the showing has passed, and no\n    // code went out. Dispatch ran and Populife failed, or the cron never fired.\n    kind = 'no_code_sent';\n  } else if (isUpcoming && ahead <= noPhoneMs && status === 'scheduled' && !hasUsablePhone(s)) {\n    kind = 'no_phone';                                 // NO_PHONE_ALERT_MARKER: a code is minted but can never be texted\n  }\n  // An UPCOMING booking sitting at 'scheduled' is NORMAL — the code is minted\n  // about an hour ahead. Alerting on it would alert on every booking twice.\n\n  if (!kind) continue;\n\n  findings.push({\n    uid,\n    kind,\n    window: isUpcoming ? 'UPCOMING' : 'MISSED',\n    start_time: String(b.start_time ?? ''),\n    startMs,\n    property: String(b.property_address ?? '').trim() || '(unknown property)',\n    who: String(b.invitee_name ?? '').trim() || '(unknown)',\n    phone: String(b.invitee_phone ?? '').trim(),\n    showings_status: s ? String(s.status ?? '') : '(no row)',\n  });\n}\n\n// ── dedupe: each (booking, kind) is worth saying exactly once ──────────────\nconst sd = $getWorkflowStaticData('global');\nsd.alerted = (sd.alerted && typeof sd.alerted === 'object') ? sd.alerted : {};\nfor (const [k, t] of Object.entries(sd.alerted)) {\n  if (!Number.isFinite(t) || now - t > DEDUPE_TTL_MS) delete sd.alerted[k];\n}\n\nconst fresh = [];\nfor (const f of findings) {\n  const key = f.uid + '|' + f.kind;\n  if (sd.alerted[key]) continue;\n  fresh.push(f);\n}\n\nconsole.log('[missed-code] candidates=' + findings.length + ' new=' + fresh.length);\nfor (const f of findings) {\n  console.log('  [' + f.window + '] ' + f.kind + ' ' + f.uid + ' ' + f.start_time +\n              ' ' + f.property + ' / ' + f.who + ' (showings: ' + f.showings_status + ')' +\n              (fresh.includes(f) ? '' : '  — already alerted'));\n}\nif (fresh.length === 0) return [];\n\n// Upcoming first, then soonest first — the actionable ones lead.\nfresh.sort((a, b) =>\n  (a.window === b.window ? 0 : a.window === 'UPCOMING' ? -1 : 1) || a.startMs - b.startMs);\n\nfor (const f of fresh) sd.alerted[f.uid + '|' + f.kind] = now;\n\nconst fmt = (f) => {\n  const d = new Date(f.startMs);\n  const stamp = String(d.getUTCMonth() + 1).padStart(2, '0') + '-' +\n                String(d.getUTCDate()).padStart(2, '0') + ' ' +\n                String(d.getUTCHours()).padStart(2, '0') + ':' +\n                String(d.getUTCMinutes()).padStart(2, '0') + 'Z';\n  const why = f.kind === 'no_showings_row'\n    ? 'NO Showings row - no code will ever be sent'\n    : f.kind === 'no_code_sent'\n      ? 'showing passed with no code (status ' + f.showings_status + ')'\n      : f.kind === 'no_phone'\n        ? 'NO PHONE on this booking - code cannot be texted, send it by hand'\n        : f.kind;\n  return '[' + f.window + '] ' + stamp + ' ' + f.property + ' - ' + f.who + ': ' + why;\n};\n\nconst listed = fresh.slice(0, MAX_LISTED).map(fmt);\nif (fresh.length > MAX_LISTED) listed.push('+' + (fresh.length - MAX_LISTED) + ' more');\n\nconst text = 'RF MISSED ACCESS CODE - ' + fresh.length + ' issue(s)\\n' + listed.join('\\n');\n\n// Recipients: a comma-separated Settings list, fanned out ONE ITEM EACH.\n// Never comma-separate a Twilio `To` (error 21211).\n// An EMPTY value falls back to the hardcoded pair rather than muting — unlike\n// alert_cc_phones, this key is not an off switch. missed_code_sweep_enabled is.\nconst raw = String(settings.missed_code_alert_phones ?? '').trim();\nconst wanted = (raw ? raw.split(',') : FALLBACK_PHONES).map((p) => p.trim()).filter(Boolean);\nconst fromNumber = String(settings.from_number ?? '').trim() || '+18548886242';\n\nconst seen = new Set();\nconst out = [];\nfor (const p of (wanted.length ? wanted : FALLBACK_PHONES)) {\n  const digits = p.replace(/\\D/g, '').slice(-10);\n  if (digits.length !== 10 || seen.has(digits)) continue;\n  seen.add(digits);\n  out.push({ json: {\n    phone: p.startsWith('+') ? p : '+1' + digits,\n    from_number: fromNumber,\n    message: text,\n    finding_count: fresh.length,\n    findings: fresh,\n  }});\n}\n\nif (out.length === 0) {\n  console.log('[missed-code] no valid recipients — nothing sent. findings: ' + fresh.length);\n  return [];\n}\nconsole.log('[missed-code] alerting ' + out.length + ' recipient(s) about ' + fresh.length + ' finding(s)');\nreturn out;"
+        }
+      },
+      {
+        "id": "mcs-send",
+        "name": "Send Missed Code Alert",
+        "type": "n8n-nodes-base.twilio",
+        "typeVersion": 1,
+        "position": [
+          1100,
+          0
+        ],
+        "onError": "continueRegularOutput",
+        "parameters": {
+          "from": "={{ $json.from_number }}",
+          "to": "={{ $json.phone }}",
+          "message": "={{ $json.message }}",
+          "options": {}
+        },
+        "credentials": {
+          "twilioApi": {
+            "id": "jP1l69eHLQAJsyBz",
+            "name": "Twilio account"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Every Hour": {
+        "main": [
+          [
+            {
+              "node": "Read Settings",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Read Settings": {
+        "main": [
+          [
+            {
+              "node": "Read Cal Bookings",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Read Cal Bookings": {
+        "main": [
+          [
+            {
+              "node": "Read Showings",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Read Showings": {
+        "main": [
+          [
+            {
+              "node": "Find Missed Codes",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Find Missed Codes": {
+        "main": [
+          [
+            {
+              "node": "Send Missed Code Alert",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodeGroups": [],
+    "authors": "Justin Artis",
+    "name": null,
+    "description": null,
+    "autosaved": false,
+    "workflowPublishHistory": [
+      {
+        "createdAt": "2026-10-09T19:12:56.080Z",
+        "id": 675,
+        "workflowId": "PKdaOsoHatbuRTfZ",
+        "versionId": "4a92c827-ebc4-4dba-8378-f04f446b1302",
+        "event": "deactivated",
+        "userId": "dfa0fae0-e632-4870-855c-ea330141bca0"
+      },
+      {
+        "createdAt": "2026-10-09T19:12:56.100Z",
+        "id": 676,
+        "workflowId": "PKdaOsoHatbuRTfZ",
+        "versionId": "4a92c827-ebc4-4dba-8378-f04f446b1302",
+        "event": "activated",
+        "userId": "dfa0fae0-e632-4870-855c-ea330141bca0"
+      }
+    ]
+  }
+}

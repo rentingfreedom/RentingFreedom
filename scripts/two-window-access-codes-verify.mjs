@@ -113,10 +113,14 @@ async function main() {
     const out = fn({ all: () => rows.map((json) => ({ json })) });
     return (out ?? []).filter((i) => i.json.hasReady).map((i) => i.json);
   };
+  // person_phone defaults to a real-shaped number: since DISPATCH_SKIP_PHONELESS_MARKER
+  // a phoneless row is never ready, so every window assertion needs one to mean anything.
+  // It is a NUMBER on purpose — that is what Sheets hands back (gotcha 14).
   const row = (hoursOut, over = {}) => ({
     booking_uid: "b1", status: "scheduled",
     showing_time: new Date(Date.now() + hoursOut * HOUR).toISOString(),
     code_sent_2h_at: "", code_sent_1h_at: "",
+    person_phone: 18435550100,
     ...over,
   });
 
@@ -149,6 +153,25 @@ async function main() {
     ok("A11 three ready rows: exactly ONE is handed to the loop, the soonest",
       out.length === 1 && out[0].booking_uid === "soonest", JSON.stringify(out.map((r) => r.booking_uid)));
   }
+  // DISPATCH_SKIP_PHONELESS_MARKER (2026-11-02): a phoneless row is never ready,
+  // so it cannot sit at the head of the one-per-tick queue and starve the rest.
+  ok("A12 carries DISPATCH_SKIP_PHONELESS_MARKER", findReadyCode.includes("DISPATCH_SKIP_PHONELESS_MARKER"));
+  {
+    // The 2026-11-02 incident, replayed: Garrett (no phone, 11:30) ahead of Aneisa (12:00).
+    const out = runFindReady([
+      row(0.4, { booking_uid: "garrett-no-phone", person_phone: "" }),
+      row(0.9, { booking_uid: "aneisa", person_phone: 18433038877 }),
+    ]);
+    ok("A13 phoneless row due SOONER does not block the next row (11-02 replay)",
+      out.length === 1 && out[0].booking_uid === "aneisa", JSON.stringify(out.map((r) => r.booking_uid)));
+  }
+  eq("A14 only a phoneless row due: nothing ready (no Populife code minted)",
+    runFindReady([row(0.5, { person_phone: "" })]).length, 0);
+  eq("A15 missing person_phone key: nothing ready", runFindReady([row(0.5, { person_phone: undefined })]).length, 0);
+  eq("A16 9 digits is not a usable phone (sweep's no_phone rule)", runFindReady([row(0.5, { person_phone: "843303887" })]).length, 0);
+  eq("A17 formatted 10-digit string is usable", runFindReady([row(0.5, { person_phone: "(843) 303-8877" })]).length, 1);
+  eq("A18 phoneless row on its 2nd window (status code_sent) is skipped too",
+    runFindReady([row(0.5, { status: "code_sent", person_phone: "", code_sent_2h_at: new Date(Date.now() - HOUR).toISOString() })]).length, 0);
 
   // ── B. Build Showing Row ────────────────────────────────────────────────
   section("B. Build Showing Row — booking-time due flags");

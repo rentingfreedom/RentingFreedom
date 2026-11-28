@@ -198,6 +198,30 @@ export function runChecks({ validateJs, guardsJs, buildJs, nodes, connections, r
   eq("E16 guards read no $json/$input (gotcha 19)", /\$json|\$input/.test(guardsNoComments), false);
   eq("E17 FUB lookup is by id (single-resource endpoint)", /\/people\/\{\{/.test(by["FUB - Get Person"]?.parameters?.url ?? ""), true);
 
+  // ── F — RESTART_REPLAY_BODY_MARKER ──
+  // The Result Handler re-POSTs original_webhook_body VERBATIM to the sweep
+  // webhook, whose `FUB - Get Person` URL is `={{ $json.body.uri }}&fields=allFields`.
+  // So the column must evaluate to a body carrying a usable uri for THIS person
+  // (exec 91710: `{restarted_by}` -> "Invalid URL: &fields=allFields").
+  log("\nF. Log Restart Row original_webhook_body is replayable by the sweep");
+  const bodyExpr = String(by["Log Restart Row"]?.parameters?.columns?.value?.original_webhook_body ?? "");
+  const evalBody = (pid) => tryRun("F eval", () => {
+    const m = bodyExpr.match(/^=\{\{([\s\S]*)\}\}$/);
+    if (!m) throw new Error("not a single ={{ }} expression: " + bodyExpr.slice(0, 80));
+    const $ = (name) => {
+      if (name !== "Build Restart SMS") throw new Error("unexpected node reference " + name);
+      return { first: () => ({ json: { person_id: pid, actor: "Justin Artis (contact@rentingfreedom.com)" } }) };
+    };
+    return JSON.parse(new Function("$", "return (" + m[1] + ");")($));
+  });
+  const body3087 = evalBody("3087");
+  eq("F1  body is exactly { uri } for the person", body3087, { uri: "https://api.followupboss.com/v1/people?id=3087" });
+  eq("F2  uri follows the person, not a constant", evalBody("2652")?.uri, "https://api.followupboss.com/v1/people?id=2652");
+  const sweepUrl = String(body3087?.uri ?? "") + "&fields=allFields";
+  eq("F3  sweep's FUB - Get Person URL renders absolute, filtered by id",
+    /^https:\/\/api\.followupboss\.com\/v1\/people\?id=3087&fields=allFields$/.test(sweepUrl), true);
+  eq("F4  no actor/PII in the replay body", JSON.stringify(body3087 ?? {}).includes("Justin"), false);
+
   return { pass, fails };
 }
 
