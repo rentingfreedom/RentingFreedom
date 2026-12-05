@@ -65,6 +65,7 @@ function parseProperty(raw: Record<string, string>): Property {
     google_resource_id: raw.google_resource_id ?? "",
     cal_link: raw.cal_link ?? "",
     cal_event_type_id: raw.cal_event_type_id ?? "",
+    cal_event_type_id_hosted: raw.cal_event_type_id_hosted ?? "",
     cal_event_type_name: raw.cal_event_type_name ?? "",
     cal_event_type_status: raw.cal_event_type_status ?? "",
     cal_provisioning_status: raw.cal_provisioning_status ?? "",

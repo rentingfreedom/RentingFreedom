@@ -3,6 +3,7 @@ import { writeAuditLog } from "./audit-repository";
 import { invalidateInFlightCache } from "./in-flight-repository";
 import { SEQUENCE_KEYS, type SequenceKey, suppressionFor, type SuppressionRow } from "@/lib/metrics/in-flight";
 import { isPersonVerified, isPersonWaived } from "./identity-status";
+import { propertyEventTypeIds } from "@/lib/cal/event-type-ids";
 
 const SUPPRESSION = "Outreach_Suppression";
 const INQUIRIES = "Inquiries";
@@ -601,8 +602,8 @@ export async function restartBookingNudges(
   /** Property keys this person currently holds a LIVE future booking for. */
   const eventTypeToKey = new Map<string, string>();
   for (const p of propObjects) {
-    const id = String(p.cal_event_type_id ?? "").trim();
-    if (id) eventTypeToKey.set(id, norm(p.property_key));
+    // CALDIY_HOSTED_ID_JOIN_MARKER: current id and the hosted one kept during the Cal.diy overlap.
+    for (const id of propertyEventTypeIds(p)) eventTypeToKey.set(id, norm(p.property_key));
   }
   const nowMs = Date.now();
   const liveBooking = new Set<string>();

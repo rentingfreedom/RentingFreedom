@@ -3,6 +3,7 @@ import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { stopOutreach, isSuppressionScope } from "@/lib/google/outreach-repository";
 import { listProperties } from "@/lib/google/properties-repository";
+import { propertyEventTypeIds } from "@/lib/cal/event-type-ids";
 
 // LEAD_CANCEL_MARKER (2026-09-29). Called server-to-server by n8n's Immediate
 // Sends workflow when a LEAD cancels their own self-guided showing (not one
@@ -76,9 +77,9 @@ export async function POST(req: Request) {
     if (eventTypeId) {
       try {
         const properties = await listProperties();
-        const property = properties.find(
-          (p) => String(p.cal_event_type_id ?? "").trim() === eventTypeId
-        );
+        // CALDIY_HOSTED_ID_JOIN_MARKER: n8n sends the booking's own id, which may be the
+        // hosted one or the Cal.diy one during the overlap.
+        const property = properties.find((p) => propertyEventTypeIds(p).includes(eventTypeId));
         propertyKey = property?.property_key;
       } catch (err) {
         console.error("[POST /api/outreach/auto-suppress] property lookup failed:", err);

@@ -28,6 +28,7 @@
 import type { InquiryRow, VerificationRow, BookingRow, PropertyRow } from "./funnel";
 import type { FubLeadStatus, LeadCategory } from "@/lib/fub/client";
 import { parseTime } from "./funnel";
+import { propertyEventTypeIds } from "@/lib/cal/event-type-ids";
 
 // ── inputs ────────────────────────────────────────────────────────────────
 
@@ -844,8 +845,8 @@ export function computeInFlight(input: InFlightInput): InFlightResult {
   // would be a fourth address matcher.
   const keyByEventType = new Map<string, string>();
   for (const p of input.properties) {
-    const etid = String(p.cal_event_type_id ?? "").trim();
-    if (etid) keyByEventType.set(etid, String(p.property_key ?? "").trim());
+    // CALDIY_HOSTED_ID_JOIN_MARKER: current id and the hosted one kept during the Cal.diy overlap.
+    for (const etid of propertyEventTypeIds(p)) keyByEventType.set(etid, String(p.property_key ?? "").trim());
   }
 
   // Who has booked what, by property. Permissive on the person side (id OR

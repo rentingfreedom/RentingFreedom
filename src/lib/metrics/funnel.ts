@@ -86,6 +86,8 @@ export interface BookingRow {
 export interface PropertyRow {
   property_key: string;
   cal_event_type_id: string;
+  /** Old hosted Cal.com id during the Cal.diy overlap; "" when absent (CALDIY_HOSTED_ID_JOIN_MARKER). */
+  cal_event_type_id_hosted?: string;
   street_address: string;
 }
 
@@ -416,9 +418,16 @@ export function computeFunnel(input: FunnelInput): FunnelMetrics {
   // Stage 4 — booked. Rules 3 and 4.
   const etypeToKey = new Map<string, string>();
   for (const p of input.properties) {
-    const et = String(p.cal_event_type_id ?? "").trim();
     const key = norm(p.property_key);
-    if (et && key) etypeToKey.set(et, key);
+    if (!key) continue;
+    // CALDIY_HOSTED_ID_JOIN_MARKER: index the current id AND the hosted one kept during
+    // the Cal.diy overlap. Inlined, not imported from lib/cal/event-type-ids: this file is
+    // imported directly by plain Node (funnel-snapshots-setup.mjs, funnel-metrics-verify.mjs),
+    // which cannot resolve "@/..." aliases.
+    for (const v of [p.cal_event_type_id, p.cal_event_type_id_hosted]) {
+      const et = String(v ?? "").trim();
+      if (et) etypeToKey.set(et, key);
+    }
   }
   const addressByKey = new Map<string, string>();
   for (const p of input.properties) {

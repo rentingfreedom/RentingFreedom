@@ -33,6 +33,8 @@ export interface Property {
   google_resource_id: string;
   cal_link: string;
   cal_event_type_id: string;
+  /** Old hosted Cal.com id, kept during the Cal.diy overlap (CALDIY_HOSTED_ID_JOIN_MARKER). */
+  cal_event_type_id_hosted: string;
   cal_event_type_name: string;
   cal_event_type_status: string;
   cal_provisioning_status: string;

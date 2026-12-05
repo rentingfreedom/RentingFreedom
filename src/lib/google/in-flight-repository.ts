@@ -175,7 +175,7 @@ async function fetchTabs(): Promise<RawTabs> {
         "followup_7day_email_sent", "followup_7day_sms_sent",
       ])
     ),
-    properties: propObjs.map((o) => pick<PropertyRow>(o, ["property_key", "cal_event_type_id", "street_address"])),
+    properties: propObjs.map((o) => pick<PropertyRow>(o, ["property_key", "cal_event_type_id", "cal_event_type_id_hosted", "street_address"])),
     showings,
     suppressions,
     settings,
