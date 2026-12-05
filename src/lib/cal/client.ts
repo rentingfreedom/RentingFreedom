@@ -34,7 +34,47 @@
  * request: one Cal.com key, one name, wherever it appears.
  */
 
-const BASE = process.env.CAL_API_BASE ?? "https://api.cal.com";
+import { isHostedEventTypeId } from "./event-type-ids";
+
+/**
+ * Two Cal systems during the move to self-hosted Cal.diy (CALDIY_HOSTED_ID_JOIN_MARKER):
+ *
+ *   hosted Cal.com  — event type ids are 7 digits; key CAL_COM_CLAUDE_API.
+ *   Cal.diy         — booking.rentingfreedom.com, small ids; key CALDIY_API_KEY.
+ *
+ * Every call is routed by the event type id it concerns. Cancel callers pass
+ * the booking's id from its Cal Bookings row (see markCancelledByStaff). With
+ * no id the call goes to hosted, which is what every call did before.
+ *
+ * NEW Vercel env (production): CALDIY_API_KEY (required for Cal.diy calls),
+ * CALDIY_API_BASE (optional, default https://booking.rentingfreedom.com/api).
+ */
+interface CalSystem {
+  name: "Cal.com" | "Cal.diy";
+  base: string;
+  keyEnv: "CAL_COM_CLAUDE_API" | "CALDIY_API_KEY";
+  /** Cal.diy's newest bookings version is 2024-08-13; hosted is pinned to 2026-02-25. */
+  createVersion: string;
+}
+const HOSTED: CalSystem = {
+  name: "Cal.com",
+  base: process.env.CAL_API_BASE ?? "https://api.cal.com",
+  keyEnv: "CAL_COM_CLAUDE_API",
+  createVersion: "2026-02-25",
+};
+const CALDIY: CalSystem = {
+  name: "Cal.diy",
+  base: process.env.CALDIY_API_BASE ?? "https://booking.rentingfreedom.com/api",
+  keyEnv: "CALDIY_API_KEY",
+  createVersion: "2024-08-13",
+};
+
+function systemFor(eventTypeId: string | number | null | undefined): CalSystem {
+  const id = String(eventTypeId ?? "").trim();
+  if (!id) return HOSTED;
+  return isHostedEventTypeId(id) ? HOSTED : CALDIY;
+}
+const keyOf = (sys: CalSystem) => process.env[sys.keyEnv];
 
 /**
  * Pinned, not omitted. Cal.com's v2 routes are versioned by this header and
@@ -43,8 +83,9 @@ const BASE = process.env.CAL_API_BASE ?? "https://api.cal.com";
  */
 const API_VERSION = "2024-08-13";
 
-export function isConfigured(): boolean {
-  return Boolean(process.env.CAL_COM_CLAUDE_API);
+/** True when the system that owns `eventTypeId` (hosted when omitted) has its key set. */
+export function isConfigured(eventTypeId?: string | number | null): boolean {
+  return Boolean(keyOf(systemFor(eventTypeId)));
 }
 
 export interface CancelBookingResult {
@@ -63,20 +104,23 @@ export interface CancelBookingResult {
  */
 export async function cancelBooking(
   uid: string,
-  reason: string
+  reason: string,
+  /** The booking's event type id (Cal Bookings row) — picks hosted Cal.com vs Cal.diy. */
+  eventTypeId?: string | number | null
 ): Promise<CancelBookingResult> {
-  if (!isConfigured()) {
+  const sys = systemFor(eventTypeId);
+  if (!keyOf(sys)) {
     throw new Error(
-      "CAL_COM_CLAUDE_API is not set in this environment, so the booking cannot be cancelled."
+      `${sys.keyEnv} is not set in this environment, so the ${sys.name} booking cannot be cancelled.`
     );
   }
   const id = String(uid ?? "").trim();
   if (!id) throw new Error("A cancellation needs a booking uid.");
 
-  const res = await fetch(`${BASE}/v2/bookings/${encodeURIComponent(id)}/cancel`, {
+  const res = await fetch(`${sys.base}/v2/bookings/${encodeURIComponent(id)}/cancel`, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${process.env.CAL_COM_CLAUDE_API}`,
+      Authorization: `Bearer ${keyOf(sys)}`,
       "cal-api-version": API_VERSION,
       "Content-Type": "application/json",
     },
@@ -87,7 +131,7 @@ export async function cancelBooking(
   const text = await res.text();
   if (!res.ok) {
     throw new Error(
-      `Cal.com refused the cancellation for ${id} (${res.status} ${res.statusText})${
+      `${sys.name} refused the cancellation for ${id} (${res.status} ${res.statusText})${
         text ? `: ${text.slice(0, 200)}` : ""
       }`
     );
@@ -125,8 +169,9 @@ export async function getAvailableSlots(
   endIso: string,
   timeZone: string
 ): Promise<DaySlots[]> {
-  if (!isConfigured()) {
-    throw new Error("CAL_COM_CLAUDE_API is not set in this environment.");
+  const sys = systemFor(eventTypeId);
+  if (!keyOf(sys)) {
+    throw new Error(`${sys.keyEnv} is not set in this environment.`);
   }
   const params = new URLSearchParams({
     eventTypeId: String(eventTypeId),
@@ -134,9 +179,9 @@ export async function getAvailableSlots(
     end: endIso,
     timeZone,
   });
-  const res = await fetch(`${BASE}/v2/slots?${params.toString()}`, {
+  const res = await fetch(`${sys.base}/v2/slots?${params.toString()}`, {
     headers: {
-      Authorization: `Bearer ${process.env.CAL_COM_CLAUDE_API}`,
+      Authorization: `Bearer ${keyOf(sys)}`,
       "cal-api-version": "2024-09-04",
     },
     cache: "no-store",
@@ -144,7 +189,7 @@ export async function getAvailableSlots(
   const text = await res.text();
   if (!res.ok) {
     throw new Error(
-      `Cal.com refused to list slots for event type ${eventTypeId} (${res.status} ${res.statusText})${
+      `${sys.name} refused to list slots for event type ${eventTypeId} (${res.status} ${res.statusText})${
         text ? `: ${text.slice(0, 200)}` : ""
       }`
     );
@@ -204,14 +249,15 @@ export interface CreateBookingResult {
  * Throws rather than returning null: a human is waiting on this.
  */
 export async function createBooking(input: CreateBookingInput): Promise<CreateBookingResult> {
-  if (!isConfigured()) {
-    throw new Error("CAL_COM_CLAUDE_API is not set in this environment, so no booking can be created.");
+  const sys = systemFor(input.eventTypeId);
+  if (!keyOf(sys)) {
+    throw new Error(`${sys.keyEnv} is not set in this environment, so no ${sys.name} booking can be created.`);
   }
-  const res = await fetch(`${BASE}/v2/bookings`, {
+  const res = await fetch(`${sys.base}/v2/bookings`, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${process.env.CAL_COM_CLAUDE_API}`,
-      "cal-api-version": "2026-02-25",
+      Authorization: `Bearer ${keyOf(sys)}`,
+      "cal-api-version": sys.createVersion,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
@@ -228,7 +274,7 @@ export async function createBooking(input: CreateBookingInput): Promise<CreateBo
   const text = await res.text();
   if (!res.ok) {
     throw new Error(
-      `Cal.com refused to create the booking (${res.status} ${res.statusText})${
+      `${sys.name} refused to create the booking (${res.status} ${res.statusText})${
         text ? `: ${text.slice(0, 200)}` : ""
       }`
     );

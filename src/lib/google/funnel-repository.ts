@@ -118,7 +118,7 @@ async function fetchTabs(): Promise<RawTabs> {
     bookings: bookObjs.map((o) =>
       pick<BookingRow>(o, ["booking_uid", "cal_event_type_id", "event_category", "status", "is_test", "fub_person_id", "invitee_name", "invitee_phone", "invitee_email", "start_time"])
     ),
-    properties: propObjs.map((o) => pick<PropertyRow>(o, ["property_key", "cal_event_type_id", "street_address"])),
+    properties: propObjs.map((o) => pick<PropertyRow>(o, ["property_key", "cal_event_type_id", "cal_event_type_id_hosted", "street_address"])),
     snapshots,
     allowedStages,
     fetchedAt: Date.now(),

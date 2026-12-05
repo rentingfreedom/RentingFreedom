@@ -26,16 +26,21 @@ const CAL_BOOKINGS = "Cal Bookings";
  * an unneeded suppression that "Restart" can undo) is far cheaper than
  * failing to cancel a showing over a bookkeeping write.
  */
-export async function markCancelledByStaff(bookingUid: string): Promise<void> {
+export async function markCancelledByStaff(bookingUid: string): Promise<string> {
   const uid = String(bookingUid ?? "").trim();
-  if (!uid) return;
+  if (!uid) return "";
+  let eventTypeId = "";
   try {
     const rows = await readSheet(CAL_BOOKINGS);
     const { headers, objects } = rowsToObjects(rows);
     const row = objects.find((r) => String(r.booking_uid ?? "").trim() === uid);
-    if (!row?._rowIndex) return;
+    if (!row?._rowIndex) return "";
+    // CALDIY_HOSTED_ID_JOIN_MARKER: returned so the caller can send the cancel to the
+    // system the booking lives on (hosted Cal.com or Cal.diy) — see lib/cal/client.ts.
+    eventTypeId = String(row.cal_event_type_id ?? "").trim();
     await updateSpecificColumns(CAL_BOOKINGS, parseInt(row._rowIndex), { cancelled_by: "staff" }, headers);
   } catch (err) {
     console.error(`[markCancelledByStaff] could not stamp ${uid}:`, err);
   }
+  return eventTypeId;
 }

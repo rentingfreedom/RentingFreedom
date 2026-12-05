@@ -207,10 +207,11 @@ async function actOnOne(
     try {
       // LEAD_CANCEL_MARKER: stamped BEFORE the Cal.com call, same reasoning
       // as /api/bookings/cancel — see cal-bookings-repository.ts.
-      await markCancelledByStaff(lead.bookingUid);
+      const eventTypeId = await markCancelledByStaff(lead.bookingUid);
       await cancelBooking(
         lead.bookingUid,
-        "This property has been leased and is no longer available. We're sorry for the inconvenience."
+        "This property has been leased and is no longer available. We're sorry for the inconvenience.",
+        eventTypeId
       );
       cancelled = true;
     } catch (err) {

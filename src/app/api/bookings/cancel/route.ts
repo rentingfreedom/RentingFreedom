@@ -73,12 +73,12 @@ export async function POST(req: Request) {
     // LEAD_CANCEL_MARKER: stamped BEFORE the Cal.com call so Immediate Sends'
     // CANCELLED webhook handler can tell this apart from a lead cancelling
     // their own showing — see cal-bookings-repository.ts.
-    await markCancelledByStaff(bookingUid);
+    const eventTypeId = await markCancelledByStaff(bookingUid);
     // CANCEL_SMS_REBOOK_LINK_MARKER: stamped BEFORE the Cal.com call for the
     // same reason — the Booking Handler's Build Cancel SMS reads it to decide
     // whether the cancellation SMS includes a rebook link.
     await markRebookOffered(bookingUid, Boolean(rebook));
-    const cancelled = await cancelBooking(bookingUid, reason);
+    const cancelled = await cancelBooking(bookingUid, reason, eventTypeId);
 
     /**
      * The rebook reset runs SECOND and its failure is reported, not thrown.

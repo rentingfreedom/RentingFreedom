@@ -33,6 +33,7 @@
  */
 import { readSheet, rowsToObjects } from "./sheets-client";
 import { listProperties } from "./properties-repository";
+import { propertyEventTypeIds } from "@/lib/cal/event-type-ids";
 import type { Property } from "@/lib/types";
 import type { InquiryRow, BookingRow } from "@/lib/metrics/funnel";
 import { parseTime } from "@/lib/metrics/funnel";
@@ -226,8 +227,10 @@ export async function getLeasedPropertyPlan(propertyKey: string): Promise<Leased
   // Booking lookup keyed on THIS property's event type — never on address
   // (Inquiries and Cal Bookings spell the same street differently; see
   // in-flight.ts's identical note).
-  const eventTypeId = String(property.cal_event_type_id ?? "").trim();
-  const bookingsForProperty = eventTypeId ? bookings.filter((b) => b.cal_event_type_id === eventTypeId) : [];
+  // CALDIY_HOSTED_ID_JOIN_MARKER: bookings on either system — current id or the hosted one
+  // kept during the Cal.diy overlap.
+  const eventTypeIds = new Set(propertyEventTypeIds(property));
+  const bookingsForProperty = bookings.filter((b) => eventTypeIds.has(String(b.cal_event_type_id ?? "").trim()));
   // KNOWN GAP, not fixed here: `who.phone`/`who.email` come from the
   // Inquiries row snapshot, which in-flight.ts documents as going stale (a
   // lead's phone is often added AFTER their inquiry). The `fub_person_id`
