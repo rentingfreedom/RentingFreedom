@@ -124,6 +124,18 @@ for (const [id, slug, label] of [[6483828, "45-minute-initial-consult", "consult
 check("A: eventTypeId as a STRING still classifies as consult",
   tryRun(parseCode, { input: [booking("6483828", "45-minute-initial-consult")] }).out.length, 0);
 
+// CALDIY_EVENT_TYPE_IDS_MARKER: the self-hosted Cal.diy ids for the same two event types
+// (booking.rentingfreedom.com, 2026-12). Both systems send to this webhook during the overlap.
+console.log("A2. Cal.diy consult and walkthrough are skipped too");
+check("A2: marker present in Parse Created Booking", parseCode.includes("CALDIY_EVENT_TYPE_IDS_MARKER"), true);
+for (const [id, slug, label] of [[35, "45-minute-initial-consult", "consult"], [6, "property-walk-through", "walkthrough"]]) {
+  const { out, logs } = tryRun(parseCode, { input: [booking(id, slug)] });
+  check(`A2: Cal.diy ${label} (${id}) returns no items`, Array.isArray(out) && out.length === 0, true);
+  check(`A2: Cal.diy ${label} logs why`, logs.some((l) => l.includes("non-showing-skip") && l.includes(label)), true);
+}
+check("A2: Cal.diy consult id as a STRING is skipped",
+  tryRun(parseCode, { input: [booking("35", "45-minute-initial-consult")] }).out.length, 0);
+
 // ── B. THE IMPORTANT ONE: a real showing is untouched ──────────────────────
 console.log("B. Real showings still processed (the dangerous direction)");
 const showing = tryRun(parseCode, { input: [booking(6499001, "313-oakbend-street")] });
@@ -140,6 +152,13 @@ check("B: a showing does NOT log a skip", showing.logs.some((l) => l.includes("n
 // path that ends in a locked door.
 const noId = tryRun(parseCode, { input: [booking(undefined, "313-oakbend-street")] });
 check("B: a payload with NO eventTypeId is treated as a showing", noId.out.length, 1);
+
+// Cal.diy showing ids are small integers next to 6 and 35. Neighbours must stay showings.
+for (const [id, slug] of [[7, "154-old-jackson-rd"], [5, "neighbour-below-6"], [34, "neighbour-below-35"], [36, "neighbour-above-35"]]) {
+  const r = tryRun(parseCode, { input: [booking(id, slug)] });
+  check(`B: Cal.diy showing id ${id} is processed (one item)`, r.out.length, 1);
+  check(`B: Cal.diy showing id ${id} keeps its slug as propertyKey`, at(r.out[0], "json.propertyKey"), slug);
+}
 
 // ── C. still throws where it should ────────────────────────────────────────
 console.log("C. The validation throws are intact");
@@ -183,6 +202,12 @@ const grab = (src) => {
 };
 check("E: both workflows define classify()", Boolean(grab(immCode) && grab(parseCode)), true);
 check("E: the two copies are identical", grab(parseCode), grab(immCode));
+// Every copy in Immediate Sends must match too, or one node classifies a Cal.diy
+// booking differently from the rest (CALDIY_EVENT_TYPE_IDS_MARKER touched all eight).
+const immCopies = imm.nodes.filter((n) => grab(n.parameters?.jsCode ?? "")).map((n) => [n.name, grab(n.parameters.jsCode)]);
+check("E: Immediate Sends has the expected 7 classify() copies", immCopies.length, 7);
+check("E: all Immediate Sends copies match Parse Created Booking",
+  immCopies.filter(([, c]) => c !== grab(parseCode)).map(([n]) => n), []);
 
 // ── F. no property can collide with the two generic ids ────────────────────
 console.log("F. No Properties row uses the consult/walkthrough ids");
@@ -200,9 +225,9 @@ const head = rows[0].map((h) => String(h).trim());
 const idCol = head.indexOf("cal_event_type_id");
 const keyCol = head.indexOf("property_key");
 const ids = rows.slice(1).map((r) => String(r[idCol] ?? "").trim()).filter(Boolean);
-const collide = rows.slice(1).filter((r) => ["6483828", "6483829"].includes(String(r[idCol] ?? "").trim()))
+const collide = rows.slice(1).filter((r) => ["6483828", "6483829", "35", "6"].includes(String(r[idCol] ?? "").trim()))
   .map((r) => String(r[keyCol] ?? ""));
-check("F: no property uses 6483828 or 6483829", collide, []);
+check("F: no property uses 6483828, 6483829, 35 or 6", collide, []);
 check("F: every event type id is distinct", ids.length, new Set(ids).size);
 console.log(`   (${ids.length} properties, ${new Set(ids).size} distinct ids)`);
 

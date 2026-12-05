@@ -53,8 +53,9 @@ if (!base.includes("NON_SHOWING_SKIP_MARKER")) {
 mkdirSync(DIR, { recursive: true });
 
 const MUTATIONS = [
+  // Lines as rewritten by CALDIY_EVENT_TYPE_IDS_MARKER (hosted id || Cal.diy id).
   ["M1 classify always returns 'showing' (nothing is ever skipped)",
-    (s) => s.replace("  if (id === 6483829) return 'walkthrough';\n  if (id === 6483828) return 'consult';\n", "")],
+    (s) => s.replace("  if (id === 6483829 || id === 6) return 'walkthrough'; // CALDIY_EVENT_TYPE_IDS_MARKER: hosted Cal.com || booking.rentingfreedom.com\n  if (id === 6483828 || id === 35) return 'consult';\n", "")],
   ["M2 INVERT the skip — real showings dropped, consults processed",
     (s) => s.replace("if (eventCategory !== 'showing') {", "if (eventCategory === 'showing') {")],
   ["M3 classify AFTER the uid validation",
@@ -68,7 +69,11 @@ const MUTATIONS = [
         "if (!uid)         throw new Error('Cal.com booking UID missing');\n" + block);
     }],
   ["M4 wrong walkthrough id (drifted from the estate's copy)",
-    (s) => s.replace("if (id === 6483829) return 'walkthrough';", "if (id === 9999999) return 'walkthrough';")],
+    (s) => s.replace("if (id === 6483829 || id === 6) return 'walkthrough';", "if (id === 9999999 || id === 6) return 'walkthrough';")],
+  ["M6 Cal.diy consult id dropped (consults booked on booking.rentingfreedom.com treated as showings)",
+    (s) => s.replace("if (id === 6483828 || id === 35) return 'consult';", "if (id === 6483828) return 'consult';")],
+  ["M7 off-by-one Cal.diy id (a real Cal.diy showing swallowed as a consult)",
+    (s) => s.replace("if (id === 6483828 || id === 35) return 'consult';", "if (id === 6483828 || id === 35 || id === 36) return 'consult';")],
   ["M5 classify by TITLE instead of eventTypeId (the banned approach)",
     (s) => s.replace("const eventCategory = classify(booking.eventTypeId);",
       "const eventCategory = /consult/i.test(booking.title ?? '') ? 'consult' : 'showing';")],

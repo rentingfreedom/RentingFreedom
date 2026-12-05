@@ -157,6 +157,10 @@ ok("consult cancelled -> Justin", runCancel(cb({ eventTypeId: 6483828 })).to, "c
 ok("walkthrough cancelled -> Emily", runCancel(cb({ eventTypeId: 6483829 })).to, "emilye@rentingfreedom.com");
 ok("classifies by eventTypeId, never by title",
   runCancel(cb({ eventTypeId: 6483829, eventTypeTitle: "130 Sandtrap Road Walk-Through" })).category, "walkthrough");
+// CALDIY_EVENT_TYPE_IDS_MARKER: the same two event types on booking.rentingfreedom.com.
+ok("Cal.diy consult (35) cancelled -> Justin", runCancel(cb({ eventTypeId: 35 })).to, "contact@rentingfreedom.com");
+ok("Cal.diy walkthrough (6) cancelled -> Emily", runCancel(cb({ eventTypeId: 6 })).to, "emilye@rentingfreedom.com");
+ok("Cal.diy showing id (7) cancelled -> Nicole", runCancel(cb({ eventTypeId: 7 })).to, "nicolee@rentingfreedom.com");
 ok("cancellation routing matches booking routing for every category",
   ["showing", "consult", "walkthrough"].map((c) => {
     const id = c === "consult" ? 6483828 : c === "walkthrough" ? 6483829 : 0;
@@ -213,6 +217,25 @@ if (!DEPLOYED) {
   okTrue("Mark Nicole Immediate Sent still writes nicole_immediate_sent",
     JSON.stringify(wf.nodes.find((n) => n.name === "Mark Nicole Immediate Sent").parameters).includes("nicole_immediate_sent"));
 }
+
+// ── 7. Parse Booking: event title from either payload shape ─────────────────
+// CALDIY_EVENT_TYPE_IDS_MARKER. Hosted sends eventTypeTitle; Cal.diy does not (captured
+// 2026-12-05) and its `title` is "<event> between <host> and <lead>". Both send eventTitle.
+console.log("\n7. Parse Booking reads the event title from hosted AND Cal.diy payloads");
+const parseJs = fromDir("parse-booking.js") ?? nodeJs("Parse Booking");
+const runParse = (payload) => {
+  const fn = new Function("$input", "console", parseJs);
+  return fn({ first: () => ({ json: { body: { triggerEvent: "BOOKING_CREATED", payload } } }) }, { log: () => {} })[0].json;
+};
+const basePayload = { uid: "u1", eventTypeId: 35, startTime: "2026-12-09T15:00:00Z", endTime: "2026-12-09T15:45:00Z", attendees: [{ name: "Case Lead", email: "lead@example.com" }] };
+ok("hosted payload: eventTypeTitle wins",
+  runParse({ ...basePayload, eventTypeTitle: "45 Minute Initial Consult", eventTitle: "45 Minute Initial Consult", title: "45 Minute Initial Consult between Justin Artis and Case Lead" }).eventTypeTitle,
+  "45 Minute Initial Consult");
+ok("Cal.diy payload (no eventTypeTitle): eventTitle, not the long booking title",
+  runParse({ ...basePayload, eventTitle: "45 Minute Initial Consult", title: "45 Minute Initial Consult between Justin Artis and Case Lead" }).eventTypeTitle,
+  "45 Minute Initial Consult");
+ok("neither present: falls back to title (old behaviour)",
+  runParse({ ...basePayload, title: "130 Sandtrap Road Walk-Through" }).eventTypeTitle, "130 Sandtrap Road Walk-Through");
 
 console.log("\n" + "═".repeat(74));
 console.log(fail === 0 ? `ALL PASS — ${pass} assertions` : `${fail} FAILED, ${pass} passed`);
