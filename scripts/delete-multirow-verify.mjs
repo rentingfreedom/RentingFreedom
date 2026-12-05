@@ -98,11 +98,13 @@ async function main() {
   const row = (key, n, cal = "") => ({ property_key: key, row_number: n, cal_event_type_id: cal, active: "Delete" });
 
   {
-    const { items } = run(code, [row("alpha", 10, "111")]);
+    // 7-digit (hosted Cal.com) ids build the same api.cal.com url before and after
+    // CALDIY_SWITCH_PROVISION_DELETE_MARKER, so these keep testing what they were written for.
+    const { items } = run(code, [row("alpha", 10, "1111111")]);
     eq("A3  single row still yields one item", items.length, 1);
     eq("A4  property_key preserved", items[0].property_key, "alpha");
     eq("A5  row_number preserved", items[0].row_number, 10);
-    eq("A6  cal delete url built", items[0].cal_delete_url, "https://api.cal.com/v2/event-types/111");
+    eq("A6  cal delete url built", items[0].cal_delete_url, "https://api.cal.com/v2/event-types/1111111");
     ok("A7  admin delete url built", String(items[0].admin_delete_url).endsWith("/alpha"));
     eq("A8  has_cal_event_type true", items[0].has_cal_event_type, true);
   }
@@ -112,15 +114,30 @@ async function main() {
     eq("A10 no cal id -> has_cal_event_type false", items[0].has_cal_event_type, false);
   }
   {
-    const { items, logs } = run(code, [row("a", 12, "1"), row("b", 20, "2"), row("c", 5, "3")]);
+    const { items, logs } = run(code, [row("a", 12, "1000001"), row("b", 20, "1000002"), row("c", 5, "1000003")]);
     eq("A11 three rows in -> three items out", items.length, 3);
     eq("A12 emitted highest row_number first", items.map((i) => i.row_number), [20, 12, 5]);
     eq("A13 each item keeps its OWN property_key", items.map((i) => i.property_key), ["b", "a", "c"]);
     eq("A14 each item keeps its OWN cal url", items.map((i) => i.cal_delete_url),
-      ["https://api.cal.com/v2/event-types/2", "https://api.cal.com/v2/event-types/1", "https://api.cal.com/v2/event-types/3"]);
+      ["https://api.cal.com/v2/event-types/1000002", "https://api.cal.com/v2/event-types/1000001", "https://api.cal.com/v2/event-types/1000003"]);
     ok("A15 the batch is logged", logs.some((l) => /delete/.test(l)), logs.join("|"));
   }
   eq("A16 empty input yields nothing", run(code, []).items.length, 0);
+
+  // CALDIY_SWITCH_PROVISION_DELETE_MARKER (switch day): Cal.diy ids (1-6 digits) delete on
+  // booking.rentingfreedom.com, and the old hosted id is cleaned up from cal_event_type_id_hosted.
+  if (code.includes("CALDIY_SWITCH_PROVISION_DELETE_MARKER")) {
+    const { items } = run(code, [
+      { ...row("x", 30, "82"), cal_event_type_id_hosted: "5988200" },
+      row("y", 20, "98"),
+      row("z", 10, "5988201"),
+    ]);
+    eq("A17 Cal.diy id -> Cal.diy delete url", items[0].cal_delete_url, "https://booking.rentingfreedom.com/api/v2/event-types/82");
+    eq("A18 hosted column -> hosted cleanup url", items[0].hosted_delete_url, "https://api.cal.com/v2/event-types/5988200");
+    eq("A19 no hosted column -> no hosted cleanup", items[1].hosted_delete_url, null);
+    eq("A20 still-hosted current id -> hosted delete, no double cleanup", [items[2].cal_delete_url, items[2].hosted_delete_url], ["https://api.cal.com/v2/event-types/5988201", null]);
+    eq("A21 still highest row first", items.map((i) => i.row_number), [30, 20, 10]);
+  }
 
   // ── B. the property that matters ───────────────────────────────────────
   section("B. simulated deleteDimension — no bystander is removed");
