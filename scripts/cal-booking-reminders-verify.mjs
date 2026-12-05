@@ -294,6 +294,25 @@ console.log("\n6. Find Newly Booked · the booked_at stamp");
   ok("never-delivered row -> not stamped", r[0]?.json.any_booked, false);
 }
 
+// CALDIY_HOSTED_ID_JOIN_MARKER (2026-12-05): after the Sheets switch, Properties.cal_event_type_id
+// holds the Cal.diy id and the old hosted id moves to cal_event_type_id_hosted. Bookings made on
+// EITHER system must still resolve to the property.
+console.log("\n6b. Both event-type id columns resolve to the property (Cal.diy overlap)");
+{
+  const SWITCHED = [
+    { property_key: "130-sandtrap-road", cal_event_type_id: "4", cal_event_type_id_hosted: "5987581" },
+    { property_key: "104-hawthorne-landing-dr", cal_event_type_id: "5", cal_event_type_id_hosted: "6845459" },
+  ];
+  const hostedBk = booking({ cal_event_type_id: "5987581", fub_person_id: "2700" });
+  const selfBk = booking({ cal_event_type_id: "4", fub_person_id: "2700" });
+  const otherBk = booking({ cal_event_type_id: "5", fub_person_id: "2700" });
+  ok("switched: booked on HOSTED (old id) -> NOT due", !!dueFor(runFindDue([inqRow()], [hostedBk], {}, SWITCHED), "ev1"), false);
+  ok("switched: booked on Cal.diy (new id) -> NOT due", !!dueFor(runFindDue([inqRow()], [selfBk], {}, SWITCHED), "ev1"), false);
+  ok("switched: booked a DIFFERENT property on Cal.diy -> still DUE", !!dueFor(runFindDue([inqRow()], [otherBk], {}, SWITCHED), "ev1"), true);
+  ok("switched: Find Newly Booked stamps a HOSTED booking", runFindBooked([inqRow()], [hostedBk], SWITCHED)[0]?.json.any_booked, true);
+  ok("switched: Find Newly Booked stamps a Cal.diy booking", runFindBooked([inqRow()], [selfBk], SWITCHED)[0]?.json.any_booked, true);
+}
+
 // ───────────────────────────────────────────────────────────────────────────
 console.log("\n7. Check Nudge Guards");
 const runGuards = (person, dueOver = {}) => {
