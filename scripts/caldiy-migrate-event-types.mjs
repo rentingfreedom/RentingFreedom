@@ -236,7 +236,7 @@ for (const et of toMigrate) {
   const existing = selfBySlug.get(selfSlugOf(et.slug));
   if (existing) {
     counts.exists++;
-    idMap.eventTypes[et.id] = { slug: et.slug, selfId: existing.id, kind };
+    idMap.eventTypes[et.id] = { slug: existing.slug, selfId: existing.id, kind }; // Cal.diy slug (RENAMES)
     continue;
   }
   const { body, notes } = buildBody(et, scheduleMap);
@@ -253,7 +253,7 @@ for (const et of toMigrate) {
     continue;
   }
   counts.created++;
-  idMap.eventTypes[et.id] = { slug: et.slug, selfId: r.j.data.id, kind };
+  idMap.eventTypes[et.id] = { slug: r.j.data.slug ?? et.slug, selfId: r.j.data.id, kind };
   console.log(`event type created ${kind.padEnd(12)} ${et.slug} hosted ${et.id} -> self ${r.j.data.id}`);
 }
 
