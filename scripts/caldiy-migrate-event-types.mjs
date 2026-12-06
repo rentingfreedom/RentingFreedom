@@ -46,6 +46,12 @@ if (!HOSTED_KEY) throw new Error("CAL_COM_CLAUDE_API missing (.env.local)");
 if (!SELF_KEY) throw new Error("CALDIY_API_KEY missing (pass it from /opt/caldiy/api-key.txt on the RF VPS)");
 
 const SKIP_SLUGS = new Set(["30min", "15min"]);
+// Deliberate slug differences on Cal.diy (hosted slug -> Cal.diy slug). 121 Marinella Dr: the sheet's
+// address (and so property_key and cal_link) says "marinella" but the hosted event type was
+// "121-marinelle-dr", so the sheet link 404'd and bookings could not match the property. Renamed on
+// Cal.diy 2026-12-06 to the property key. Both lookups and --verify honour this map.
+const RENAMES = { "121-marinelle-dr": "121-marinella-dr" };
+const selfSlugOf = (hostedSlug) => RENAMES[hostedSlug] ?? hostedSlug;
 const V_ET = "2024-06-14";
 const V_SCHED = "2024-06-11";
 
@@ -168,7 +174,7 @@ if (VERIFY) {
   const selfDefault = selfScheds.find((s) => s.isDefault)?.name;
   let ok = 0, bad = 0, missing = 0;
   for (const h of toMigrate) {
-    const s = selfBySlug.get(h.slug);
+    const s = selfBySlug.get(selfSlugOf(h.slug));
     if (!s) { missing++; console.log(`MISSING  ${h.slug}`); continue; }
     const hv = { ...h, scheduleName: h.scheduleId ? hostedSchedName.get(h.scheduleId) : `${hostedDefault} (default)` };
     const sv = { ...s, scheduleName: s.scheduleId ? selfSchedName.get(s.scheduleId) : `${selfDefault} (default)` };
@@ -178,6 +184,7 @@ if (VERIFY) {
     const diffs = [];
     for (const k of COMPARE) {
       if (k === "scheduleId") continue;
+      if (k === "slug" && RENAMES[h.slug] === s.slug) continue;
       const a = JSON.stringify(norm(hv[k])), b = JSON.stringify(norm(sv[k]));
       if (a !== b) diffs.push(`${k}: hosted=${a} self=${b}`);
     }
@@ -186,7 +193,7 @@ if (VERIFY) {
     if (diffs.length) { bad++; console.log(`DIFF     ${h.slug} (hosted ${h.id} -> self ${s.id})\n  ${diffs.join("\n  ")}`); }
     else ok++;
   }
-  const extra = selfEts.filter((e) => !toMigrate.some((h) => h.slug === e.slug));
+  const extra = selfEts.filter((e) => !toMigrate.some((h) => selfSlugOf(h.slug) === e.slug));
   console.log(`\nverify: ${ok} identical, ${bad} with differences, ${missing} missing, ${extra.length} extra on self-hosted${extra.length ? " (" + extra.map((e) => e.slug).join(", ") + ")" : ""}`);
   process.exit(bad || missing ? 1 : 0);
 }
@@ -226,7 +233,7 @@ const counts = { create: 0, created: 0, exists: 0, failed: 0 };
 const byKind = {};
 for (const et of toMigrate) {
   const kind = et.id === 6483828 ? "consult" : et.id === 6483829 ? "walk-through" : "showing";
-  const existing = selfBySlug.get(et.slug);
+  const existing = selfBySlug.get(selfSlugOf(et.slug));
   if (existing) {
     counts.exists++;
     idMap.eventTypes[et.id] = { slug: et.slug, selfId: existing.id, kind };

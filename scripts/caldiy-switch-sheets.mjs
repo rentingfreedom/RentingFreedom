@@ -94,6 +94,7 @@ const idMap = JSON.parse(readFileSync(resolve(__dirname, "../../../caldiy-rf-tes
 console.log(`Cal.diy: ${selfEts.length} event types; id map: ${Object.keys(idMap).length} hosted ids\n`);
 
 const problems = [];
+const warnings = [];
 const cells = []; // { range, old, new }
 
 // Properties
@@ -124,7 +125,13 @@ for (let r = 1; r < props.length; r++) {
   const self = m ? selfBySlug.get(m.slug) : null;
   if (!m || !self) { unmapped.push(`${key} (hosted ${id})`); continue; }
   if (self.id !== m.selfId) problems.push(`${key}: id map says ${m.selfId} but Cal.diy slug ${m.slug} is ${self.id}`);
-  if (linkSlug !== m.slug) problems.push(`${key}: cal_link slug "${linkSlug}" != event type slug "${m.slug}" — the new formula link would not reach this property`);
+  if (linkSlug !== m.slug) {
+    // A mismatch is only fatal if the link the formula builds does not load on Cal.diy (Cal's own
+    // slug normalisation can still resolve it, e.g. a double hyphen from a double space).
+    const page = await fetch(`https://booking.rentingfreedom.com/rentingfreedom/${linkSlug}`, { redirect: "follow" }).then((x) => x.status).catch(() => 0);
+    if (page === 200) warnings.push(`${key}: link slug "${linkSlug}" != event slug "${m.slug}"; the link loads (200), but a booking arrives as "${m.slug}" and the Booking Handler won't match property_key "${key}" — same as on hosted today. Fix the address cell.`);
+    else problems.push(`${key}: cal_link slug "${linkSlug}" != event type slug "${m.slug}" and that link returns ${page} on Cal.diy`);
+  }
   const sheetRow = r + 1;
   cells.push({ range: `Properties!${colL(cId)}${sheetRow}`, old: id, new: String(self.id), key });
   cells.push({ range: `Properties!${colL(cHosted)}${sheetRow}`, old: needColumn ? "" : String(row[cHosted] ?? ""), new: id, key });
@@ -163,6 +170,7 @@ console.log(`Inquiries: ${inqN} unsent row(s) to repoint`);
 const sample = cells.filter((c) => c.range.startsWith("Properties!" + colL(cId))).slice(0, 3);
 for (const c of sample) console.log(`  e.g. ${c.key}: cal_event_type_id ${c.old} -> ${c.new}`);
 
+if (warnings.length) console.log(`\nWARNINGS (${warnings.length}, not blocking):\n - ${warnings.join("\n - ")}`);
 if (problems.length) {
   console.log(`\nPROBLEMS (${problems.length}) — --apply will refuse:\n - ${problems.join("\n - ")}`);
   if (APPLY) process.exit(1);
