@@ -2310,7 +2310,7 @@ node scripts/showings-add-two-window-codes.mjs [--apply]                        
 node scripts/n8n-add-two-window-access-codes-booking-handler.mjs [--apply] [--revert --apply]
 node scripts/n8n-add-two-window-access-codes-access-dispatch.mjs [--apply] [--revert --apply]
 node scripts/n8n-add-showing-code-timing-note.mjs [--apply] [--revert --apply]     # item 2, confirmation email
-node scripts/two-window-access-codes-verify.mjs [--js <dir>]      # 47 assertions (32 without the graph)
+node scripts/two-window-access-codes-verify.mjs [--js <dir>]      # 55 assertions (32 without the graph)
 node scripts/two-window-access-codes-mutations.mjs                # 5 mutations, proves the above
 ```
 Backups `n8n/BEFORE-two-window-access-codes-booking-handler/`,
@@ -2338,6 +2338,30 @@ two-send behaviour; watch for two Twilio sends with the same code, at T-2h and T
 > advances to `code_sent` on the first send exactly as before. If the FIRST send
 > succeeds but the second (reminder) send is somehow never picked up, the customer
 > already has a working code — correctly NOT a sweep finding.
+
+### A reschedule kept the window stamps — `RESCHEDULE_CLEARS_WINDOW_STAMPS` (2026-12-08, APPLIED)
+
+`Update Showings Row (Reschedule)` blanked `status`/`access_code`/`access_code_id`/
+`code_sent_at` but not `code_sent_2h_at`/`code_sent_1h_at`, so a lead who rescheduled
+after a window had fired was never sent a code for the new time: `Find Ready Showings`
+only fires a window whose stamp is empty. Steven McPherson (3251), 108 Prospect Way,
+rescheduled 12:30 → 1:30 PM after both sends (execs 119346 / 119348 / sweep 119450).
+Both stamps are now blanked too (value + `columns.schema`), so `Trigger Immediate
+Dispatch` sends at once for any window already passed and the cron owes the rest, as
+for a new booking. **Any new per-send column on Showings must be reset here as well.**
+
+```bash
+node scripts/n8n-fix-reschedule-clear-window-stamps.mjs [--apply] [--revert --apply]
+```
+Backup `n8n/BEFORE-reschedule-clear-window-stamps/`. `two-window-access-codes-verify.mjs`
+section G replays the incident against the deployed `Find Ready Showings` (red, 5,
+against the pre-fix node; G5 is the control). **Not yet observed on a real reschedule.**
+
+> **Same incident, separate defect, NOT fixed here:** 108 Prospect Way's lock id
+> `260500777` (9 digits; every other is 8) is rejected by Populife (`code 920 LockId is
+> invalid`, HTTP 200). Neither Generate Code path checks `success`, so `Build SMS` sends
+> "is: ." with a blank code and stamps `code_sent` — every showing there since 11/20, and
+> the sweep cannot see it because the status says `code_sent`.
 
 ### The code note labelled UTC as ET — `ACCESS_NOTE_TZ_MARKER` (2026-10-08, APPLIED)
 
@@ -5181,7 +5205,7 @@ write nothing, and touch no n8n state.
 | `non-showing-skip-verify.mjs` | **24** — consult/walkthrough skipped, showings untouched, classify() parity, no event-type collision |
 | `fub-status-verify.mjs` | **25** — the dashboard's FUB status column: rejected / progressed / active / out-of-scope, pinned to synthetic stages |
 | `showing-code-gate-verify.mjs` | **57** — item 1c: the 6 gated rules (day-0 `followup` dropped from showing entirely, item 1 2026-09-28), the category clause, the sentinel allowlist, defer-don't-decide |
-| `two-window-access-codes-verify.mjs` | **47** — item 3: T-2h/T-1h window selection, booking-time due flags, code reuse (never touches Generate Code on the reuse branch), that an earlier pass's stamp survives a later one, and that a phoneless row never blocks the queue |
+| `two-window-access-codes-verify.mjs` | **55** — item 3: T-2h/T-1h window selection, booking-time due flags, code reuse (never touches Generate Code on the reuse branch), that an earlier pass's stamp survives a later one, that a phoneless row never blocks the queue, and that a reschedule clears both window stamps (section G) |
 | `identity-restart-verify.mjs` | **73** — the restart's guards, a replayable `original_webhook_body` (section F), one-per-person cooldown, original template + footer, every branch answers the webhook, the loud row write |
 | `followup-verify.mjs` | **98** (`--js <dir>`) — section J is `FOLLOWUP_RETRIGGER_MARKER`: a closed flow is not reopened by the same reminder, and a restart's abandoned ladder is ignored. Part 5: all four phases' candidate selection and guard/resolve logic, the responded/cancelled/send precedence, per-track outreach suppression, and the tag-dedup-is-unreachable-by-default finding |
 | `delete-multirow-verify.mjs` | **36** — Delete Property multi-row: simulated deleteDimension, fail-closed guards, the `.item` rewrites |
