@@ -2357,11 +2357,38 @@ Backup `n8n/BEFORE-reschedule-clear-window-stamps/`. `two-window-access-codes-ve
 section G replays the incident against the deployed `Find Ready Showings` (red, 5,
 against the pre-fix node; G5 is the control). **Not yet observed on a real reschedule.**
 
-> **Same incident, separate defect, NOT fixed here:** 108 Prospect Way's lock id
-> `260500777` (9 digits; every other is 8) is rejected by Populife (`code 920 LockId is
-> invalid`, HTTP 200). Neither Generate Code path checks `success`, so `Build SMS` sends
-> "is: ." with a blank code and stamps `code_sent` — every showing there since 11/20, and
-> the sweep cannot see it because the status says `code_sent`.
+> **Same incident, separate defect** — fixed by `BLANK_CODE_GUARD_MARKER`, below.
+
+### A blank door code is never texted — `BLANK_CODE_GUARD_MARKER` (2026-12-09, APPLIED)
+
+Populife answers a bad lock id with **HTTP 200** `{"success":false,"code":920,"msg":"LockId
+is invalid","data":null}`, so nothing threw: `Build SMS` rendered `{{code}}` as `""`, the
+lead got "...is: ." and the row was stamped `code_sent`, invisible to the sweep. Hit every
+108 Prospect Way showing since 11/20 (lock `260500777`) and Camden's 11/01 one (`260500765`).
+**All three `260500xxx` lock ids in Properties have never produced a code** (the other two,
+332 Bradley Bend and 477 Foxbank, have had no showings yet), so it is the batch, not the
+digit count: likely those locks are not on the Populife account the API key belongs to.
+
+An IF, `Code Missing?`, now sits between each `Build SMS` and its Twilio node, on the code
+actually rendered (`String($json.code ?? '').trim() === ''`):
+
+| Path | Missing code → |
+|---|---|
+| Access Code Dispatch (cron, immediate webhook, so also reschedules) | `Mark Code Failed (Cron)` sets `status = blocked_code_failed` → `Fail: No Access Code (Cron)` **throws**, so the error workflow pages staff on the first occurrence |
+| Booking Handler at-booking send | `Log Code Missing (Created)` logs and stops; the row stays `scheduled` with empty stamps, so the cron retries Populife within 5 min and blocks/pages if still blank |
+
+The status is not optional: dispatch hands out one row per tick, so a row left ready would
+head the queue forever. `blocked_*` is inert to dispatch and a sweep finding. **Recovery:**
+fix the lock id, then set the Showings row's `populife_lock_id` and `status = scheduled` by
+hand (the dashboard's lockbox re-assign does not release this status). The dashboard badge
+shows the raw status.
+
+```bash
+node scripts/n8n-add-blank-code-guard.mjs [--apply] [--revert --apply]
+node scripts/blank-code-guard-verify.mjs                  # 39 assertions, red (21) before apply
+```
+Backup `n8n/BEFORE-blank-code-guard/`. Replays the real 920 response through the live
+`Build SMS` nodes. **Not yet observed on a real booking.**
 
 ### The code note labelled UTC as ET — `ACCESS_NOTE_TZ_MARKER` (2026-10-08, APPLIED)
 
@@ -5206,6 +5233,7 @@ write nothing, and touch no n8n state.
 | `fub-status-verify.mjs` | **25** — the dashboard's FUB status column: rejected / progressed / active / out-of-scope, pinned to synthetic stages |
 | `showing-code-gate-verify.mjs` | **57** — item 1c: the 6 gated rules (day-0 `followup` dropped from showing entirely, item 1 2026-09-28), the category clause, the sentinel allowlist, defer-don't-decide |
 | `two-window-access-codes-verify.mjs` | **55** — item 3: T-2h/T-1h window selection, booking-time due flags, code reuse (never touches Generate Code on the reuse branch), that an earlier pass's stamp survives a later one, that a phoneless row never blocks the queue, and that a reschedule clears both window stamps (section G) |
+| `blank-code-guard-verify.mjs` | **39** — a blank Populife code never reaches Twilio on either path; the cron marks `blocked_code_failed` and pages; the at-booking path leaves the row for the cron to retry; the sweep reports it |
 | `identity-restart-verify.mjs` | **73** — the restart's guards, a replayable `original_webhook_body` (section F), one-per-person cooldown, original template + footer, every branch answers the webhook, the loud row write |
 | `followup-verify.mjs` | **98** (`--js <dir>`) — section J is `FOLLOWUP_RETRIGGER_MARKER`: a closed flow is not reopened by the same reminder, and a restart's abandoned ladder is ignored. Part 5: all four phases' candidate selection and guard/resolve logic, the responded/cancelled/send precedence, per-track outreach suppression, and the tag-dedup-is-unreachable-by-default finding |
 | `delete-multirow-verify.mjs` | **36** — Delete Property multi-row: simulated deleteDimension, fail-closed guards, the `.item` rewrites |
