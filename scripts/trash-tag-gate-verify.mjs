@@ -60,6 +60,17 @@ async function getWorkflow(id) {
   }
   return wfCache.get(id);
 }
+// The two legacy cal-link workflows were DELETED 2026-09-28. A 404 for them is
+// expected, so sections 4-5 report SKIPPED instead of crashing the run (which
+// silently skipped every section after them, including the watcher).
+async function getLegacyWorkflow(id) {
+  const r = await fetch(`https://automation.rentingfreedom.com/api/v1/workflows/${id}`, {
+    headers: { "X-N8N-API-KEY": N8N_KEY },
+  });
+  if (r.status === 404) { console.log(`  SKIPPED — workflow ${id} was deleted 2026-09-28`); return null; }
+  if (!r.ok) throw new Error(`workflow ${id}: HTTP ${r.status}`);
+  return r.json();
+}
 function codeOf(wf, nodeName) {
   const n = wf.nodes.find((x) => x.name === nodeName);
   if (!n) throw new Error(`node "${nodeName}" not found in ${wf.name}`);
@@ -404,8 +415,9 @@ const LEGACY_POLICY_CASES = POLICY_CASES.map((c) => ({
 }));
 
 section("4. Legacy New Lead (Ih8zMmNeUwKvITGf) · Match & Resolve Cal Link [ARCHIVED, old tag name]");
-const legacy1 = codeOf(await getWorkflow("Ih8zMmNeUwKvITGf"), "Match & Resolve Cal Link");
-for (const c of LEGACY_POLICY_CASES) {
+const legacy1Wf = await getLegacyWorkflow("Ih8zMmNeUwKvITGf");
+const legacy1 = legacy1Wf ? codeOf(legacy1Wf, "Match & Resolve Cal Link") : null;
+for (const c of (legacy1 ? LEGACY_POLICY_CASES : [])) {
   console.log(`\n  ${c.label}`);
   const j = run(legacy1, {
     "FUB - Get Person": [{ people: [person(c)] }],
@@ -421,8 +433,9 @@ for (const c of LEGACY_POLICY_CASES) {
 }
 
 section("5. Legacy Address (HwXpYAqwbG1zwGls) · Match & Resolve Cal Link [ARCHIVED, old tag name]");
-const legacy2 = codeOf(await getWorkflow("HwXpYAqwbG1zwGls"), "Match & Resolve Cal Link");
-for (const c of LEGACY_POLICY_CASES) {
+const legacy2Wf = await getLegacyWorkflow("HwXpYAqwbG1zwGls");
+const legacy2 = legacy2Wf ? codeOf(legacy2Wf, "Match & Resolve Cal Link") : null;
+for (const c of (legacy2 ? LEGACY_POLICY_CASES : [])) {
   console.log(`\n  ${c.label}`);
   const j = run(legacy2, {
     "FUB - Get Person": [{ people: [person(c)] }],
@@ -551,6 +564,9 @@ const scopeCases = [
   ["Incoming Rental Leads (not a gated stage) -> NO WRITE",            { stage: "Incoming Rental Leads", customTrashGateLastStage: "" }, false, false],
   ["Non-tenant stage -> Trash (owner got trashed) -> NO WRITE",        { stage: "Trash", customTrashGateLastStage: "Current Owners" }, false, false],
   ["Post-reroute: cache shows drifted non-tenant stage -> NO WRITE",   { stage: "Trash", customTrashGateLastStage: "Lead" }, false, false],
+  // AWAITING_SHOWING_STAGE_MARKER: the stage a booking moves a lead into.
+  ["Tenants Awaiting Showing, cache empty -> cache init (in scope)",   { stage: "Tenants Awaiting Showing", customTrashGateLastStage: "" }, true, false],
+  ["Tenants Awaiting Showing -> Cold Rental Hold -> STAMP",            { stage: "Cold Rental Lead 1 month Hold", customTrashGateLastStage: "Tenants Awaiting Showing" }, true, true],
 ];
 for (const [label, p, wantWrite, wantStamp] of scopeCases) {
   console.log(`\n  ${label}`);
