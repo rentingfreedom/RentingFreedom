@@ -10,6 +10,9 @@ const schema = z.object({
   email: z.string().trim().optional(),
   liftSuppression: z.boolean().optional(),
   reason: z.string().trim().max(500).optional(),
+  // YARD_SIGN_MARKER: "initial" = a hand-created yard-sign lead's FIRST inquiry
+  // (also moves their FUB stage out of `Lead`). Defaults to the original behaviour.
+  mode: z.enum(["initial", "additional"]).optional(),
 });
 
 /**
@@ -22,6 +25,11 @@ const schema = z.object({
  * real cal-link SMS/email, or a real ID-verification SMS, to a real customer
  * immediately. Every trash tag, stage gate and phone check is still
  * re-applied by n8n at send time regardless of what happens here.
+ *
+ * `mode: "initial"` (YARD_SIGN_MARKER, docs/scope-yard-sign-leads.md) is the
+ * outreach page's "Add initial inquiry" for a yard-sign lead with no inquiry
+ * yet: same row and delivery, plus a FUB stage move from `Lead` into the tenant
+ * inquiry stage — which is what starts ID verification.
  *
  * User-facing: do NOT add to SERVER_TO_SERVER_PATHS in src/proxy.ts.
  */
@@ -47,6 +55,7 @@ export async function POST(req: Request) {
         email: d.email ?? "",
         liftSuppression: Boolean(d.liftSuppression),
         reason: d.reason,
+        mode: d.mode ?? "additional",
       },
       auth.user.actorLabel
     );

@@ -27,6 +27,7 @@ import {
   AddPropertyInquiryDialog,
   type AddInquiryTarget,
 } from "@/components/outreach/add-property-inquiry-dialog";
+import { AwaitingPropertyCard } from "@/components/outreach/awaiting-property-card";
 import {
   PIPELINE_ZONES,
   pipelineBars,
@@ -280,6 +281,24 @@ export default function OutreachPage() {
             ))}
           </div>
         </div>
+      ) : null}
+
+      {result?.awaitingProperty?.length ? (
+        <AwaitingPropertyCard
+          leads={result.awaitingProperty}
+          isAdmin={isAdmin}
+          onAddInitialInquiry={(l) =>
+            setAddInquiryTarget({
+              personId: l.personId,
+              personName: l.name,
+              phone: l.phone,
+              email: l.email,
+              suppressed: false,
+              suppressionReason: "",
+              mode: "initial",
+            })
+          }
+        />
       ) : null}
 
       {result ? (

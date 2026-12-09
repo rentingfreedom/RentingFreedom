@@ -25,6 +25,13 @@ export interface AddInquiryTarget {
   /** From the outreach row's own `suppression` state — no extra fetch needed. */
   suppressed: boolean;
   suppressionReason: string;
+  /**
+   * YARD_SIGN_MARKER. `"initial"` = "Add initial inquiry" for a hand-created
+   * yard-sign lead with no inquiry yet: the dashboard also moves their FUB stage
+   * from `Lead` into the tenant inquiry stage, which starts ID verification.
+   * Omitted = the original "Add property inquiry".
+   */
+  mode?: "initial";
 }
 
 /**
@@ -91,6 +98,7 @@ export function AddPropertyInquiryDialog({
   // — this property is always freed regardless of the checkbox below. The
   // checkbox only decides whether the lead's OTHER properties are also released.
   const willLiftOthers = target?.suppressed && liftSuppression;
+  const initial = target?.mode === "initial";
 
   async function handleCreate() {
     if (!target || !propertyKey) return;
@@ -100,7 +108,12 @@ export function AddPropertyInquiryDialog({
         propertyAddress: string;
         verified: boolean;
         suppressionLifted: boolean;
-        delivery: "swept" | "gate_triggered" | "suppressed_no_delivery";
+        delivery:
+          | "swept"
+          | "gate_triggered"
+          | "gate_via_stage_change"
+          | "stage_move_failed"
+          | "suppressed_no_delivery";
         deliveryError?: string;
       }>("/api/outreach/manual-inquiry", {
         method: "POST",
@@ -112,11 +125,21 @@ export function AddPropertyInquiryDialog({
           email: target.email,
           liftSuppression: Boolean(liftSuppression && target.suppressed),
           reason: reason.trim() || undefined,
+          ...(initial ? { mode: "initial" } : {}),
         }),
       });
 
       const who = target.personName || target.personId;
-      if (res.delivery === "suppressed_no_delivery") {
+      if (res.delivery === "stage_move_failed") {
+        toast.error(
+          `Inquiry added for ${who} on ${res.propertyAddress}, but their FUB stage could not be changed (${res.deliveryError ?? "unknown error"}). Nothing will be sent until they are moved to "Tenant Inquiry Lead (Do Not Contact)" in FUB — doing that by hand finishes the hand-off.`,
+          { duration: 20000 }
+        );
+      } else if (res.delivery === "gate_via_stage_change") {
+        toast.success(
+          `Inquiry added for ${who} on ${res.propertyAddress} and moved to the tenant inquiry stage — their ID verification text should go out within a minute. Refresh to see "ID sent".`
+        );
+      } else if (res.delivery === "suppressed_no_delivery") {
         toast.warning(
           `Inquiry added for ${who} on ${res.propertyAddress}, but outreach is still suppressed for them — nothing was sent.`
         );
@@ -156,12 +179,14 @@ export function AddPropertyInquiryDialog({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            Add property inquiry — {target?.personName || "this lead"}?
+            {initial ? "Add initial inquiry" : "Add property inquiry"} — {target?.personName || "this lead"}?
           </AlertDialogTitle>
           <AlertDialogDescription>
-            Creates a real inquiry for a different property and pushes it the same way a
-            genuine FUB inquiry event would. Every trash tag, stage gate and phone check is
-            still re-applied by n8n before anything is actually sent.
+            {initial
+              ? "Records this lead's first inquiry for the property you pick, moves them in Follow Up Boss from \"Lead\" to \"Tenant Inquiry Lead (Do Not Contact)\", and from there they run through the normal process: ID verification, booking link, reminders and door code."
+              : "Creates a real inquiry for a different property and pushes it the same way a genuine FUB inquiry event would."}{" "}
+            Every trash tag, stage gate and phone check is still re-applied by n8n before
+            anything is actually sent.
           </AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -203,6 +228,18 @@ export function AddPropertyInquiryDialog({
           <div className="rounded border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
             <div className="font-medium">This can result in a message being sent right away.</div>
             <ul className="mt-1 space-y-0.5">
+              {property && !property.showable && (
+                <li>
+                  · {property.address} is marked <span className="font-medium">occupied</span>. The lead
+                  will still be sent a link to book a showing there — make sure that is intended.
+                </li>
+              )}
+              {initial && (
+                <li>
+                  · Their stage in Follow Up Boss is changed to &ldquo;Tenant Inquiry Lead (Do Not
+                  Contact)&rdquo;.
+                </li>
+              )}
               {verified ? (
                 <li>
                   · This lead already appears ID-verified — the booking link for{" "}

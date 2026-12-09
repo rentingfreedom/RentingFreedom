@@ -9,9 +9,16 @@ import {
   type ShowingRow,
   type StageScope,
   type SuppressionRow,
+  type AwaitingPropertyLead,
 } from "@/lib/metrics/in-flight";
 import type { VerificationRow, PropertyRow } from "@/lib/metrics/funnel";
-import { fetchLeadStatuses, isConfigured as fubConfigured } from "@/lib/fub/client";
+import {
+  fetchLeadStatuses,
+  fetchPeopleBySource,
+  isConfigured as fubConfigured,
+  type FubSourcedPerson,
+} from "@/lib/fub/client";
+import { YARD_SIGN_FUB_SOURCE } from "@/lib/yard-sign";
 
 const INQUIRIES = "Inquiries";
 const VERIFICATIONS = "Identity_Verifications";
@@ -39,6 +46,8 @@ interface RawTabs {
   suppressions: SuppressionRow[];
   settings: InFlightSettings;
   stageScope: StageScope;
+  /** YARD_SIGN_MARKER. null = unknown (FUB unconfigured or the lookup failed). */
+  yardSign: FubSourcedPerson[] | null;
   fetchedAt: number;
 }
 
@@ -135,8 +144,29 @@ async function readSettings(): Promise<InFlightSettings> {
   }
 }
 
+/**
+ * YARD_SIGN_MARKER — hand-created yard-sign people, straight from FUB.
+ *
+ * Read at page load (inside the same 30 s cache; the page's own Refresh button
+ * bypasses it) rather than pushed by a FUB webhook: the page needs a current
+ * LIST, the source may be set after creation, and a missed webhook would hide
+ * a lead forever where a read self-heals on the next refresh. One FUB request.
+ *
+ * A failure degrades to null ("unknown") — never a 500, and never an empty list
+ * that would read as "nobody is waiting".
+ */
+async function readYardSign(): Promise<FubSourcedPerson[] | null> {
+  if (!fubConfigured()) return null;
+  try {
+    return await fetchPeopleBySource(YARD_SIGN_FUB_SOURCE);
+  } catch (err) {
+    console.warn("[in-flight] yard-sign FUB lookup failed:", err instanceof Error ? err.message : err);
+    return null;
+  }
+}
+
 async function fetchTabs(): Promise<RawTabs> {
-  const [inqObjs, verObjs, bookObjs, propObjs, showings, suppressions, settings] = await Promise.all([
+  const [inqObjs, verObjs, bookObjs, propObjs, showings, suppressions, settings, yardSign] = await Promise.all([
     objectsOf(INQUIRIES),
     objectsOf(VERIFICATIONS),
     objectsOf(BOOKINGS),
@@ -144,6 +174,7 @@ async function fetchTabs(): Promise<RawTabs> {
     readShowings(),
     readSuppressions(),
     readSettings(),
+    readYardSign(),
   ]);
 
   return {
@@ -187,6 +218,7 @@ async function fetchTabs(): Promise<RawTabs> {
       inqObjs.map((o) => String(o.person_id ?? "")),
       settings.allowedStages
     ),
+    yardSign,
     fetchedAt: Date.now(),
   };
 }
@@ -240,7 +272,7 @@ export async function getInFlight(opts: InFlightOptions = {}): Promise<InFlightR
     ? tabs.inquiries.filter((r) => String(r.property_key ?? "").trim() === opts.propertyKey)
     : tabs.inquiries;
 
-  return computeInFlight({
+  const result = computeInFlight({
     inquiries,
     verifications: tabs.verifications,
     bookings: tabs.bookings,
@@ -250,6 +282,54 @@ export async function getInFlight(opts: InFlightOptions = {}): Promise<InFlightR
     settings: tabs.settings,
     stageScope: tabs.stageScope,
   });
+
+  // Awaiting-property rows only make sense on the unfiltered page — a lead with
+  // no property cannot belong to a property filter.
+  if (!opts.propertyKey) {
+    if (tabs.yardSign === null) {
+      if (fubConfigured()) {
+        result.dataQuality.push(
+          "Yard-sign leads could not be read from Follow Up Boss, so anyone still waiting for a property is not listed. Refresh to retry."
+        );
+      }
+    } else {
+      result.awaitingProperty = awaitingProperty(tabs.yardSign, tabs.inquiries);
+    }
+  }
+  return result;
+}
+
+const last10 = (v: unknown): string => String(v ?? "").replace(/\D/g, "").slice(-10);
+
+/**
+ * Yard-sign people with NO Inquiries row, matched on person id OR phone
+ * last-10 — the page's own identity rule (a FUB merge changes the id). Once
+ * they have any row they are an ordinary lead on the main table; listing them
+ * here too would offer a second "initial" inquiry for someone already in flight.
+ */
+export function awaitingProperty(
+  people: FubSourcedPerson[],
+  inquiries: InFlightInquiryRow[]
+): AwaitingPropertyLead[] {
+  const ids = new Set(inquiries.map((r) => String(r.person_id ?? "").trim()).filter(Boolean));
+  const phones = new Set(inquiries.map((r) => last10(r.phone)).filter((p) => p.length === 10));
+  const out: AwaitingPropertyLead[] = [];
+  for (const p of people) {
+    if (ids.has(p.id)) continue;
+    const ph = last10(p.phone);
+    if (ph.length === 10 && phones.has(ph)) continue;
+    out.push({
+      personId: p.id,
+      name: p.name,
+      phone: p.phone,
+      email: p.email,
+      stage: p.stage,
+      source: p.source,
+      createdAt: p.created,
+    });
+  }
+  console.log(`[in-flight] yard-sign: ${people.length} in FUB, ${out.length} awaiting a property`);
+  return out;
 }
 
 /** Drop the cache — called after a write so the next read reflects it. */

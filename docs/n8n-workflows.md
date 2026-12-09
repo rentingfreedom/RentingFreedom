@@ -5281,6 +5281,21 @@ node scripts/stage-gate-setup.mjs --apply                # restore
 > Andrew's personal phone. The negative path sends nothing, which makes it the safe one to
 > re-run.
 
+## Yard-sign leads — `YARD_SIGN_MARKER` (2026-12-09, dashboard only, UNDEPLOYED)
+
+**No n8n change.** Amanda creates the person by hand in FUB (source `Yard Sign` —
+FUB's value is spelled `Yard SIgn`; matching is case-insensitive) and leaves them in
+FUB's default stage `Lead`, where the Identity Gate's early filter sends nothing.
+`/outreach` lists them from a live `GET /people?source=…` (no webhook; result
+re-checked for narrowing, gotcha 23). **Add initial inquiry** (`createManualInquiry`,
+`mode: "initial"`) writes the Inquiries row (`source = yard_sign`) FIRST, then moves the
+person to `Tenant Inquiry Lead (Do Not Contact)` via `applyDisposition`. That stage
+write's `peopleUpdated` is the **only** Gate trigger — the action does not also POST the
+Gate, or two near-simultaneous Gate runs could both send (gotcha 16). Verified/waived or
+toggle-OFF leads get a sweep POST instead. Refuses: trash tag/stage, no phone, any stage
+other than `Lead` or an allowed stage, a target stage missing from `allowed_stages`, or a
+person who already has an Inquiries row. Detail: `docs/scope-yard-sign-leads.md`.
+
 ## Full system context
 
 `docs/rf-handoff.docx` (also at the workspace root) documents the whole system as

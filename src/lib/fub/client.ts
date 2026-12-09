@@ -383,6 +383,118 @@ export async function fetchPeopleByStages(stages: string[]): Promise<FubPersonSu
   return [...out.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/** One person returned by `fetchPeopleBySource` (yard-sign leads). */
+export interface FubSourcedPerson extends FubPersonSummary {
+  source: string;
+  created: string;
+  tags: string[];
+}
+
+/**
+ * Every person whose FUB `source` matches — used to put hand-created yard-sign
+ * leads on `/outreach` before they have any Inquiries row (YARD_SIGN_MARKER,
+ * docs/scope-yard-sign-leads.md). A READ.
+ *
+ * FUB's `?source=` filter was measured live 2026-12-08: it narrows (1 of 1,918),
+ * a nonsense value returns 0, and it is case-insensitive (`Yard Sign` and
+ * `Yard SIgn` both match). It is otherwise exact, so a misspelling hides a lead.
+ *
+ * Gotcha 23: an unrecognised filter can return the WHOLE collection with a 200.
+ * So every returned row's source is re-checked; if any does not match, the
+ * whole result is discarded rather than trusted — showing hundreds of
+ * unrelated people as "yard-sign leads" would invite exactly the wrong clicks.
+ *
+ * List endpoints exclude Trash-stage people (gotcha 18). That is the desired
+ * behaviour here: a trashed yard-sign person should not be offered an inquiry.
+ *
+ * Throws on a FUB failure; the caller decides how to degrade.
+ */
+export async function fetchPeopleBySource(source: string): Promise<FubSourcedPerson[]> {
+  if (!isConfigured()) return [];
+  const wanted = norm(source);
+  if (!wanted) return [];
+
+  const headers = {
+    Authorization: authHeader(),
+    "X-System": SYSTEM,
+    "X-System-Key": SYSTEM_KEY,
+    Accept: "application/json",
+  };
+
+  const out = new Map<string, FubSourcedPerson>();
+  const limit = 100;
+  let offset = 0;
+  for (;;) {
+    const res = await fetch(
+      `${BASE}/people?source=${encodeURIComponent(source)}&limit=${limit}&offset=${offset}&fields=allFields`,
+      { headers, cache: "no-store" }
+    );
+    if (!res.ok) {
+      throw new Error(`FUB GET /people?source=${source} -> ${res.status} ${res.statusText}`);
+    }
+    const body = (await res.json()) as {
+      people?: {
+        id?: number | string;
+        name?: string;
+        firstName?: string;
+        lastName?: string;
+        stage?: string;
+        source?: string;
+        created?: string;
+        tags?: string[];
+        phones?: { value?: string }[];
+        emails?: { value?: string }[];
+      }[];
+      _metadata?: { total?: number };
+    };
+    const people = Array.isArray(body.people) ? body.people : [];
+
+    const mismatched = people.filter((p) => norm(p.source) !== wanted);
+    if (mismatched.length) {
+      console.error(
+        `[fub] GET /people?source=${source} returned ${mismatched.length} of ${people.length} people with a ` +
+          `different source (e.g. ${JSON.stringify(mismatched[0]?.source ?? null)}) — the filter did not ` +
+          `narrow; discarding the whole result (gotcha 23).`
+      );
+      return [];
+    }
+
+    for (const p of people) {
+      const id = String(p.id ?? "").trim();
+      if (!id) continue;
+      const name =
+        String(p.name ?? "").trim() ||
+        [p.firstName, p.lastName].map((x) => String(x ?? "").trim()).filter(Boolean).join(" ");
+      out.set(id, {
+        id,
+        name,
+        phone: Array.isArray(p.phones) ? String(p.phones[0]?.value ?? "").trim() : "",
+        email: Array.isArray(p.emails) ? String(p.emails[0]?.value ?? "").trim() : "",
+        stage: String(p.stage ?? "").trim(),
+        source: String(p.source ?? "").trim(),
+        created: String(p.created ?? "").trim(),
+        tags: Array.isArray(p.tags) ? p.tags.map(String) : [],
+      });
+    }
+    const total = body._metadata?.total ?? people.length;
+    offset += people.length;
+    if (people.length === 0 || offset >= total) break;
+  }
+
+  console.log(`[fub] source=${JSON.stringify(source)} -> ${out.size} people`);
+  return [...out.values()].sort((a, b) => b.created.localeCompare(a.created));
+}
+
+/**
+ * One person's live stage/tags/phone, or null if FUB could not be read or
+ * returned someone else (gotcha 17). Exported for the yard-sign "Add initial
+ * inquiry" action, which must see the CURRENT stage before moving it.
+ */
+export async function fetchLeadStatus(id: string, allowedStages: string[]): Promise<FubLeadStatus | null> {
+  if (!isConfigured()) return null;
+  return fetchPerson(String(id ?? "").trim(), allowedStages);
+}
+
 export interface DispositionInput {
   personId: string;
   /** Omit to change only the stage. */

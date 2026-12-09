@@ -521,6 +521,27 @@ export interface InFlightResult {
   nudgeMax: { identity: number; booking: number };
   /** Things the operator should know are approximate or missing. */
   dataQuality: string[];
+  /**
+   * YARD_SIGN_MARKER — people created by hand in FUB with source "Yard Sign"
+   * who have no Inquiries row yet, so `leads` (built from Inquiries rows) cannot
+   * contain them. Filled by the repository, not by `computeInFlight`. They have
+   * no ladder; the only thing to do with one is "Add initial inquiry".
+   * Absent/empty when FUB is unconfigured or the lookup failed.
+   */
+  awaitingProperty?: AwaitingPropertyLead[];
+}
+
+/** One hand-created yard-sign lead waiting for a property (YARD_SIGN_MARKER). */
+export interface AwaitingPropertyLead {
+  personId: string;
+  name: string;
+  phone: string;
+  email: string;
+  /** Live FUB stage — normally `Lead` until "Add initial inquiry" moves it. */
+  stage: string;
+  source: string;
+  /** FUB `created`, ISO. */
+  createdAt: string;
 }
 
 // ── pipeline position (the chart's single derivation) ─────────────────────
