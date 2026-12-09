@@ -282,7 +282,10 @@ expect("Existing Person Found? [false] -> Build Person Payload",
 expect("Build Person Payload -> FUB - Create Person", outs(N_PAYLOAD), [CREATE]);
 expect("FUB - Create Person still -> FUB - Add Note", outs(CREATE), ["FUB - Add Note"]);
 
-expect("Build Review Task -> both IFs", outs(N_BUILD), [N_ASSIGN_IF, N_TASK_IF].sort());
+// APPLICATION_TAG_MARKER (2026-12-09) hangs a third, terminal child off Build
+// Review Task: Build Application Tag -> Application Tag Needed? -> FUB - Tag
+// Applicant (awaiting-showing-verify.mjs section B owns that branch).
+expect("Build Review Task -> both IFs + Build Application Tag", outs(N_BUILD), [N_ASSIGN_IF, N_TASK_IF, "Build Application Tag"].sort());
 expect("Task Needed? [true] -> the task node", outs(N_TASK_IF, 0), [N_TASK]);
 expect("Task Needed? [false] is terminal", outs(N_TASK_IF, 1), []);
 expect("Assign Needed? [true] -> the assign node", outs(N_ASSIGN_IF, 0), [N_ASSIGN]);

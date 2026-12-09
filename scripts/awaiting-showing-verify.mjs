@@ -10,6 +10,7 @@
  *
  * Sections are pinned to SYNTHETIC data; live data only supplies the code.
  *   A  Cal Cron Poll post-visit gate: stage + tag
+ *   B  Zillow flow: Application Received tag on new + existing applicants
  */
 import { readFileSync, existsSync } from "fs";
 import { resolve } from "path";
@@ -96,7 +97,58 @@ async function sectionA() {
   eq("A14 wrong id still defers (gotcha 17)", runVerdict(dPost, { id: 1, stage: "Tenants Awaiting Showing", tags: [] }).stage_verdict, "defer");
 }
 
-const sections = { A: sectionA };
+// ── B ────────────────────────────────────────────────────────────────────
+async function sectionB() {
+  section("B. Zillow flow — Application Received tag");
+  const payload = await code("X1lih7X05rpnTPmb", "Build Person Payload", "build-person-payload.js");
+  const tagJs = await code("X1lih7X05rpnTPmb", "Build Application Tag", "build-application-tag.js");
+  const S = (over = {}) => Object.entries({ allowed_stages: "Tenant Inquiry Lead (Do Not Contact),Potential Tenant with Applications",
+    fub_nicole_user_id: "2", zillow_application_tag: "Application Received", ...over }).map(([key, value]) => ({ json: { key, value } }));
+  const app = { first_name: "Pat", last_name: "Lee", fub_source: "Zillow Rental Manager", fub_stage: "Potential Tenant with Applications", applicant_name: "Pat Lee" };
+  const runPayload = (settings, a = app) => {
+    const $ = (n) => { if (n !== "Parse & Resolve Application") throw new Error(`unexpected ${n}`); return { item: { json: a } }; };
+    const $items = (n) => { if (n !== "Read Settings") throw new Error(`unexpected $items ${n}`); return settings; };
+    return new Function("$", "$items", "console", payload)($, $items, { log: () => {} }).json;
+  };
+  eq("B1 new person created WITH the tag", runPayload(S()).tags, ["Application Received"]);
+  eq("B2 stage unchanged", runPayload(S()).stage, "Potential Tenant with Applications");
+  eq("B3 empty setting = no tags key (off)", "tags" in runPayload(S({ zillow_application_tag: "" })), false);
+  eq("B4 Cold applicant still tagged, not assigned", [runPayload(S(), { ...app, fub_stage: "Cold Rental Lead 1 month Hold" }).tags, "assignedUserId" in runPayload(S(), { ...app, fub_stage: "Cold Rental Lead 1 month Hold" })], [["Application Received"], false]);
+
+  const runTag = (rt, search, settings = S()) => {
+    const $ = (n) => { if (n !== "FUB - Search Existing Person") throw new Error(`unexpected ${n}`); return { item: { json: search } }; };
+    const $items = (n) => { if (n !== "Read Settings") throw new Error(`unexpected $items ${n}`); return settings; };
+    return new Function("$json", "$", "$items", "console", tagJs)(rt, $, $items, { log: () => {} }).json;
+  };
+  const people = (tags) => ({ people: [{ id: 3100, tags }, { id: 3101, tags: ["Other"] }] });
+  let o = runTag({ person_id: "3100", is_existing: true }, people(["Ladson", "29456"]));
+  eq("B5 existing match: needs_tag", o.needs_tag, true);
+  eq("B6 existing tags preserved + new appended (PUT replaces the array)", o.tags, ["Ladson", "29456", "Application Received"]);
+  eq("B7 picks the matched person by id, not people[0]", runTag({ person_id: "3101", is_existing: true }, people(["Ladson"])).tags, ["Other", "Application Received"]);
+  o = runTag({ person_id: "3100", is_existing: true }, people(["application received "]));
+  eq("B8 already tagged (case-insensitive) -> no write", [o.needs_tag, o.reason], [false, "already_tagged"]);
+  eq("B9 new-person branch -> no PUT (tagged at create)", runTag({ person_id: "3200", is_existing: false }, people([])).reason, "new_person_tagged_at_create");
+  eq("B10 tags unreadable -> no write on a guess", runTag({ person_id: "3100", is_existing: true }, { people: [{ id: 3100 }] }).reason, "current_tags_unreadable");
+  eq("B11 person missing from search -> no write", runTag({ person_id: "3999", is_existing: true }, people([])).needs_tag, false);
+  eq("B12 setting empty -> off", runTag({ person_id: "3100", is_existing: true }, people([]), S({ zillow_application_tag: "" })).reason, "disabled");
+  eq("B13 bad id -> no write (gotcha 17)", runTag({ person_id: "", is_existing: true }, people([])).reason, "no_person_id");
+
+  if (!JS) {
+    const wf = await getWorkflow("X1lih7X05rpnTPmb");
+    const outs = (src, br = 0) => ((wf.connections[src]?.main ?? [])[br] ?? []).map((c) => c.node).sort();
+    const node = (n) => wf.nodes.find((x) => x.name === n);
+    eq("B14 Build Review Task -> both IFs + Build Application Tag", outs("Build Review Task"), ["Application Tag Needed?", "Assign Needed?", "Task Needed?"].map((x) => x === "Application Tag Needed?" ? "Build Application Tag" : x).sort());
+    eq("B15 Build Application Tag -> Application Tag Needed?", outs("Build Application Tag"), ["Application Tag Needed?"]);
+    eq("B16 IF true -> FUB - Tag Applicant, false terminal", [outs("Application Tag Needed?", 0), outs("Application Tag Needed?", 1)], [["FUB - Tag Applicant"], []]);
+    eq("B17 nothing hangs off the PUT", outs("FUB - Tag Applicant"), []);
+    eq("B18 PUT isolated", node("FUB - Tag Applicant")?.onError, "continueRegularOutput");
+    eq("B19 PUT body is tags only (no id in body)", node("FUB - Tag Applicant")?.parameters?.jsonBody, "={{ JSON.stringify({ tags: $json.tags }) }}");
+    eq("B20 Build Application Tag runs per item (gotchas 11/21)", node("Build Application Tag")?.parameters?.mode, "runOnceForEachItem");
+    eq("B21 note fan-out unchanged (4 siblings)", outs("FUB - Add Note To Existing").length, 4);
+  }
+}
+
+const sections = { A: sectionA, B: sectionB };
 for (const [k, fn] of Object.entries(sections)) if (want(k)) {
   try { await fn(); } catch (e) { fails.push(`${k} crashed: ${e.message}`); }
 }
