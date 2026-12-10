@@ -18,6 +18,9 @@
  * "apply here" follow-ups. Running it before the backfill would start texting
  * past applicants who sit in Potential Tenant with Applications.
  *
+ * Phase "tag-on": sets `zillow_application_tag` to "Application Received" (only
+ * if it is empty). From then on every new Zillow applicant is tagged.
+ *
  * Edits only append a name to a list or add a missing key; never rewrites an
  * unrelated value. Backup of every touched row before the first write:
  * n8n/BEFORE-awaiting-showing-settings/settings-before.json (never overwritten).
@@ -45,7 +48,7 @@ const APPLY = process.argv.includes("--apply");
 const REVERT = process.argv.includes("--revert");
 const pIdx = process.argv.indexOf("--phase");
 const PHASE = pIdx > -1 ? process.argv[pIdx + 1] : "accept";
-if (!["accept", "postvisit"].includes(PHASE)) { console.error("--phase must be accept|postvisit"); process.exit(1); }
+if (!["accept", "postvisit", "tag-on"].includes(PHASE)) { console.error("--phase must be accept|postvisit"); process.exit(1); }
 
 const { google } = require("googleapis");
 const sheets = google.sheets({ version: "v4", auth: new google.auth.GoogleAuth({
@@ -118,7 +121,13 @@ async function main() {
   }
 
   const updates = [];
-  for (const [key, names] of LIST_EDITS[PHASE]) {
+  if (PHASE === "tag-on") {
+    const cur = byKey.get("zillow_application_tag");
+    if (!cur) throw new Error("zillow_application_tag missing — run phase accept first");
+    console.log(`  ${cur.value ? "·" : "~"} zillow_application_tag: ${JSON.stringify(cur.value)} -> ${JSON.stringify(cur.value || APPLICATION_TAG)}`);
+    if (!cur.value) updates.push({ key: "zillow_application_tag", row: cur.row, before: cur.value, next: APPLICATION_TAG });
+  }
+  for (const [key, names] of (LIST_EDITS[PHASE] ?? [])) {
     const cur = byKey.get(key);
     if (!cur) throw new Error(`Settings key ${key} missing — refusing (expected to exist)`);
     const list = cur.value.split(",").map((s) => s.trim()).filter(Boolean);

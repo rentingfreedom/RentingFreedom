@@ -11,6 +11,7 @@
  * Sections are pinned to SYNTHETIC data; live data only supplies the code.
  *   A  Cal Cron Poll post-visit gate: stage + tag
  *   B  Zillow flow: Application Received tag on new + existing applicants
+ *   C  Cal Immediate Sends: booked showing -> Tenants Awaiting Showing
  */
 import { readFileSync, existsSync } from "fs";
 import { resolve } from "path";
@@ -148,7 +149,74 @@ async function sectionB() {
   }
 }
 
-const sections = { A: sectionA, B: sectionB };
+// ── C ────────────────────────────────────────────────────────────────────
+async function sectionC() {
+  section("C. Immediate Sends — booked showing moves the lead to Tenants Awaiting Showing");
+  const build = await code("5LwTZS4dw5qmInL2", "Build Booked Stage Move", "build-booked-stage-move.js");
+  const decide = await code("5LwTZS4dw5qmInL2", "Decide Booked Move", "decide-booked-move.js");
+  const check = await code("5LwTZS4dw5qmInL2", "Check Booked Move", "check-booked-move.js");
+  const S = (over = {}) => Object.entries({ stage_moves_enabled: "true", awaiting_showing_stage: "Tenants Awaiting Showing",
+    booked_move_from_stages: "Tenant Inquiry Lead (Do Not Contact),Potential Tenant with Applications,Tenant Still Looking For Rental", ...over })
+    .map(([key, value]) => ({ json: { key, value } }));
+  const B = (over = {}) => ({ uid: "u1", category: "showing", isTest: false, personId: "3100", startTime: iso(20), endTime: iso(20.25), propertyAddress: "1 Test St", ...over });
+  const runBuild = (b, settings = S()) => {
+    const $ = (n) => { if (n !== "Classify & Build Row") throw new Error(`unexpected ${n}`); return { first: () => ({ json: b }) }; };
+    return (new Function("$", "$input", "console", build)($, { all: () => settings }, { log: () => {} }) ?? []).map((i) => i.json);
+  };
+  let o = runBuild(B());
+  eq("C1 showing with a person id -> one candidate", o.length, 1);
+  eq("C2 candidate fields", o[0] && [o[0].person_id, o[0].target_stage], ["3100", "Tenants Awaiting Showing"]);
+  eq("C3 kill switch off -> nothing", runBuild(B(), S({ stage_moves_enabled: "false" })).length, 0);
+  eq("C4 kill switch missing -> nothing (fails closed)", runBuild(B(), S({ stage_moves_enabled: "" })).length, 0);
+  eq("C5 consult -> never moved (owner lead)", runBuild(B({ category: "consult" })).length, 0);
+  eq("C6 walkthrough -> never moved", runBuild(B({ category: "walkthrough" })).length, 0);
+  eq("C7 test booking -> no move", runBuild(B({ isTest: true })).length, 0);
+  eq("C8 bare link (no person id) -> no move, no matching by phone", runBuild(B({ personId: "" })).length, 0);
+  eq("C9 garbage id -> no move (gotcha 17)", runBuild(B({ personId: "undefined" })).length, 0);
+  eq("C10 showing already over -> no move", runBuild(B({ startTime: iso(-3), endTime: iso(-2.75) })).length, 0);
+
+  const cand = runBuild(B())[0];
+  const runDecide = (resp) => {
+    const $ = (n) => { if (n !== "Build Booked Stage Move") throw new Error(`unexpected ${n}`); return { first: () => ({ json: cand }) }; };
+    return (new Function("$", "$input", "console", decide)($, { first: () => ({ json: resp }) }, { log: () => {} }) ?? []).map((i) => i.json);
+  };
+  const P = (stage, tags = []) => ({ id: 3100, stage, tags });
+  eq("C11 Inquiry stage -> move", runDecide(P("Tenant Inquiry Lead (Do Not Contact)")).length, 1);
+  eq("C12 Applications stage (Zillow applicant) -> move", runDecide(P("Potential Tenant with Applications")).length, 1);
+  eq("C13 records from_stage", runDecide(P("Potential Tenant with Applications"))[0]?.from_stage, "Potential Tenant with Applications");
+  eq("C14 Cold -> left alone", runDecide(P("Cold Rental Lead 1 month Hold")).length, 0);
+  eq("C15 PM Lead Onboarding (owner) -> left alone", runDecide(P("PM Lead Onboarding")).length, 0);
+  eq("C16 Tenants Awaiting Move In (housed) -> left alone", runDecide(P("Tenants Awaiting Move In")).length, 0);
+  eq("C17 already in target -> no write", runDecide(P("Tenants Awaiting Showing")).length, 0);
+  eq("C18 trash tag in an allowed stage -> left alone", runDecide(P("Tenant Inquiry Lead (Do Not Contact)", ["Denied Credit"])).length, 0);
+  eq("C19 wrong id -> no write (gotcha 17)", runDecide({ id: 999, stage: "Tenant Inquiry Lead (Do Not Contact)" }).length, 0);
+  eq("C20 list-shaped response -> no write", runDecide({ people: [P("Tenant Inquiry Lead (Do Not Contact)")] }).length, 0);
+  eq("C21 FUB error -> no write", runDecide({ error: { message: "500" } }).length, 0);
+  eq("C22 stage compare is case/space-insensitive", runDecide(P("  tenant inquiry lead (do not contact) ")).length, 1);
+
+  const decided = runDecide(P("Tenant Inquiry Lead (Do Not Contact)"))[0];
+  const runCheck = (resp) => {
+    const $ = (n) => { if (n !== "Decide Booked Move") throw new Error(`unexpected ${n}`); return { first: () => ({ json: decided }) }; };
+    return (new Function("$", "$input", "console", check)($, { first: () => ({ json: resp }) }, { log: () => {} }) ?? []).map((i) => i.json);
+  };
+  eq("C23 successful PUT -> one note", runCheck({ id: 3100, stage: "Tenants Awaiting Showing" }).length, 1);
+  ok("C24 note names both stages", /Tenant Inquiry Lead.*Tenants Awaiting Showing/.test(runCheck({ id: 3100, stage: "Tenants Awaiting Showing" })[0]?.note_body ?? ""));
+  eq("C25 failed PUT -> no note claiming a move", runCheck({ error: { message: "400" } }).length, 0);
+
+  if (!JS) {
+    const wf = await getWorkflow("5LwTZS4dw5qmInL2");
+    const outs = (src) => ((wf.connections[src]?.main ?? [])[0] ?? []).map((c) => c.node);
+    const node = (n) => wf.nodes.find((x) => x.name === n);
+    ok("C26 Read Settings (Immediate) keeps its 3 siblings and adds the move", ["Build Confirmation Email", "Build Nicole Immediate Email", "Build Confirmation SMS", "Build Booked Stage Move"].every((x) => outs("Read Settings (Immediate)").includes(x)) && outs("Read Settings (Immediate)").length === 4);
+    eq("C27 chain", ["Build Booked Stage Move", "FUB - Get Person (Booked Move)", "Decide Booked Move", "FUB - Move To Awaiting Showing", "Check Booked Move"].map(outs),
+      [["FUB - Get Person (Booked Move)"], ["Decide Booked Move"], ["FUB - Move To Awaiting Showing"], ["Check Booked Move"], ["FUB - Note Booked Move"]]);
+    eq("C28 nothing hangs off the note", outs("FUB - Note Booked Move"), []);
+    for (const n of ["FUB - Get Person (Booked Move)", "FUB - Move To Awaiting Showing", "FUB - Note Booked Move"]) eq(`C29 ${n} isolated`, node(n)?.onError, "continueRegularOutput");
+    eq("C30 PUT body is the stage only", node("FUB - Move To Awaiting Showing")?.parameters?.jsonBody, "={{ JSON.stringify({ stage: $json.target_stage }) }}");
+  }
+}
+
+const sections = { A: sectionA, B: sectionB, C: sectionC };
 for (const [k, fn] of Object.entries(sections)) if (want(k)) {
   try { await fn(); } catch (e) { fails.push(`${k} crashed: ${e.message}`); }
 }
