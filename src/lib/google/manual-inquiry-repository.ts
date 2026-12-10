@@ -5,9 +5,17 @@ import { writeAuditLog } from "./audit-repository";
 import { invalidateInFlightCache } from "./in-flight-repository";
 import { suppressionFor, type SuppressionRow } from "@/lib/metrics/in-flight";
 import { isPersonVerified, isPersonWaived } from "./identity-status";
+import { readsAsEnabled } from "./settings-repository";
+import { applyDisposition, fetchLeadStatus } from "@/lib/fub/client";
+import {
+  YARD_SIGN_FROM_STAGE,
+  YARD_SIGN_INQUIRY_SOURCE,
+  YARD_SIGN_TARGET_STAGE,
+} from "@/lib/yard-sign";
 
 const INQUIRIES = "Inquiries";
 const SUPPRESSION = "Outreach_Suppression";
+const SETTINGS = "Settings";
 
 const SWEEP_WEBHOOK =
   "https://automation.rentingfreedom.com/webhook/send-cal-link-after-verification";
@@ -78,6 +86,28 @@ async function isCurrentlySuppressed(
   return { suppressed: state.suppressed, reason: state.reason };
 }
 
+/**
+ * The two Settings values this action depends on, in ONE Sheets read.
+ *
+ * `identity_verification_enabled` is read the inverted way (absent = required)
+ * via `readsAsEnabled`, identical to the n8n nodes. `allowed_stages` empty means
+ * "allow everything", as everywhere else in the estate.
+ */
+async function readInquirySettings(): Promise<{ verificationEnabled: boolean; allowedStages: string[] }> {
+  const { objects } = rowsToObjects(await readSheet(SETTINGS));
+  const get = (key: string): string | undefined => {
+    const row = objects.find((o) => String(o.key ?? "").trim() === key);
+    return row ? String(row.value ?? "") : undefined;
+  };
+  return {
+    verificationEnabled: readsAsEnabled(get("identity_verification_enabled")),
+    allowedStages: String(get("allowed_stages") ?? "")
+      .split(",")
+      .map((x) => x.trim())
+      .filter(Boolean),
+  };
+}
+
 export interface ManualInquiryOptions {
   properties: InquiryPickerProperty[];
   /**
@@ -94,12 +124,15 @@ export async function getManualInquiryOptions(
   personId: string,
   phone: string
 ): Promise<ManualInquiryOptions> {
-  const [properties, isVerified, isWaived] = await Promise.all([
+  const [properties, isVerified, isWaived, settings] = await Promise.all([
     listInquiryProperties(),
     personId ? isPersonVerified(personId, phone) : Promise.resolve(false),
     personId ? isPersonWaived(personId, phone) : Promise.resolve(false),
+    readInquirySettings(),
   ]);
-  return { properties, verified: isVerified || isWaived };
+  // With the verification switch OFF the link is delivered directly, exactly
+  // as for a verified lead — so the dialog must say so, not promise an ID text.
+  return { properties, verified: isVerified || isWaived || !settings.verificationEnabled };
 }
 
 export interface CreateManualInquiryInput {
@@ -115,9 +148,23 @@ export interface CreateManualInquiryInput {
    */
   liftSuppression: boolean;
   reason?: string;
+  /**
+   * YARD_SIGN_MARKER. `"initial"` = the lead's FIRST inquiry (a hand-created
+   * yard-sign person with no Inquiries row): the row is stamped
+   * `source = yard_sign`, and the person is moved from `Lead` into the tenant
+   * inquiry stage. Default `"additional"` is the pre-existing behaviour.
+   */
+  mode?: "initial" | "additional";
 }
 
-export type ManualInquiryDelivery = "swept" | "gate_triggered" | "suppressed_no_delivery";
+export type ManualInquiryDelivery =
+  | "swept"
+  | "gate_triggered"
+  /** initial mode: the FUB stage move fires peopleUpdated, which runs the Identity Gate. No direct POST. */
+  | "gate_via_stage_change"
+  /** initial mode: the row is written but the FUB stage could not be moved, so nothing will send. */
+  | "stage_move_failed"
+  | "suppressed_no_delivery";
 
 export interface CreateManualInquiryResult {
   propertyAddress: string;
@@ -126,6 +173,9 @@ export interface CreateManualInquiryResult {
   suppressionLifted: boolean;
   delivery: ManualInquiryDelivery;
   deliveryError?: string;
+  /** initial mode: the FUB stage before and after (equal when no move was needed). */
+  stageBefore?: string;
+  stageAfter?: string;
 }
 
 /**
@@ -174,8 +224,56 @@ export async function createManualInquiry(
 ): Promise<CreateManualInquiryResult> {
   const personId = String(input.personId ?? "").trim();
   const propertyKey = String(input.propertyKey ?? "").trim();
+  const initial = input.mode === "initial";
   if (!personId) throw new Error("A manual inquiry needs a person_id.");
   if (!propertyKey) throw new Error("A manual inquiry needs a property.");
+
+  const settings = await readInquirySettings();
+
+  // ── YARD_SIGN_MARKER: preconditions for a FIRST inquiry ─────────────────
+  // Read the person live from FUB (identity-checked, gotcha 17). Everything
+  // below is a refusal BEFORE any write, so a refused click changes nothing.
+  let stageBefore = "";
+  let moveStage = false;
+  if (initial) {
+    const fub = await fetchLeadStatus(personId, settings.allowedStages);
+    if (!fub) {
+      throw new Error(`Could not read person ${personId} from Follow Up Boss — nothing was changed. Try again.`);
+    }
+    stageBefore = fub.stage;
+    if (fub.trashTag) {
+      throw new Error(`This lead carries the "${fub.trashTag}" tag in FUB — refusing to start outreach.`);
+    }
+    if (fub.category === "rejected") {
+      throw new Error(`This lead is in the "${fub.stage}" stage in FUB — refusing to start outreach.`);
+    }
+    if (!fub.hasPhone) {
+      // Without a phone no text can be sent and no door code can ever be
+      // delivered (the Jeff Ramsden 2945 class) — refuse up front.
+      throw new Error("This lead has no phone number in FUB. Add one there first, then try again.");
+    }
+    const listed = (stage: string) =>
+      settings.allowedStages.length === 0 || settings.allowedStages.some((s) => norm(s) === norm(stage));
+    if (listed(fub.stage)) {
+      moveStage = false; // already in a tenant stage — the existing direct-POST path applies
+    } else if (norm(fub.stage) === norm(YARD_SIGN_FROM_STAGE)) {
+      if (!listed(YARD_SIGN_TARGET_STAGE)) {
+        // Moving them into a stage the automation does not work would look
+        // like success and send nothing, forever. Refuse loudly instead.
+        throw new Error(
+          `"${YARD_SIGN_TARGET_STAGE}" is not in the allowed_stages setting, so moving this lead there would not start anything. Nothing was changed.`
+        );
+      }
+      moveStage = true;
+    } else {
+      throw new Error(
+        `This lead is in the "${fub.stage}" stage in FUB. Add initial inquiry only moves people from "${YARD_SIGN_FROM_STAGE}"; move them by hand if that is intended. Nothing was changed.`
+      );
+    }
+    console.log(
+      `[createManualInquiry] initial person=${personId} stage=${JSON.stringify(fub.stage)} moveStage=${moveStage}`
+    );
+  }
 
   const properties = await listInquiryProperties();
   const property = properties.find((p) => p.propertyKey === propertyKey);
@@ -194,6 +292,14 @@ export async function createManualInquiry(
       String(row.person_id ?? "").trim() === personId &&
       norm(row.property_key) === norm(propertyKey)
   );
+  if (initial) {
+    const anyRow = objects.find((row) => String(row.person_id ?? "").trim() === personId);
+    if (anyRow) {
+      throw new Error(
+        `This lead already has an inquiry (${anyRow.property_address || anyRow.property_key}). Use Add property inquiry for another property.`
+      );
+    }
+  }
   if (existing) {
     throw new Error(
       `This lead already has an inquiry on ${property.address} (link_sent = ${
@@ -223,6 +329,12 @@ export async function createManualInquiry(
   // Checked whenever not already Stripe-verified — a verified person doesn't
   // need this, and it saves a Sheets read on the common case.
   const waived = !verified && (await isPersonWaived(personId, input.phone ?? ""));
+  // With the verification switch OFF, a real inquiry (Resolve Inquiry) stamps
+  // the row FALSE and delivers the link directly; the Gate would bail
+  // `verification_disabled` and the row would wait forever. Mirror that here
+  // (VERIFICATION_STAMP_MARKER semantics: the stamp records the policy in force).
+  const verificationOff = !settings.verificationEnabled;
+  const deliverDirect = verified || waived || verificationOff;
 
   const now = new Date().toISOString();
   const values: Record<string, string> = {
@@ -232,8 +344,8 @@ export async function createManualInquiry(
     inquired_at: now,
     link_sent: "false",
     link_sent_at: "",
-    source: "manual",
-    event_id: `manual-${Date.now()}-${personId}`,
+    source: initial ? YARD_SIGN_INQUIRY_SOURCE : "manual",
+    event_id: initial ? `yard-sign-${Date.now()}-${personId}` : `manual-${Date.now()}-${personId}`,
     property_address: property.address,
     match_status: "matched",
     phone: input.phone ?? "",
@@ -250,19 +362,51 @@ export async function createManualInquiry(
     // for the person, not just the one open at the time), so a brand-new row
     // for the same person must carry the same stamp or its own ladder stalls
     // at the ID-nudge stage forever despite the person needing no further ask.
-    verification_required: waived ? "FALSE" : "",
+    // Also FALSE while the verification switch is OFF (see verificationOff).
+    verification_required: waived || verificationOff ? "FALSE" : "",
     original_link_sent_at: "",
   };
   await appendRow(INQUIRIES, headers.map((h) => values[h] ?? ""));
 
   let delivery: ManualInquiryDelivery;
   let deliveryError: string | undefined;
+  let stageAfter = stageBefore;
+
+  // ── YARD_SIGN_MARKER: move the stage AFTER the row exists ───────────────
+  // Order is load-bearing: the stage write fires peopleUpdated, which runs the
+  // Identity Gate; when the lead later verifies, the Result Handler replays the
+  // sweep, which must find this row. And the stage write is the ONLY Gate
+  // trigger in this case — also POSTing the Gate directly would start two Gate
+  // executions seconds apart, and the pending guard only blocks once the first
+  // has logged its row (gotcha 16), so both could send.
+  let stageMoveFailed = false;
+  if (moveStage) {
+    try {
+      const r = await applyDisposition({ personId, stage: YARD_SIGN_TARGET_STAGE });
+      stageAfter = r.stageAfter;
+      console.log(
+        `[createManualInquiry] moved person=${personId} ${JSON.stringify(r.stageBefore)} -> ${JSON.stringify(r.stageAfter)}`
+      );
+    } catch (err) {
+      stageMoveFailed = true;
+      deliveryError = err instanceof Error ? err.message : String(err);
+      console.error("[createManualInquiry] FUB stage move failed:", deliveryError);
+    }
+  }
+
   const { suppressed } = await isCurrentlySuppressed(personId, input.phone ?? "", input.email ?? "", propertyKey);
-  if (suppressed) {
+  if (stageMoveFailed) {
+    // Row written, stage not moved: every send path bails stage_not_allowed.
+    // Not thrown — retrying would hit the duplicate refusal. Moving the stage
+    // by hand in FUB fires the same webhook and completes the hand-off.
+    delivery = "stage_move_failed";
+  } else if (suppressed) {
     delivery = "suppressed_no_delivery";
+  } else if (moveStage && !deliverDirect) {
+    delivery = "gate_via_stage_change";
   } else {
     try {
-      if (verified || waived) {
+      if (deliverDirect) {
         const res = await fetch(SWEEP_WEBHOOK, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -288,7 +432,7 @@ export async function createManualInquiry(
       // Not thrown: the row is already written and is the idempotent, valuable
       // half — a later replay of either webhook will still pick it up.
       deliveryError = err instanceof Error ? err.message : String(err);
-      delivery = verified || waived ? "swept" : "gate_triggered";
+      delivery = deliverDirect ? "swept" : "gate_triggered";
       console.error("[createManualInquiry] delivery webhook failed:", deliveryError);
     }
   }
@@ -296,7 +440,7 @@ export async function createManualInquiry(
   await writeAuditLog({
     timestamp: now,
     actor,
-    action: "outreach.manual_inquiry_created",
+    action: initial ? "outreach.initial_inquiry_created" : "outreach.manual_inquiry_created",
     entity_type: "lead",
     entity_id: personId,
     property_key: property.propertyKey,
@@ -306,6 +450,10 @@ export async function createManualInquiry(
       calLink: property.calLink,
       verified,
       waived,
+      verificationOff,
+      mode: initial ? "initial" : "additional",
+      stageBefore: initial ? stageBefore : null,
+      stageAfter: initial ? stageAfter : null,
       liftedSuppression: Boolean(input.liftSuppression),
       delivery,
       deliveryError: deliveryError ?? null,
@@ -320,10 +468,11 @@ export async function createManualInquiry(
     propertyAddress: property.address,
     // The dialog only asks "did this deliver the link, or send a
     // verification text" — verified and waived both mean the former.
-    verified: verified || waived,
+    verified: deliverDirect,
     suppressionLifted: Boolean(input.liftSuppression),
     delivery,
     deliveryError,
+    ...(initial ? { stageBefore, stageAfter } : {}),
   };
 }
 

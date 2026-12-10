@@ -1404,7 +1404,7 @@ it again) and its `Cal Bookings` row is `status: cancelled` (so
 person-wide suppression does not resurrect that dead row; it only un-blocks
 whatever comes next for that person.
 
-### Half 2 — a new inquiry for the new property: NOT built
+### Half 2 — a new inquiry for the new property: BUILT 2026-09-30 ("Add property inquiry", `src/lib/google/manual-inquiry-repository.ts`); the proposal below is kept as history
 
 Nothing in this estate can currently manufacture a **new** `Inquiries` row
 except a real FUB `eventsCreated` "Property Inquiry" event — there is no
