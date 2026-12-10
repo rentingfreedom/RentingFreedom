@@ -207,7 +207,8 @@ class IdentityResolver {
   merged(): string[][] { return [...this.all].filter((i) => i.ids.size > 1).map((i) => [...i.ids].sort()); }
 }
 
-function isTestPerson(id: string, name: string, email: string): boolean {
+/** Exported for the Lead Pipeline board, so test contacts are excluded by the same rule. */
+export function isTestPerson(id: string, name: string, email: string): boolean {
   if (TEST_PERSON_IDS.has(String(id ?? "").trim())) return true;
   if (TEST_NAME.test(String(name ?? "").trim())) return true;
   if (TEST_EMAIL.test(String(email ?? ""))) return true;

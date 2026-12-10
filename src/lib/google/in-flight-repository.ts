@@ -336,3 +336,26 @@ export function awaitingProperty(
 export function invalidateInFlightCache(): void {
   cache = null;
 }
+
+/**
+ * The in-flight result AND the FUB statuses it was computed from, from one
+ * cached read. The Lead Pipeline board needs the raw tags (trash tags, the
+ * "Application Received" tag), which `InFlightLead` reduces to a category —
+ * returning the same map avoids a second round of ~160 FUB lookups.
+ */
+export async function getInFlightWithStatuses(
+  opts: { force?: boolean } = {}
+): Promise<{ result: InFlightResult; statuses: StageScope }> {
+  const tabs = await getTabs(opts.force);
+  const result = computeInFlight({
+    inquiries: tabs.inquiries,
+    verifications: tabs.verifications,
+    bookings: tabs.bookings,
+    properties: tabs.properties,
+    showings: tabs.showings,
+    suppressions: tabs.suppressions,
+    settings: tabs.settings,
+    stageScope: tabs.stageScope,
+  });
+  return { result, statuses: tabs.stageScope };
+}

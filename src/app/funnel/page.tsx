@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, useCallback, useRef, useMemo } from "react";
-import { RefreshCw, ExternalLink, Info } from "lucide-react";
+import { useEffect, useState, useCallback, useRef } from "react";
+import { RefreshCw, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -11,6 +11,7 @@ import { fetchJson } from "@/lib/fetch-json";
 import { FunnelChart, TrendChart, BarChart, HBarList, InlineBar, EmptyPanel, STAGE_COLORS } from "@/components/funnel/charts";
 import { VerificationToggle } from "@/components/funnel/verification-toggle";
 import { useRole } from "@/lib/auth/use-role";
+import { LeadPipeline } from "@/components/funnel/lead-pipeline";
 
 interface CohortStats {
   label: string;
@@ -86,7 +87,7 @@ export default function FunnelPage() {
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [range, setRange] = useState("launch");
-  const { isAdmin } = useRole();
+  const { isAdmin, canWrite } = useRole();
 
   /**
    * Whether anything has ever loaded. Only the FIRST load shows a skeleton;
@@ -125,9 +126,9 @@ export default function FunnelPage() {
       <div className="border-b border-gray-200 bg-white px-6 py-4 dark:border-gray-700 dark:bg-gray-900">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Lead funnel</h1>
+            <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Lead pipeline</h1>
             <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
-              Where leads drop off between first inquiry and a booked showing.
+              Who is where right now, then where leads drop off between first inquiry and a booked showing.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -145,6 +146,13 @@ export default function FunnelPage() {
       </div>
 
       <div className="flex-1 space-y-6 overflow-auto bg-gray-50 p-6 dark:bg-gray-950">
+        <LeadPipeline canWrite={canWrite} />
+
+        <div className="border-t border-gray-200 pt-4 dark:border-gray-800">
+          <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100">Funnel analytics</h2>
+          <p className="text-sm text-gray-500 dark:text-gray-400">Uses the date range and Refresh above.</p>
+        </div>
+
         {loading ? (
           <LoadingSkeleton />
         ) : error && !metrics ? (
@@ -295,7 +303,7 @@ function FunnelDashboard({ m }: { m: FunnelMetrics }) {
               title="Why waiting leads were rejected"
               hint={
                 m.fubEnriched
-                  ? "Counts only the rejected leads on the waiting list below, not every lead ever rejected. Leads moved to a trash stage without one of the three tags get their own bar."
+                  ? "Counts only rejected leads who were sent an ID check and never completed it, not every lead ever rejected. Leads moved to a trash stage without one of the three tags get their own bar."
                   : "Needs FUB stages, which are unavailable in this environment."
               }
             />
@@ -307,7 +315,7 @@ function FunnelDashboard({ m }: { m: FunnelMetrics }) {
               <HBarList
                 items={m.rejectionReasons}
                 color={STAGE_COLORS[1]}
-                emptyMessage="Nobody on the waiting list has been rejected."
+                emptyMessage="Nobody waiting on ID verification has been rejected."
               />
             )}
           </CardContent>
@@ -362,200 +370,8 @@ function FunnelDashboard({ m }: { m: FunnelMetrics }) {
         </Card>
       </div>
 
-      <WaitingOnVerification stuck={m.stuck} fubEnriched={m.fubEnriched} />
-
       <DataQuality m={m} />
     </>
-  );
-}
-
-/**
- * Leads sent a verification link who have not completed it.
- *
- * NOT "stuck": most of this list has simply not got round to it yet, and some
- * applied hours ago. The reminder count is the useful axis — a lead on 4 of 4
- * has had every nudge the system will ever send and is now a human decision; a
- * lead on 0 of 4 has had one SMS and may just need time.
- *
- * A SHORT COUNT ON AN OLD LEAD IS NOT A MISSED REMINDER. Reminders stop the
- * moment the lead is trashed, tagged, or moved out of an allowed stage, and the
- * day count is calendar-based, so a day skipped is never made up. Checked live
- * against FUB 2026-09-16: every short-count lead older than a week was rejected
- * or out of scope, none neglected.
- *
- * KNOWN LIMIT, deliberately not closed here: this panel cannot tell a lead who
- * is genuinely waiting from one Nicole has already rejected, because the FUB
- * stage lives in FUB and this page reads three sheet tabs. Showing it would mean
- * the dashboard calling FUB once per lead — a dependency it has never had, and
- * an API key it does not hold in Vercel.
- */
-function WaitingOnVerification({ stuck, fubEnriched }: { stuck: FunnelMetrics["stuck"]; fubEnriched: boolean }) {
-  const [filter, setFilter] = useState<number | null>(null);
-  const [hideRejected, setHideRejected] = useState(false);
-
-  // Bucket counts drive the chip labels, so a chip that would show nothing says
-  // so before it is clicked rather than emptying the table without explanation.
-  const counts = useMemo(() => {
-    const c = [0, 0, 0, 0, 0];
-    for (const s of stuck) c[Math.min(Math.max(s.reminders, 0), 4)]++;
-    return c;
-  }, [stuck]);
-
-  const rejectedCount = stuck.filter((s) => s.category === "rejected").length;
-
-  const rows = stuck
-    .filter((s) => filter === null || Math.min(Math.max(s.reminders, 0), 4) === filter)
-    // `category` is undefined when FUB was not consulted or a lookup failed.
-    // Hiding on `!== "rejected"` would then hide the whole list; hiding on
-    // `=== "rejected"` correctly hides nothing until we actually know.
-    .filter((s) => !hideRejected || s.category !== "rejected");
-
-  const chip = (active: boolean) =>
-    `rounded-full border px-2.5 py-1 text-xs transition-colors ${
-      active
-        ? "border-transparent bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900"
-        : "border-gray-200 text-gray-600 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
-    }`;
-
-  return (
-    <Card>
-      <CardHeader>
-        <PanelTitle
-          title={`Waiting on verification (${stuck.length})`}
-          hint={
-            "Leads sent a verification link who have not completed it. Longest wait first. A count below 4 of 4 on an " +
-            "older lead means the reminders stopped, usually because the lead was trashed, tagged, or moved out of a " +
-            "tenant stage."
-          }
-        />
-      </CardHeader>
-      <CardContent>
-        <div className="mb-3 flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-xs text-gray-500 dark:text-gray-400">Reminders sent:</span>
-          <button type="button" onClick={() => setFilter(null)} className={chip(filter === null)}>
-            All ({stuck.length})
-          </button>
-          {counts.map((n, i) => (
-            <button key={i} type="button" onClick={() => setFilter(i)} className={chip(filter === i)}>
-              {i === 4 ? "4 of 4" : i} ({n})
-            </button>
-          ))}
-          {fubEnriched && rejectedCount > 0 && (
-            <button
-              type="button"
-              onClick={() => setHideRejected((v) => !v)}
-              className={`${chip(hideRejected)} ml-2`}
-            >
-              {hideRejected ? "Showing" : "Hide"} rejected ({rejectedCount})
-            </button>
-          )}
-        </div>
-        {stuck.length === 0 ? (
-          <EmptyPanel message="Nobody is mid-verification right now." />
-        ) : rows.length === 0 ? (
-          <EmptyPanel message="No leads have had that many reminders." />
-        ) : (
-          <div className="max-h-96 overflow-auto">
-            {/*
-              Column order answers "who do I chase next?": the name, then whether
-              they are even chaseable, then the two numbers that say how urgent.
-              Stage and tag are the EVIDENCE behind the pill, so they sit right,
-              to be read on demand rather than scanned.
-            */}
-            <Table
-              stickyHead
-              widths={
-                fubEnriched
-                  ? ["20%", "12%", "9%", "12%", "27%", "14%", "6%"]
-                  : ["46%", "14%", "20%", "20%"]
-              }
-              head={
-                fubEnriched
-                  ? ["Lead", "FUB status", "Waiting", "Reminders", "FUB stage", "Tag", ""]
-                  : ["Lead", "Waiting", "Reminders", ""]
-              }
-              rows={rows.map((s) => {
-                const dim = s.category === "rejected" || s.category === "progressed";
-                const cells: React.ReactNode[] = [
-                  <span
-                    key="n"
-                    className={`block truncate text-sm ${dim ? "text-gray-500 dark:text-gray-400" : "text-gray-900 dark:text-gray-100"}`}
-                    title={s.name}
-                  >
-                    {s.name}
-                  </span>,
-                ];
-                if (fubEnriched) cells.push(<StatusPill key="st" category={s.category} />);
-                cells.push(
-                  <span key="d" className="tabular-nums text-sm text-gray-600 dark:text-gray-300">
-                    {s.daysWaiting < 0 ? "—" : `${s.daysWaiting}d`}
-                  </span>,
-                  <span key="r" className="tabular-nums text-sm text-gray-600 dark:text-gray-300">
-                    {s.reminders} of 4
-                  </span>
-                );
-                if (fubEnriched) {
-                  cells.push(
-                    <span key="sg" className="block truncate text-xs text-gray-600 dark:text-gray-300" title={s.stage || ""}>
-                      {s.stage || "—"}
-                    </span>,
-                    <span key="tg" className="block truncate text-xs text-gray-500 dark:text-gray-400" title={s.trashTag || ""}>
-                      {s.trashTag || "—"}
-                    </span>
-                  );
-                }
-                cells.push(
-                  s.fubUrl ? (
-                    <a key="l" href={s.fubUrl} target="_blank" rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-xs text-blue-600 hover:underline dark:text-blue-400">
-                      FUB <ExternalLink className="h-3 w-3" />
-                    </a>
-                  ) : <span key="l" />
-                );
-                return cells;
-              })}
-            />
-          </div>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
-/**
- * The four states a waiting lead can be in, and why it is not two.
- *
- * "Rejected or Active" was the obvious split and it is wrong in both
- * directions. A lead in `PM Lead Contact Made` is a property-management
- * contact, not a rental prospect being ignored — calling them Active puts a
- * non-tenant on a tenant chase list. Worse, a lead can be HOUSED without ever
- * completing verification: the estate records Cheyla Zinck (2726) as
- * `Tenants Awaiting Move In` with the standing note "housed. Do not contact."
- * Labelling her Active invites precisely the contact that note forbids.
- *
- * So: Rejected, Progressed (moved forward, stop chasing), Active (still in an
- * `allowed_stages` stage the automation works), and Out of scope.
- *
- * A fifth case is deliberately NOT a category: a lead whose FUB lookup failed
- * has no `category` at all and renders as a dash. Unknown must look like
- * unknown, never like a verdict.
- */
-const STATUS_PILL: Record<string, { label: string; className: string }> = {
-  rejected: { label: "Rejected", className: "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300" },
-  progressed: { label: "Progressed", className: "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300" },
-  active: { label: "Active", className: "bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300" },
-  other: { label: "Out of scope", className: "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300" },
-};
-
-function StatusPill({ category }: { category?: string }) {
-  if (!category) {
-    return <span className="text-xs text-gray-400" title="Could not be looked up in FUB">—</span>;
-  }
-  const pill = STATUS_PILL[category] ?? STATUS_PILL.other;
-  return (
-    <span className={`inline-block whitespace-nowrap rounded-full px-1.5 py-0.5 text-xs font-medium ${pill.className}`}>
-      {pill.label}
-    </span>
   );
 }
 
@@ -661,7 +477,7 @@ function DataQuality({ m }: { m: FunnelMetrics }) {
   if (dq.skippedUnparseableDates) notes.push(`${dq.skippedUnparseableDates} rows had an unreadable date`);
   if (dq.skippedNoIdentity) notes.push(`${dq.skippedNoIdentity} rows had no identifying details`);
   // Said out loud, because an absent column reads as "nobody is rejected".
-  if (!m.fubEnriched) notes.push("FUB stages unavailable, so the waiting list cannot show who has been rejected (set FUB_API_KEY)");
+  if (!m.fubEnriched) notes.push("FUB stages unavailable, so rejection reasons and the pipeline board cannot use FUB (set FUB_API_KEY)");
 
   return (
     <Card size="sm">
