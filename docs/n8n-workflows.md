@@ -5286,3 +5286,60 @@ node scripts/stage-gate-setup.mjs --apply                # restore
 `docs/rf-handoff.docx` (also at the workspace root) documents the whole system as
 delivered to the client — data flow, all tabs, credentials, common tasks, and the
 Populife integration story.
+
+## Tenants Awaiting Showing stage + Application Received tag — `AWAITING_SHOWING_STAGE_MARKER` / `APPLICATION_TAG_MARKER` / `AWAITING_STAGE_MOVE_MARKER` (2026-12-09/10, LIVE)
+
+Client request (Justin), scope `docs/scope-awaiting-showings-stage.md`. FUB stage
+**`Tenants Awaiting Showing`** (id 78, created by the client 2026-12-08; singular
+"Showing") and FUB tag **`Application Received`**.
+
+| When | What | Where |
+|---|---|---|
+| a lead books a self-guided showing | stage → `Tenants Awaiting Showing` | Immediate Sends `5LwTZS4dw5qmInL2`, branch off `Read Settings (Immediate)` |
+| 1h after that showing ends | stage → `Potential Tenant with Applications` | **new** `w8dn9kbEjAieWl0c` Toured Stage Mover, hourly at :23 |
+| a Zillow application arrives | tag `Application Received` (kept forever) | Zillow flow `X1lih7X05rpnTPmb` |
+| a post-visit "still interested? apply" step is due | skipped (`tag_suppressed:`) if the lead has the tag | Cal Cron Poll `Check Stage Verdict` |
+
+**Settings:** `awaiting_showing_stage`, `toured_stage`, `booked_move_from_stages`,
+`toured_move_delay_hours` (1), `stage_moves_enabled` (kill switch for both moves),
+`stage_moves_start_at` (go-forward; set 2026-12-10T10:01:37Z), `zillow_application_tag`
+(empty = off), `postvisit_suppress_tags`. `allowed_stages` and
+`postvisit_followup_stages` now include the new stage; the post-visit list also includes
+`Potential Tenant with Applications` — **the tag, not the stage, now means "applied".**
+The four hardcoded Identity Gate lists accept the new name (same nodes as
+`STAGE_RENAME_APPLICATIONS_MARKER`).
+
+**Never moved:** consult/walkthrough bookings (owner leads), test bookings, bare-link
+bookings with no `fub_person_id` (no phone/name matching), anyone with a trash tag,
+anyone whose live stage is not in `booked_move_from_stages` (Cold, trash, housed,
+owners). The toured move happens only while the live stage is exactly
+`Tenants Awaiting Showing` — that is its idempotency, so it writes no sheet and adds no
+column — and only when a door code was delivered for that booking and the person has
+no other showing still to come. A lead who cancels stays in Awaiting Showing (Nicole
+already gets her task). Reschedule: no change; the mover reads the new `end_time`.
+
+**Tag writes:** new applicants get the tag in the `POST /people` body (no extra call,
+no `peopleUpdated`). Existing matches get one `PUT` whose body is their **current**
+tags (from `FUB - Search Existing Person`, matched by id) plus the new one — FUB
+replaces the whole array; unreadable tags means no write. Not stage-gated (client: tag
+a Cold applicant too).
+
+**Backfill 2026-12-10:** 121 past applicants tagged (Rental Applications starts
+2026-07-28), paced 12s, journal `n8n/BEFORE-2026-12-09-application-tag-backfill/`.
+All 123 Identity Gate runs it triggered succeeded; none sent an SMS.
+
+```bash
+node scripts/awaiting-showing-settings.mjs [--phase accept|postvisit|tag-on|enable-moves] [--apply] [--revert --apply]
+node scripts/n8n-awaiting-showing-gate-lists.mjs [--apply] [--revert --apply]
+node scripts/n8n-awaiting-showing-postvisit-tag.mjs [--apply] [--revert --apply] [--emit-js <dir>]
+node scripts/n8n-awaiting-showing-application-tag.mjs [--apply] [--revert --apply] [--emit-js <dir>]
+node scripts/n8n-awaiting-showing-booked-move.mjs [--apply] [--revert --apply] [--emit-js <dir>]
+node scripts/n8n-create-toured-stage-mover.mjs [--apply] [--update --apply] [--activate --apply] [--delete <id>]
+node scripts/awaiting-showing-verify.mjs [--js <dir>] [--only A,B,C,D]     # 98 assertions
+node scripts/_oneoff-2026-12-09-application-tag-backfill.mjs [--limit N] [--apply]
+```
+Backups `n8n/BEFORE-awaiting-showing-*`. Turning moves off: set `stage_moves_enabled`
+to `false` (both moves stop; nothing to revert). `trash-tag-gate-verify.mjs` now skips
+the two legacy workflows deleted 2026-09-28 instead of crashing before its watcher
+sections (337 assertions). **Not yet observed live:** the booked move, the toured move,
+and the existing-match tag PUT — see the scope doc's post-deploy checks.
