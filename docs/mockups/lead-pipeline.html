@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lead Pipeline — Renting Freedom (mockup)</title>
+<style>
+:root{
+  --bg:#0f1420;--panel:#161d2c;--panel2:#1c2537;--line:#26324a;--text:#e7ecf5;--muted:#8d9ab3;
+  --id:#7c8cff;--book:#38bdf8;--await:#f59e0b;--done:#a78bfa;--applied:#22c55e;--cold:#64748b;--danger:#f43f5e;
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+header{display:flex;align-items:center;gap:16px;padding:14px 24px;border-bottom:1px solid var(--line);background:#0c111b;position:sticky;top:0;z-index:5}
+.logo{font-weight:800;letter-spacing:.2px}.logo span{color:var(--applied)}
+nav a{color:var(--muted);text-decoration:none;margin-right:16px;font-weight:500}nav a.on{color:var(--text);border-bottom:2px solid var(--applied);padding-bottom:12px}
+.badge{margin-left:auto;font-size:12px;color:#fde68a;background:#3b2f0b;border:1px solid #6b5412;padding:4px 10px;border-radius:999px}
+main{padding:20px 24px 40px}
+h1{margin:0 0 4px;font-size:22px}.sub{color:var(--muted);margin-bottom:18px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi .l{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.kpi .v{font-size:26px;font-weight:700;margin-top:4px}.kpi .d{font-size:12px;margin-top:2px}
+.up{color:var(--applied)}.down{color:var(--danger)}
+.funnel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.funnel h3{margin:0 0 12px;font-size:14px}
+.frow{display:flex;align-items:center;gap:10px;margin:6px 0}
+.frow .n{width:190px;color:var(--muted);font-size:13px}
+.bar{height:22px;border-radius:6px;display:flex;align-items:center;padding-left:8px;font-size:12px;font-weight:600;color:#0b1020;transition:width .6s}
+.frow .c{color:var(--muted);font-size:12px;width:120px}
+.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.toolbar input,.toolbar select{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:8px 10px;border-radius:8px;font:inherit}
+.toolbar input{width:240px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:6px 10px;border-radius:999px;cursor:pointer;font-size:12px}
+.chip.on{color:var(--text);border-color:var(--applied);background:#10261a}
+.board{display:grid;grid-template-columns:repeat(6,minmax(220px,1fr));gap:12px;overflow-x:auto}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:420px}
+.colh{padding:12px 12px 10px;border-bottom:1px solid var(--line)}
+.colh .t{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%}
+.colh .m{color:var(--muted);font-size:12px;margin-top:4px;display:flex;justify-content:space-between}
+.cnt{margin-left:auto;background:var(--panel2);border-radius:999px;padding:1px 8px;font-size:12px;color:var(--muted)}
+.cards{padding:10px;display:flex;flex-direction:column;gap:8px}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;transition:transform .12s,border-color .12s}
+.card:hover{transform:translateY(-1px);border-color:#3a4a6b}
+.card.sel{border-color:var(--applied);box-shadow:0 0 0 1px var(--applied) inset}
+.card .nm{font-weight:600;display:flex;align-items:center;gap:6px}
+.card .pr{color:var(--muted);font-size:12px;margin-top:2px}
+.card .ft{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.tag{font-size:11px;padding:2px 7px;border-radius:999px;background:#25304a;color:#c7d2e8}
+.tag.z{background:#0f2f1f;color:#86efac;border:1px solid #1f6b40}
+.tag.w{background:#3b1d23;color:#fda4af}
+.age{margin-left:auto;font-size:11px;color:var(--muted)}.age.hot{color:var(--await)}.age.stale{color:var(--danger)}
+.fub{font-size:11px;color:#93c5fd;text-decoration:none}.fub:hover{text-decoration:underline}
+.drawer{position:fixed;top:0;right:0;width:400px;height:100vh;background:#111827;border-left:1px solid var(--line);transform:translateX(100%);transition:transform .25s;z-index:10;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.dh{padding:18px;border-bottom:1px solid var(--line)}
+.dh .x{float:right;cursor:pointer;color:var(--muted);font-size:18px}
+.dh h2{margin:0;font-size:18px}.dh .s{color:var(--muted);font-size:13px;margin-top:4px}
+.btn{display:inline-block;margin-top:10px;background:#1d4ed8;color:#fff;border:0;border-radius:8px;padding:8px 12px;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+.btn.g{background:var(--applied);color:#05210f}
+.db{padding:16px 18px;overflow:auto;flex:1}
+.tl{border-left:2px solid var(--line);margin-left:6px;padding-left:14px}
+.ev{position:relative;margin-bottom:12px;font-size:13px}.ev:before{content:"";position:absolute;left:-20px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--c,#475569)}
+.ev .w{color:var(--muted);font-size:11px}
+textarea{width:100%;min-height:80px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:13px}
+.note .w{color:var(--muted);font-size:11px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:#052e16;border:1px solid #166534;color:#bbf7d0;padding:10px 16px;border-radius:10px;transition:transform .25s;z-index:20}
+.toast.show{transform:translateX(-50%)}
+footer{color:var(--muted);font-size:12px;margin-top:18px}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Renting<span>Freedom</span> · Dashboard</div>
+  <nav><a href="#">Showings</a><a href="#">Outreach</a><a class="on" href="#">Lead Pipeline</a><a href="#">Funnel</a><a href="#">Properties</a></nav>
+  <div class="badge">MOCKUP · fake data</div>
+</header>
+<main>
+  <h1>Lead Pipeline</h1>
+  <div class="sub">Every tenant lead, where they are, and how long they've been there. Stages mirror FUB; click a card to open the lead, add a note (saved to FUB), or jump to their FUB record.</div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="funnel"><h3>Conversion — last 30 days</h3><div id="funnel"></div></div>
+
+  <div class="toolbar">
+    <input id="q" placeholder="Search name, property, phone…">
+    <select id="prop"><option value="">All properties</option></select>
+    <select id="src"><option value="">All sources</option><option>Zillow inquiry</option><option>Zillow application</option><option>Website</option></select>
+    <span class="chip" data-f="stale">⏱ Stuck &gt; 3 days</span>
+    <span class="chip" data-f="zillow">Applied on Zillow</span>
+    <span class="chip" data-f="today">Showing today</span>
+  </div>
+
+  <div class="board" id="board"></div>
+  <footer>Mockup only — names, phones and properties are invented. FUB links point at person ids that do not correspond to these names.</footer>
+</main>
+
+<aside class="drawer" id="drawer">
+  <div class="dh"><span class="x" onclick="closeD()">✕</span><h2 id="dName"></h2><div class="s" id="dSub"></div>
+    <a class="btn" id="dFub" target="_blank" rel="noopener">Open in Follow Up Boss ↗</a></div>
+  <div class="db">
+    <h4 style="margin:0 0 10px">Journey</h4><div class="tl" id="dTl"></div>
+    <h4 style="margin:16px 0 8px">Notes <span style="color:var(--muted);font-weight:400;font-size:12px">· synced to FUB</span></h4>
+    <div id="dNotes"></div>
+    <textarea id="dNote" placeholder="Add a note — it's posted to this lead's FUB timeline"></textarea>
+    <button class="btn g" onclick="saveNote()">Save note to FUB</button>
+  </div>
+</aside>
+<div class="toast" id="toast">Note saved to Follow Up Boss</div>
+
+<script>
+const FUB = id => `https://sweettearealty.followupboss.com/2/people/view/${id}`;
+const STAGES = [
+  {k:'id',    t:'Waiting on ID',            c:'var(--id)',     fub:'Tenant Inquiry Lead'},
+  {k:'book',  t:'Waiting on booking',       c:'var(--book)',   fub:'Tenant Inquiry Lead'},
+  {k:'await', t:'Awaiting showing',         c:'var(--await)',  fub:'Tenant Awaiting Showings'},
+  {k:'done',  t:'Toured – awaiting app',    c:'var(--done)',   fub:'Potential Tenant w/ Applications'},
+  {k:'app',   t:'Applied',                  c:'var(--applied)',fub:'+ Applied on Zillow'},
+  {k:'cold',  t:'Cold / trash',             c:'var(--cold)',   fub:'Cold Rental Lead 1 month Hold'},
+];
+const P = ['14 Marsh Hen Ct','208 Juniper Bend','51 Tidewater Ln','903 Palmetto Row','17 Heron Point Dr','330 Saltgrass Way'];
+const first=['Avery','Jordan','Marisol','Theo','Priya','Darnell','Kenzie','Rafael','Lena','Quinn','Malik','Sofia','Grant','Imani','Wes','Nadia','Colby','Tasha','Elias','Renee','Bryce','Yara','Omar','Hailey','Simone','Trent','June','Ari'];
+const last=['Calloway','Brennan','Okafor','Lindqvist','Reyes','Whitfield','Abernathy','Sato','Delacroix','Pruitt','Haskins','Moreau','Ellison','Vance','Kowalski','Fairbanks'];
+let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;const pick=a=>a[Math.floor(rnd()*a.length)];
+const dist={id:6,book:5,await:5,done:4,app:4,cold:4};
+const leads=[];let pid=4100;
+for(const [k,n] of Object.entries(dist)) for(let i=0;i<n;i++){
+  const days=+(rnd()*(k==='cold'?20:7)).toFixed(1);
+  const src=k==='app'&&rnd()>.3?'Zillow application':pick(['Zillow inquiry','Zillow inquiry','Website']);
+  leads.push({id:pid++,name:pick(first)+' '+pick(last),prop:pick(P),stage:k,days,src,
+    zillow:src==='Zillow application',today:k==='await'&&rnd()>.55,
+    phone:'(843) 555-01'+String(10+Math.floor(rnd()*89)),
+    notes:rnd()>.5?[{w:'Nicole · 2d ago',t:'Called — prefers evening tours. Has a small dog.'}]:[]});
+}
+const $=s=>document.querySelector(s);let filt=new Set(),sel=null;
+
+function kpis(){
+  const n=k=>leads.filter(l=>l.stage===k).length;
+  const k=[['Active leads',leads.filter(l=>l.stage!=='cold').length,'+6 this week','up'],
+    ['Showings booked (7d)',n('await')+n('done'),'+3 vs last week','up'],
+    ['Avg days to book','2.4','−0.8 days','up'],
+    ['Tour → application','38%','+5 pts','up'],
+    ['Stuck > 3 days',leads.filter(l=>l.days>3&&l.stage!=='cold').length,'needs a call','down']];
+  $('#kpis').innerHTML=k.map(([l,v,d,c])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d ${c}">${d}</div></div>`).join('');
+}
+function funnel(){
+  const rows=[['Inquired',112,'var(--id)'],['ID verified',71,'var(--id)'],['Booked a tour',43,'var(--book)'],['Toured',35,'var(--await)'],['Applied',16,'var(--applied)']];
+  $('#funnel').innerHTML=rows.map(([n,v,c],i)=>`<div class="frow"><div class="n">${n}</div><div class="bar" style="width:${v/112*70}%;background:${c}">${v}</div><div class="c">${i?Math.round(v/rows[i-1][1]*100)+'% of prev':''}</div></div>`).join('');
+}
+function visible(l){
+  const q=$('#q').value.toLowerCase();
+  if(q&&!(l.name+l.prop+l.phone).toLowerCase().includes(q))return false;
+  if($('#prop').value&&l.prop!==$('#prop').value)return false;
+  if($('#src').value&&l.src!==$('#src').value)return false;
+  if(filt.has('stale')&&!(l.days>3))return false;
+  if(filt.has('zillow')&&!l.zillow)return false;
+  if(filt.has('today')&&!l.today)return false;
+  return true;
+}
+function board(){
+  $('#board').innerHTML=STAGES.map(s=>{
+    const ls=leads.filter(l=>l.stage===s.k&&visible(l)).sort((a,b)=>b.days-a.days);
+    const avg=ls.length?(ls.reduce((a,l)=>a+l.days,0)/ls.length).toFixed(1):'–';
+    return `<div class="col"><div class="colh"><div class="t"><span class="dot" style="background:${s.c}"></span>${s.t}<span class="cnt">${ls.length}</span></div>
+      <div class="m"><span>FUB: ${s.fub}</span><span>avg ${avg}d</span></div></div>
+      <div class="cards">${ls.map(card).join('')||'<div style="color:var(--muted);font-size:12px;padding:6px">No leads</div>'}</div></div>`;
+  }).join('');
+  document.querySelectorAll('.card').forEach(c=>c.onclick=e=>{if(e.target.tagName!=='A')openD(+c.dataset.id)});
+}
+function card(l){
+  const cls=l.stage==='cold'?'':l.days>3?'stale':l.days>1.5?'hot':'';
+  return `<div class="card ${sel===l.id?'sel':''}" data-id="${l.id}"><div class="nm">${l.name}${l.today?'<span class="tag w">today</span>':''}</div>
+   <div class="pr">${l.prop} · ${l.src}</div>
+   <div class="ft">${l.zillow?'<span class="tag z">Applied on Zillow</span>':''}${l.notes.length?'<span class="tag">📝 '+l.notes.length+'</span>':''}
+   <a class="fub" href="${FUB(l.id)}" target="_blank" rel="noopener">FUB ↗</a><span class="age ${cls}">${l.days}d in stage</span></div></div>`;
+}
+function openD(id){
+  sel=id;const l=leads.find(x=>x.id===id);const s=STAGES.find(x=>x.k===l.stage);
+  $('#dName').textContent=l.name;$('#dSub').innerHTML=`${l.prop} · ${l.phone}<br>${s.t} · ${l.days} days in stage`;
+  $('#dFub').href=FUB(l.id);
+  const steps=[['Inquired on Zillow','var(--id)'],['ID verified','var(--id)'],['Booked self-guided tour','var(--book)'],['Door code sent (T-2h, T-1h)','var(--await)'],['Toured','var(--done)'],['Applied on Zillow','var(--applied)']];
+  const upto={id:1,book:2,await:4,done:5,app:6,cold:3}[l.stage];
+  $('#dTl').innerHTML=steps.slice(0,upto).map(([t,c],i)=>`<div class="ev" style="--c:${c}">${t}<div class="w">${upto-i} day${upto-i>1?'s':''} ago</div></div>`).join('')+(l.stage==='cold'?'<div class="ev" style="--c:var(--cold)">Moved to Cold by Nicole<div class="w">today</div></div>':'');
+  renderNotes(l);$('#drawer').classList.add('open');board();
+}
+function renderNotes(l){$('#dNotes').innerHTML=l.notes.map(n=>`<div class="note">${n.t}<div class="w">${n.w}</div></div>`).join('')||'<div style="color:var(--muted);font-size:12px;margin-bottom:8px">No notes yet</div>';}
+function saveNote(){
+  const t=$('#dNote').value.trim();if(!t)return;const l=leads.find(x=>x.id===sel);
+  l.notes.unshift({w:'You · just now',t});$('#dNote').value='';renderNotes(l);board();
+  const T=$('#toast');T.classList.add('show');setTimeout(()=>T.classList.remove('show'),1800);
+}
+function closeD(){sel=null;$('#drawer').classList.remove('open');board();}
+P.forEach(p=>$('#prop').insertAdjacentHTML('beforeend',`<option>${p}</option>`));
+['#q','#prop','#src'].forEach(s=>$(s).addEventListener('input',board));
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const f=c.dataset.f;filt.has(f)?filt.delete(f):filt.add(f);c.classList.toggle('on');board();});
+kpis();funnel();board();
+</script>
+</body>
+</html>

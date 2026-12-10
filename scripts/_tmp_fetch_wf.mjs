@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+const env = Object.fromEntries(fs.readFileSync('.env.local','utf8').split(/\r?\n/).filter(l=>l.includes('=')).map(l=>[l.slice(0,l.indexOf('=')).trim(), l.slice(l.indexOf('=')+1).trim()]));
+const KEY = env.N8N_API_KEY;
+const id = process.argv[2];
+const r = await fetch(`https://automation.rentingfreedom.com/api/v1/workflows/${id}`,{headers:{'X-N8N-API-KEY':KEY}});
+const w = await r.json();
+fs.mkdirSync('scripts/_tmp_wf',{recursive:true});
+fs.writeFileSync(`scripts/_tmp_wf/${id}.json`, JSON.stringify(w,null,2));
+console.log(w.name, 'active=',w.active, 'nodes=',w.nodes.length);
+for (const n of w.nodes) console.log(' -', n.name, '|', n.type.replace('n8n-nodes-base.',''));

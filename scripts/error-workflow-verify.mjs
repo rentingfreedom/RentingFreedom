@@ -66,17 +66,34 @@ function makeRunner(jsCode, staticData) {
     const logs = [];
     const $input = { first: () => ({ json: payload }), all: () => [{ json: payload }] };
     const fn = new Function(
-      "$input", "$json", "$workflow", "$getWorkflowStaticData", "console",
+      "$input", "$json", "$workflow", "$getWorkflowStaticData", "console", "$execution",
       `${jsCode}`
     );
     const out = fn(
       $input, payload, { id: selfId, name: WF_NAME, active: true },
       () => staticData,
-      { log: (...a) => logs.push(a.join(" ")) }
+      { log: (...a) => logs.push(a.join(" ")) },
+      { id: "ALERT_EXEC_STUB" }
     );
     return { out, logs };
   };
 }
+
+// ALERT_EMAIL_MARKER — run the email build node over the items the SMS build
+// node produced, exactly as n8n would hand them across the parallel edge.
+function runEmail(emailJs, items) {
+  const logs = [];
+  const $input = { first: () => items[0], all: () => items };
+  const fn = new Function("$input", "$json", "$workflow", "$execution", "console", emailJs);
+  const out = fn($input, items[0]?.json, { id: ALERTER_ID_STUB, name: WF_NAME }, { id: "ALERT_EXEC_STUB" },
+                 { log: (...a) => logs.push(a.join(" ")) });
+  return { out, logs };
+}
+const jsonBlock = (body) => {
+  const m = String(body ?? "").match(/---RF-ALERT-JSON---\s*([\s\S]*?)\s*---END-RF-ALERT-JSON---/);
+  if (!m) return null;
+  try { return JSON.parse(m[1]); } catch { return null; }
+};
 
 const payloadFor = ({ wfId = "gR6FWXMcc08ps8LT", wfName = "RentingFreedom - Cal.com Booking Handler",
                       node = "Find Property", message = "No Populife lock ID on property x", id = "39137" } = {}) => ({
@@ -94,15 +111,17 @@ async function main() {
   console.log("═".repeat(72));
 
   // ───────────────────────── source the code ──────────────────────────────
-  let jsCode, recoveryJs = null, live = null;
+  let jsCode, recoveryJs = null, emailJs = null, live = null;
   if (JS_DIR) {
     // --js <dir> pairs with the builder's --emit-js, and is how the assertions
     // below are proved non-vacuous: mutate the emitted file and watch them fail.
     jsCode = readFileSync(resolve(JS_DIR, "Build Failure Alert.js"), "utf8");
     const rp = resolve(JS_DIR, "Check Recovery.js");
     recoveryJs = existsSync(rp) ? readFileSync(rp, "utf8") : null;
+    const ep = resolve(JS_DIR, "Build Alert Email.js");
+    emailJs = existsSync(ep) ? readFileSync(ep, "utf8") : null;
   } else if (LOCAL) {
-    ({ BUILD_ALERT_JS: jsCode, RECOVERY_JS: recoveryJs } = await import("./n8n-create-error-workflow.mjs"));
+    ({ BUILD_ALERT_JS: jsCode, RECOVERY_JS: recoveryJs, EMAIL_JS: emailJs } = await import("./n8n-create-error-workflow.mjs"));
   } else {
     const all = (await api("/workflows?limit=250")).data ?? [];
     const found = all.find((w) => w.name === WF_NAME);
@@ -115,6 +134,7 @@ async function main() {
     if (!buildNode) { console.error("\n✗ deployed workflow has no 'Build Failure Alert' node"); return done(1); }
     jsCode = buildNode.parameters.jsCode;
     recoveryJs = live.nodes.find((n) => n.name === "Check Recovery")?.parameters?.jsCode ?? null;
+    emailJs = live.nodes.find((n) => n.name === "Build Alert Email")?.parameters?.jsCode ?? null;
   }
 
   // ───────────────────────── A. deployed structure ────────────────────────
@@ -132,13 +152,13 @@ async function main() {
     ok("A7  Twilio reads `to` from $json, NOT a named node reference",
        String(byName["Send Failure Alert"]?.parameters?.to ?? "").includes("$json.phone"),
        `to = ${JSON.stringify(byName["Send Failure Alert"]?.parameters?.to)}`);
-    ok("A8  exactly 5 nodes (alert path + all-clear path)", live.nodes.length === 5, `${live.nodes.length} nodes`);
+    ok("A8  exactly 7 nodes (alert path + all-clear path + email branch)", live.nodes.length === 7, `${live.nodes.length} nodes`);
     ok("A9  NO Google Sheets node — the alarm must survive a quota outage",
        !live.nodes.some((n) => /googleSheets|sheets\.googleapis/i.test(n.type + JSON.stringify(n.parameters ?? {}))));
     eq("A10 Error Trigger -> Build Failure Alert",
        live.connections?.["Error Trigger"]?.main?.[0]?.map((c) => c.node), ["Build Failure Alert"]);
-    eq("A11 Build Failure Alert -> Send Failure Alert",
-       live.connections?.["Build Failure Alert"]?.main?.[0]?.map((c) => c.node), ["Send Failure Alert"]);
+    eq("A11 Build Failure Alert -> Send Failure Alert + Build Alert Email (parallel)",
+       live.connections?.["Build Failure Alert"]?.main?.[0]?.map((c) => c.node), ["Send Failure Alert", "Build Alert Email"]);
     ok("A12 Error Trigger does NOT feed Twilio directly (that would drop the throttle and the fan-out)",
        !(live.connections?.["Error Trigger"]?.main?.flat() ?? []).some((c) => c.node === "Send Failure Alert"));
     ok("A13 it does not name ITSELF as its own error workflow (unbounded loop)",
@@ -157,10 +177,28 @@ async function main() {
        byName["Check Recovery"]?.parameters?.mode === "runOnceForAllItems");
     eq("A16 Every 5 Minutes -> Check Recovery",
        live.connections?.["Every 5 Minutes"]?.main?.[0]?.map((c) => c.node), ["Check Recovery"]);
-    eq("A17 Check Recovery -> Send Failure Alert",
-       live.connections?.["Check Recovery"]?.main?.[0]?.map((c) => c.node), ["Send Failure Alert"]);
+    eq("A17 Check Recovery -> Send Failure Alert + Build Alert Email (parallel)",
+       live.connections?.["Check Recovery"]?.main?.[0]?.map((c) => c.node), ["Send Failure Alert", "Build Alert Email"]);
     ok("A18 the schedule does NOT feed Build Failure Alert (a tick is not a failure)",
        !(live.connections?.["Every 5 Minutes"]?.main?.flat() ?? []).some((c) => c.node === "Build Failure Alert"));
+
+    // ALERT_EMAIL_MARKER — the email branch.
+    const gm = byName["Send Alert Email"];
+    eq("A21 Build Alert Email -> Send Alert Email",
+       live.connections?.["Build Alert Email"]?.main?.[0]?.map((c) => c.node), ["Send Alert Email"]);
+    ok("A22 Send Alert Email is Gmail with onError:continueRegularOutput (a Gmail failure must not cost the SMS)",
+       gm?.type === "n8n-nodes-base.gmail" && gm?.onError === "continueRegularOutput");
+    ok("A23 Send Alert Email sends PLAIN TEXT to $json.to (HTML would collapse the JSON block)",
+       gm?.parameters?.emailType === "text" && String(gm?.parameters?.sendTo).includes("$json.to"),
+       JSON.stringify(gm?.parameters));
+    ok("A24 Send Alert Email is terminal",
+       !(live.connections?.["Send Alert Email"]?.main?.flat() ?? []).length);
+    const intoTwilio = Object.entries(live.connections ?? {})
+      .filter(([, v]) => (v.main ?? []).flat().some((c) => c?.node === "Send Failure Alert")).map(([k]) => k).sort();
+    eq("A25 the email branch is NOT in front of Twilio (only the two build nodes feed it)",
+       intoTwilio, ["Build Failure Alert", "Check Recovery"]);
+    ok("A26 Build Alert Email carries onError:continueRegularOutput",
+       byName["Build Alert Email"]?.onError === "continueRegularOutput");
   }
 
   // Both build nodes hardcode the recipients and the sender, because n8n Code
@@ -473,6 +511,92 @@ async function main() {
       try { out = recover({}).out; } catch (e) { threw = e.message; }
       ok("D17 an incident with no timestamps does not throw", threw === null, threw ?? "");
       ok("D18 …sends nothing and is closed, so it cannot fire every tick", (out ?? []).length === 0 && !sd.incident);
+    }
+  }
+
+  // ───────────────────────── E. alert email (ALERT_EMAIL_MARKER) ───────────
+  console.log("\nE. Build Alert Email behaviour");
+  if (!emailJs) {
+    ok("E0  Build Alert Email code is available to test", false, "no Build Alert Email code found");
+  } else {
+    // E1 — an execution failure: one email, however many SMS recipients.
+    {
+      const sms = makeRunner(jsCode, {})(payloadFor()).out;
+      const { out } = runEmail(emailJs, sms);
+      ok("E1  one EMAIL per delivered alert, not one per SMS recipient", out?.length === 1, `${out?.length}`);
+      const e = out?.[0]?.json ?? {};
+      eq("E2  addressed to andrew@compoundconsulting.ai", e.to, "andrew@compoundconsulting.ai");
+      ok("E3  subject is the machine key `[RF-ALERT] execution_failure <wf> exec <id>`",
+         String(e.subject).startsWith("[RF-ALERT] execution_failure gR6FWXMcc08ps8LT exec 39137"), e.subject);
+      const b = String(e.message ?? "");
+      ok("E4  body carries the full error message", b.includes("No Populife lock ID on property x"));
+      ok("E5  body carries the failed node and the execution link",
+         b.includes("Find Property") && b.includes("/executions/39137"));
+      ok("E6  body carries the stack", b.includes("Stack (first lines):"));
+      ok("E7  body carries the SMS that was sent, verbatim", !!sms?.[0]?.json?.message && b.includes(sms[0].json.message));
+      const j = jsonBlock(b);
+      ok("E8  body ends in a parseable rf-alert/1 JSON block", j?.schema === "rf-alert/1", JSON.stringify(j)?.slice(0, 200));
+      ok("E9  …whose type/key match the subject",
+         j?.type === "execution_failure" && j?.key === "gR6FWXMcc08ps8LT exec 39137", JSON.stringify({ t: j?.type, k: j?.key }));
+      ok("E10 …and whose data carries the error, node and execution id",
+         !!j?.data?.error_message?.includes("No Populife lock ID") && j?.data?.node === "Find Property" &&
+         j?.data?.failed_execution_id === "39137");
+      ok("E11 …and names both SMS recipients", j?.sms_recipients?.length === 2);
+      ok("E12 …and the alerting execution, so triage can open it",
+         j?.alert_execution_id === "ALERT_EXEC_STUB" && String(j?.alert_execution_url).includes("/executions/ALERT_EXEC_STUB"));
+      // Gmail hard-wraps text/plain at spaces (seen on the first live sample).
+      // Worst case: every space becomes CRLF. The JSON must still parse.
+      const wj = jsonBlock(b.replace(/ /g, "\r\n"));
+      ok("E22 the JSON block still parses after Gmail-style wrapping at EVERY space",
+         wj?.schema === "rf-alert/1" && wj?.data?.workflow_name === "RentingFreedom - Cal.com Booking Handler");
+    }
+    // E13 — the throttle applies to email for free: suppressed => no SMS items => no email.
+    {
+      const run = makeRunner(jsCode, {});
+      run(payloadFor());
+      const second = run(payloadFor()).out;
+      ok("E13 a SUPPRESSED repeat produces no SMS items, so the email node gets nothing to send",
+         second.length === 0 && runEmail(emailJs, second).out.length === 0);
+    }
+    // E14 — a HELD trigger failure produces no email either.
+    {
+      const tp = { trigger: { error: { message: "blip" }, mode: "trigger" }, workflow: { id: "W6PoSadMxnoHwxhG", name: "Delete Property" } };
+      const held = makeRunner(jsCode, {})(tp).out;
+      ok("E14 a HELD trigger failure produces no email", runEmail(emailJs, held).out.length === 0);
+      const sd = { trigFails: { W6PoSadMxnoHwxhG: [25, 20, 15, 10, 5].map((m) => Date.now() - m * 60000) } };
+      const conf = makeRunner(jsCode, sd)(tp).out;
+      const e = runEmail(emailJs, conf).out?.[0]?.json ?? {};
+      ok("E15 a CONFIRMED trigger failure emails as `[RF-ALERT] trigger_failure <wf>`",
+         String(e.subject).startsWith("[RF-ALERT] trigger_failure W6PoSadMxnoHwxhG"), e.subject);
+      const j = jsonBlock(e.message);
+      ok("E16 …with the 24h count and outage length in the data",
+         j?.data?.is_trigger_failure === true && Number(j?.data?.trigger_failures_24h) >= 5 && Number(j?.data?.outage_minutes) >= 20,
+         JSON.stringify(j?.data));
+    }
+    // E17 — the all-clear emails too.
+    if (recoveryJs) {
+      const sd = {};
+      makeRunner(jsCode, sd)(payloadFor());
+      sd.lastFailureAt = Date.now() - 16 * 60000;
+      const rec = makeRunner(recoveryJs, sd)({}).out;
+      const e = runEmail(emailJs, rec).out?.[0]?.json ?? {};
+      ok("E17 the all-clear emails as `[RF-ALERT] all_clear`", String(e.subject).startsWith("[RF-ALERT] all_clear"), e.subject);
+      const j = jsonBlock(e.message);
+      ok("E18 …with the incident counts in the data", j?.data?.failures === 1 && j?.data?.alerts === 1, JSON.stringify(j?.data));
+    }
+    // E19 — degenerate input never throws.
+    {
+      let threw = null, out = null;
+      try { out = runEmail(emailJs, [{ json: { kind: "failure" } }]).out; } catch (err) { threw = err.message; }
+      ok("E19 a near-empty item does not throw", threw === null, threw ?? "");
+      try { out = runEmail(emailJs, []).out; } catch (err) { threw = err.message; }
+      ok("E20 no items -> no email, no throw", threw === null && Array.isArray(out) && out.length === 0);
+    }
+    // E21 — the SMS build output still carries what Twilio reads.
+    {
+      const sms = makeRunner(jsCode, {})(payloadFor()).out;
+      ok("E21 SMS items still carry phone/from_number/message (the email keys are additive)",
+         sms.length === 2 && sms.every((i) => i.json.phone && i.json.from_number && i.json.message));
     }
   }
 

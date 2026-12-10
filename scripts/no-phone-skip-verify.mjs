@@ -256,6 +256,24 @@ ok("isolated so a mark failure cannot starve the batch", node("Mark Step Skipped
 ok("carries the same credentials as Mark Step Failed",
    JSON.stringify(node("Mark Step Skipped").credentials), JSON.stringify(node("Mark Step Failed").credentials));
 
+// CALDIY_MANAGE_LINK_MARKER (2026-12-05): the reminder email's "Manage your booking" link must
+// point at the system the booking lives on. Cal.diy (booking.rentingfreedom.com) event type ids
+// are 1-6 digits, hosted Cal.com ids 7. Runs the real Find Due Notifications -> Build Message.
+console.log("\n7. Reminder manage link follows the booking's system");
+{
+  const linkFor = (etId) => {
+    // The manage link lives in the reconfirm email (consult + walkthrough), not the reminders.
+    const step = runFind([soon({ cal_event_type_id: etId })]).find((d) => d.step_key === "reconfirm_email");
+    if (!step) return "(reconfirm_email not due)";
+    ok(`  due item carries cal_event_type_id (${JSON.stringify(etId)})`, step.cal_event_type_id, etId);
+    return (runBuild(step).message.match(/href="([^"]*\/booking\/bk_case)"/) || [])[1] ?? "(no manage link)";
+  };
+  ok("Cal.diy consult (35) -> booking.rentingfreedom.com", linkFor("35"), "https://booking.rentingfreedom.com/booking/bk_case");
+  ok("Cal.diy walkthrough (6) -> booking.rentingfreedom.com", linkFor("6"), "https://booking.rentingfreedom.com/booking/bk_case");
+  ok("hosted consult (6483828) -> cal.com", linkFor("6483828"), "https://cal.com/booking/bk_case");
+  ok("blank id (old rows) -> cal.com, today's behaviour", linkFor(""), "https://cal.com/booking/bk_case");
+}
+
 console.log("\n" + "═".repeat(74));
 if (failures.length) {
   console.log(`✗ ${failures.length} FAILURE(S) — ${pass} passed`);

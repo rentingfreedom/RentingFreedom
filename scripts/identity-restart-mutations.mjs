@@ -35,6 +35,8 @@ const MUTATIONS = [
   ["M18 refusal branch wired to Stripe", (c) => { const k = clone(c.connections); k["Should Send?"].main[1] = [{ node: "Create Stripe Identity Session", type: "main", index: 0 }]; return { ...c, connections: k }; }],
   ["M19 failed SMS still writes a row", (c) => { const k = clone(c.connections); k["Restart SMS Failed?"].main[0] = [{ node: "FUB - Log Note (Restart Sent)", type: "main", index: 0 }]; return { ...c, connections: k }; }],
   ["M20 a read loses executeOnce", (c) => { const n = clone(c.nodes); delete n.find((x) => x.name === "Read Inquiries").executeOnce; return { ...c, nodes: n }; }],
+  ["M22 replay body reverted to {restarted_by} (exec 91710)", (c) => { const n = clone(c.nodes); n.find((x) => x.name === "Log Restart Row").parameters.columns.value.original_webhook_body = "={{ JSON.stringify({ restarted_by: $('Build Restart SMS').first().json.actor }) }}"; return { ...c, nodes: n }; }],
+  ["M23 replay uri hardcodes a person", (c) => { const n = clone(c.nodes); n.find((x) => x.name === "Log Restart Row").parameters.columns.value.original_webhook_body = "={{ JSON.stringify({ uri: 'https://api.followupboss.com/v1/people?id=3087' }) }}"; return { ...c, nodes: n }; }],
   ["M21 non-numeric person_id accepted", (c) => ({ ...c, validateJs: sub(c.validateJs, "if (!/^\\d{1,10}$/.test(personId)) {", "if (!personId) {") })],
 ];
 

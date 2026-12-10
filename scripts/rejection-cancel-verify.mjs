@@ -242,6 +242,36 @@ if (!DEPLOYED) {
     cancelNode.parameters.url.includes("$('Rejected?').item.json.booking_uid")
       && !cancelNode.parameters.url.includes(".first()"));
 
+  // CALDIY_REJECTION_CANCEL_ROUTE_MARKER (2026-12-05): during the move to self-hosted Cal.diy
+  // (booking.rentingfreedom.com) a rejected lead's booking may live on either system. An IF picks
+  // the cancel node by the booking's event type id: 1-6 digits = Cal.diy, else hosted.
+  const IFN = "Booking On Hosted Cal.com?", SELF = "Cal.diy - Cancel Booking";
+  const ifNode = cron.nodes.find((n) => n.name === IFN);
+  const selfNode = cron.nodes.find((n) => n.name === SELF);
+  okTrue("Cal.diy routing: IF and Cal.diy cancel node exist", Boolean(ifNode && selfNode));
+  if (ifNode && selfNode) {
+    ok("Stamp Cancelled By Staff feeds the routing IF", c["Stamp Cancelled By Staff"].main[0].map((x) => x.node), [IFN]);
+    ok("IF true -> hosted cancel", c[IFN].main[0].map((x) => x.node), ["Cal.com - Cancel Booking"]);
+    ok("IF false -> Cal.diy cancel", c[IFN].main[1].map((x) => x.node), [SELF]);
+    okTrue("Cal.diy cancel rejoins the loop", c[SELF].main[0].some((x) => x.node === "Rejection Loop Back"));
+    ok("Cal.diy cancel is isolated", selfNode.onError, "continueRegularOutput");
+    okTrue("Cal.diy cancel pins cal-api-version 2024-08-13",
+      (selfNode.parameters.headerParameters?.parameters ?? []).some((p) => p.name === "cal-api-version" && p.value === "2024-08-13"));
+    ok("Cal.diy cancel URL", selfNode.parameters.url,
+      "=https://booking.rentingfreedom.com/api/v2/bookings/{{ $('Rejected?').item.json.booking_uid }}/cancel");
+    ok("Cal.diy cancel uses the Cal.diy credential", selfNode.credentials?.httpHeaderAuth?.id, "Wix6wewhKpBWYuuk");
+    ok("hosted cancel keeps the hosted credential", cancelNode.credentials?.httpHeaderAuth?.id, "Uyhr5FNmPBQkGhp3");
+    // Evaluate the deployed IF expression the way n8n would, against the item it reads.
+    const expr = ifNode.parameters.conditions.conditions[0].leftValue.replace(/^=\{\{\s*/, "").replace(/\s*\}\}$/, "");
+    const goesHosted = (id) => new Function("$", `return (${expr});`)(() => ({ item: { json: { cal_event_type_id: id } } }));
+    ok("IF: hosted id 6483828 -> hosted", goesHosted("6483828"), true);
+    ok("IF: Cal.diy showing id 7 -> Cal.diy", goesHosted("7"), false);
+    ok("IF: Cal.diy consult id 35 -> Cal.diy", goesHosted("35"), false);
+    ok("IF: blank id (rows before this change) -> hosted", goesHosted(""), true);
+    okTrue("Find Rejection Candidates carries cal_event_type_id",
+      cron.nodes.find((n) => n.name === "Find Rejection Candidates").parameters.jsCode.includes("cal_event_type_id: String(r.cal_event_type_id"));
+  }
+
   if (access.nodes.some((n) => n.name === "Check Access Rejection")) {
     const a = access.connections;
     okTrue("access gate sits after Read Settings (Cron)",

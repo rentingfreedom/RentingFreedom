@@ -1,0 +1,44 @@
+[
+  {
+    "at": "2026-12-09T12:41:41.501Z",
+    "mode": "apply",
+    "writes": [
+      {
+        "range": "Lockboxes!A16",
+        "property": "332-bradley-bend-dr",
+        "before": "260500765",
+        "after": "36202392"
+      },
+      {
+        "range": "Properties!L91",
+        "property": "332-bradley-bend-dr",
+        "before": "260500765",
+        "after": "36202392"
+      },
+      {
+        "range": "Lockboxes!A17",
+        "property": "108-prospect-way",
+        "before": "260500777",
+        "after": "36910914"
+      },
+      {
+        "range": "Properties!L89",
+        "property": "108-prospect-way",
+        "before": "260500777",
+        "after": "36910914"
+      },
+      {
+        "range": "Lockboxes!A18",
+        "property": "477-foxbank-plantation-blvd",
+        "before": "260500791",
+        "after": "37327840"
+      },
+      {
+        "range": "Properties!L95",
+        "property": "477-foxbank-plantation-blvd",
+        "before": "260500791",
+        "after": "37327840"
+      }
+    ]
+  }
+]

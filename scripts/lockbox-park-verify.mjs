@@ -302,9 +302,12 @@ async function main() {
 
     // Non-vacuous: actually run it over a parked row and a scheduled one.
     const soon = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+    // Both rows carry a phone: since DISPATCH_SKIP_PHONELESS_MARKER (2026-11-02) a
+    // phoneless row is never dispatched, which would make D3 pass for the wrong
+    // reason and D4 fail for one. The parked row must be excluded by STATUS.
     const { out } = runCode(code, {}, [
-      { booking_uid: "parked", status: STATUS, showing_time: soon },
-      { booking_uid: "live", status: "scheduled", showing_time: soon },
+      { booking_uid: "parked", status: STATUS, showing_time: soon, person_phone: 18438170591 },
+      { booking_uid: "live", status: "scheduled", showing_time: soon, person_phone: 18438170591 },
     ]);
     const uids = out.map((i) => i.json.booking_uid).filter((u) => u);
     eq("D3  a parked row is NOT dispatched", uids.includes("parked"), false);

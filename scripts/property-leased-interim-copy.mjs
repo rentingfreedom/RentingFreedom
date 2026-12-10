@@ -3,7 +3,11 @@
  * Item D(c) interim copy (2026-10-28). Until the client's new wording arrives,
  * the property-leased notice says the home has leased and that someone will
  * reach out about other options, which matches the FUB task Nicole now gets
- * (PROPERTY_LEASED_TASK_MARKER). Rewrites two Settings cells:
+ * (PROPERTY_LEASED_TASK_MARKER). Updated 2026-10-28 with the client's wording,
+ * which adds the listings link. Replaced 2026-11-02 with Nicole's final copy,
+ * keeping the first-name greeting and the booked-only cancel note (Andrew's
+ * call); her text drops the address and the "someone will reach out" line.
+ * Rewrites two Settings cells:
  * `property_leased_sms_template` and `property_leased_email_body`. The subject
  * and both cancel notes are left alone.
  *
@@ -54,14 +58,18 @@ const sheets = google.sheets({ version: "v4", auth: new GoogleAuth({
 }) });
 const SS = process.env.GOOGLE_SHEETS_SPREADSHEET_ID;
 
+const LISTINGS_PARA =
+  "However, we have several other great rental opportunities available that may be just what you're looking for! " +
+  "We'd love for you to take a look at our current listings here:\nhttps://www.rentingfreedom.com/listings\n\n" +
+  "Thank you again for considering Renting Freedom. We hope to help you find your next home!";
 const INTERIM = {
   property_leased_sms_template:
-    "Hi {{first_name}}, the property you inquired about at {{property_address}} has been leased. " +
-    "{{cancel_note}}Someone from our team will be reaching out to discuss other options.",
+    "Hi {{first_name}}, thank you for your interest! Unfortunately, the home you inquired about is no longer available. " +
+    "{{cancel_note}}" + LISTINGS_PARA,
   property_leased_email_body:
     "Hi {{first_name}},\n\n" +
-    "The property you inquired about at {{property_address}} has been leased.{{cancel_note}}\n\n" +
-    "Someone from our team will be reaching out to discuss other options.",
+    "Thank you for your interest! Unfortunately, the home you inquired about is no longer available.{{cancel_note}} " +
+    LISTINGS_PARA,
 };
 
 async function main() {

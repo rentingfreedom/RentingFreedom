@@ -19,6 +19,8 @@
  * E — Update Showings Row (Cron) column expressions (Access Dispatch): a
  *     stamp from an earlier pass is preserved, never blanked, when this
  *     pass only satisfies the OTHER window.
+ * G — Update Showings Row (Reschedule) blanks both window stamps, replayed
+ *     against the deployed Find Ready Showings (RESCHEDULE_CLEARS_WINDOW_STAMPS).
  * F — deployed connections graph (skipped in --js mode, like every other
  *     verifier in this estate — a mutation only ever touches jsCode).
  *
@@ -113,10 +115,14 @@ async function main() {
     const out = fn({ all: () => rows.map((json) => ({ json })) });
     return (out ?? []).filter((i) => i.json.hasReady).map((i) => i.json);
   };
+  // person_phone defaults to a real-shaped number: since DISPATCH_SKIP_PHONELESS_MARKER
+  // a phoneless row is never ready, so every window assertion needs one to mean anything.
+  // It is a NUMBER on purpose — that is what Sheets hands back (gotcha 14).
   const row = (hoursOut, over = {}) => ({
     booking_uid: "b1", status: "scheduled",
     showing_time: new Date(Date.now() + hoursOut * HOUR).toISOString(),
     code_sent_2h_at: "", code_sent_1h_at: "",
+    person_phone: 18435550100,
     ...over,
   });
 
@@ -149,6 +155,25 @@ async function main() {
     ok("A11 three ready rows: exactly ONE is handed to the loop, the soonest",
       out.length === 1 && out[0].booking_uid === "soonest", JSON.stringify(out.map((r) => r.booking_uid)));
   }
+  // DISPATCH_SKIP_PHONELESS_MARKER (2026-11-02): a phoneless row is never ready,
+  // so it cannot sit at the head of the one-per-tick queue and starve the rest.
+  ok("A12 carries DISPATCH_SKIP_PHONELESS_MARKER", findReadyCode.includes("DISPATCH_SKIP_PHONELESS_MARKER"));
+  {
+    // The 2026-11-02 incident, replayed: Garrett (no phone, 11:30) ahead of Aneisa (12:00).
+    const out = runFindReady([
+      row(0.4, { booking_uid: "garrett-no-phone", person_phone: "" }),
+      row(0.9, { booking_uid: "aneisa", person_phone: 18433038877 }),
+    ]);
+    ok("A13 phoneless row due SOONER does not block the next row (11-02 replay)",
+      out.length === 1 && out[0].booking_uid === "aneisa", JSON.stringify(out.map((r) => r.booking_uid)));
+  }
+  eq("A14 only a phoneless row due: nothing ready (no Populife code minted)",
+    runFindReady([row(0.5, { person_phone: "" })]).length, 0);
+  eq("A15 missing person_phone key: nothing ready", runFindReady([row(0.5, { person_phone: undefined })]).length, 0);
+  eq("A16 9 digits is not a usable phone (sweep's no_phone rule)", runFindReady([row(0.5, { person_phone: "843303887" })]).length, 0);
+  eq("A17 formatted 10-digit string is usable", runFindReady([row(0.5, { person_phone: "(843) 303-8877" })]).length, 1);
+  eq("A18 phoneless row on its 2nd window (status code_sent) is skipped too",
+    runFindReady([row(0.5, { status: "code_sent", person_phone: "", code_sent_2h_at: new Date(Date.now() - HOUR).toISOString() })]).length, 0);
 
   // ── B. Build Showing Row ────────────────────────────────────────────────
   section("B. Build Showing Row — booking-time due flags");
@@ -281,8 +306,53 @@ async function main() {
     const immCond = JSON.stringify(immediateIf.parameters.conditions);
     ok("F5  Immediate? (Created) condition is unchanged (isImmediate === true)",
       immCond.includes("Build Showing Row") && immCond.includes("isImmediate"));
+
+    // ── G. Reschedule clears the window stamps ─────────────────────────────
+    // RESCHEDULE_CLEARS_WINDOW_STAMPS (2026-12-08, Steven McPherson): a
+    // reschedule after both windows fired left both stamps set, so Find Ready
+    // Showings never picked the row up for the new time.
+    section("G. Update Showings Row (Reschedule) — clears the window stamps");
+    const reNode = byBooking["Update Showings Row (Reschedule)"];
+    const reCols = reNode.parameters.columns;
+    eq("G1  code_sent_2h_at is blanked on reschedule", reCols.value.code_sent_2h_at, "");
+    eq("G2  code_sent_1h_at is blanked on reschedule", reCols.value.code_sent_1h_at, "");
+    ok("G3  both stamps are in columns.schema (gotcha 13)",
+      ["code_sent_2h_at", "code_sent_1h_at"].every((id) => reCols.schema.some((s) => s.id === id)));
+    // Replay the incident: the row as it stood before the reschedule, then the
+    // node's STATIC column values laid over it (expressions are the uid,
+    // showing_time and updated_at, supplied here by hand), then Find Ready
+    // Showings — the deployed code from section A — over the result.
+    const before = row(1.7, {
+      status: "code_sent", code_sent_at: new Date(Date.now() - 0.3 * HOUR).toISOString(),
+      code_sent_2h_at: new Date(Date.now() - 1.3 * HOUR).toISOString(),
+      code_sent_1h_at: new Date(Date.now() - 0.3 * HOUR).toISOString(),
+    });
+    const staticVals = Object.fromEntries(Object.entries(reCols.value).filter(([, v]) => !String(v).startsWith("=")));
+    {
+      const [r] = runFindReady([{ ...before, ...staticVals }]);
+      ok("G4  rescheduled to 1.7h out after both windows fired: ready again for the 2h send (12-08 replay)",
+        !!r && r.need2h === true && r.need1h === false, JSON.stringify(r));
+    }
+    {
+      // Control: the same replay WITHOUT the stamp fields must NOT be ready —
+      // proves G4 is detecting the fix, not passing on some other reset.
+      const withoutStamps = { ...staticVals }; delete withoutStamps.code_sent_2h_at; delete withoutStamps.code_sent_1h_at;
+      eq("G5  control: stamps NOT cleared -> not ready (the bug the fix exists for)",
+        runFindReady([{ ...before, ...withoutStamps }]).length, 0);
+    }
+    {
+      const [r] = runFindReady([{ ...before, ...staticVals, showing_time: new Date(Date.now() + 0.5 * HOUR).toISOString() }]);
+      ok("G6  rescheduled to <1h out: both windows due, one immediate send",
+        !!r && r.need2h === true && r.need1h === true, JSON.stringify(r));
+    }
+    eq("G7  rescheduled to >2h out: not ready until its new T-2h",
+      runFindReady([{ ...before, ...staticVals, showing_time: new Date(Date.now() + 5 * HOUR).toISOString() }]).length, 0);
+    eq("G8  Update Showings Row (Reschedule) still feeds Update Booking UID -> Trigger Immediate Dispatch",
+      [bookingWf.connections["Update Showings Row (Reschedule)"]?.main?.[0]?.[0]?.node,
+       bookingWf.connections["Update Booking UID (Reschedule)"]?.main?.[0]?.[0]?.node].join(" -> "),
+      "Update Booking UID (Reschedule) -> Trigger Immediate Dispatch");
   } else {
-    console.log("\n(--js mode: sections D, E and F need the deployed workflow — run without --js for those.)");
+    console.log("\n(--js mode: sections D, E, F and G need the deployed workflow — run without --js for those.)");
   }
 
   console.log("\n" + "═".repeat(72));

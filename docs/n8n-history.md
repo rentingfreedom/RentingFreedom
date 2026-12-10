@@ -998,3 +998,21 @@ tasks per applicant, ours and FUB's. That is a FUB lead-flow setting in the FUB 
 code — the same class as the assignment routing recorded under
 `APPLICATION_REVIEW_TASK_MARKER`. Worth putting to the client before anyone "fixes" it
 here.
+
+## A phoneless booking starved the dispatch queue — Aneisa Langston, 2026-11-02
+
+Reported as "did not receive her access code". She did receive one, late. Aneisa
+Langston (FUB 3044, spelled "Aneisa" there) booked 107 Woodvine Way for 12:00 PM ET
+(`pLL9CvhSpRPPfGsgRFupQ1`) the night before, so her code was owed at 10:00 and 11:00 AM.
+It went out once, at **11:30 AM** (execution 80645, Twilio `SM8ad9b954…` queued, code
+566567, valid 11:00 AM–1:00 PM).
+
+Ahead of her was Garrett Kaplan, 1171 Dingle Rd at 11:30 AM (`wtJ2Pj3Gvt41jRJVNSJiKU`),
+booked from a bare link with no `person_phone` — the Jeff Ramsden shape, at the same
+property. `DISPATCH_ONE_PER_TICK_MARKER` hands the loop the soonest ready row, and a
+failed send stamps nothing, so his row won every tick from 9:30 AM to 11:25 AM
+(executions 80550–80641): a Populife code minted, Twilio 400, `FUB - Log Note (Access
+Code SMS Failed)` itself 400 on the empty `personId`. Hers was picked only once his
+showing time passed. The sweep alerted on Garrett at 10:00 (`no_phone`) and 12:00
+(`no_code_sent`); nothing alerted on Aneisa, because her row was healthy — it was the
+queue that was not. Fixed by `DISPATCH_SKIP_PHONELESS_MARKER`.

@@ -1,0 +1,2716 @@
+{
+  "takenAt": "2026-12-06T00:22:26.474Z",
+  "addedColumn": true,
+  "cells": [
+    {
+      "range": "Properties!J2",
+      "old": "=ARRAYFORMULA(IF(A2:A=\"\", \"\", \"cal.com/rentingfreedom/\"&LOWER(SUBSTITUTE(A2:A, \" \", \"-\"))))",
+      "new": "=ARRAYFORMULA(IF(A2:A=\"\", \"\", \"booking.rentingfreedom.com/rentingfreedom/\"&LOWER(SUBSTITUTE(A2:A, \" \", \"-\"))))"
+    },
+    {
+      "range": "Properties!Q2",
+      "old": "5988200",
+      "new": "82",
+      "key": "102-braeford"
+    },
+    {
+      "range": "Properties!AI2",
+      "old": "",
+      "new": "5988200",
+      "key": "102-braeford"
+    },
+    {
+      "range": "Properties!Q3",
+      "old": "5987204",
+      "new": "14",
+      "key": "1033-old-cypress-run"
+    },
+    {
+      "range": "Properties!AI3",
+      "old": "",
+      "new": "5987204",
+      "key": "1033-old-cypress-run"
+    },
+    {
+      "range": "Properties!Q4",
+      "old": "5987534",
+      "new": "46",
+      "key": "1039-old-cypress-run"
+    },
+    {
+      "range": "Properties!AI4",
+      "old": "",
+      "new": "5987534",
+      "key": "1039-old-cypress-run"
+    },
+    {
+      "range": "Properties!Q5",
+      "old": "5987533",
+      "new": "60",
+      "key": "104-sweet-cherry-ln"
+    },
+    {
+      "range": "Properties!AI5",
+      "old": "",
+      "new": "5987533",
+      "key": "104-sweet-cherry-ln"
+    },
+    {
+      "range": "Properties!Q6",
+      "old": "5987535",
+      "new": "16",
+      "key": "106-rahway-road"
+    },
+    {
+      "range": "Properties!AI6",
+      "old": "",
+      "new": "5987535",
+      "key": "106-rahway-road"
+    },
+    {
+      "range": "Properties!Q7",
+      "old": "5987541",
+      "new": "20",
+      "key": "108-laurels-curve"
+    },
+    {
+      "range": "Properties!AI7",
+      "old": "",
+      "new": "5987541",
+      "key": "108-laurels-curve"
+    },
+    {
+      "range": "Properties!Q8",
+      "old": "5987550",
+      "new": "63",
+      "key": "111-blossom-wood-lane"
+    },
+    {
+      "range": "Properties!AI8",
+      "old": "",
+      "new": "5987550",
+      "key": "111-blossom-wood-lane"
+    },
+    {
+      "range": "Properties!Q9",
+      "old": "5987549",
+      "new": "83",
+      "key": "1173-camden-street"
+    },
+    {
+      "range": "Properties!AI9",
+      "old": "",
+      "new": "5987549",
+      "key": "1173-camden-street"
+    },
+    {
+      "range": "Properties!Q10",
+      "old": "5987553",
+      "new": "66",
+      "key": "121-marinella-dr"
+    },
+    {
+      "range": "Properties!AI10",
+      "old": "",
+      "new": "5987553",
+      "key": "121-marinella-dr"
+    },
+    {
+      "range": "Properties!Q11",
+      "old": "5987548",
+      "new": "76",
+      "key": "121-rockingham-way"
+    },
+    {
+      "range": "Properties!AI11",
+      "old": "",
+      "new": "5987548",
+      "key": "121-rockingham-way"
+    },
+    {
+      "range": "Properties!Q12",
+      "old": "5987555",
+      "new": "44",
+      "key": "1216-eastwood-avenue"
+    },
+    {
+      "range": "Properties!AI12",
+      "old": "",
+      "new": "5987555",
+      "key": "1216-eastwood-avenue"
+    },
+    {
+      "range": "Properties!Q13",
+      "old": "5987552",
+      "new": "31",
+      "key": "127-vinca-dr"
+    },
+    {
+      "range": "Properties!AI13",
+      "old": "",
+      "new": "5987552",
+      "key": "127-vinca-dr"
+    },
+    {
+      "range": "Properties!Q14",
+      "old": "5988214",
+      "new": "47",
+      "key": "127-west-end"
+    },
+    {
+      "range": "Properties!AI14",
+      "old": "",
+      "new": "5988214",
+      "key": "127-west-end"
+    },
+    {
+      "range": "Properties!Q15",
+      "old": "5987556",
+      "new": "78",
+      "key": "129-west-end"
+    },
+    {
+      "range": "Properties!AI15",
+      "old": "",
+      "new": "5987556",
+      "key": "129-west-end"
+    },
+    {
+      "range": "Properties!Q16",
+      "old": "5987565",
+      "new": "61",
+      "key": "1282-maryland-drive"
+    },
+    {
+      "range": "Properties!AI16",
+      "old": "",
+      "new": "5987565",
+      "key": "1282-maryland-drive"
+    },
+    {
+      "range": "Properties!Q17",
+      "old": "5987551",
+      "new": "25",
+      "key": "129-nolin-road"
+    },
+    {
+      "range": "Properties!AI17",
+      "old": "",
+      "new": "5987551",
+      "key": "129-nolin-road"
+    },
+    {
+      "range": "Properties!Q18",
+      "old": "5987559",
+      "new": "77",
+      "key": "1314-cooper-store-road"
+    },
+    {
+      "range": "Properties!AI18",
+      "old": "",
+      "new": "5987559",
+      "key": "1314-cooper-store-road"
+    },
+    {
+      "range": "Properties!Q19",
+      "old": "5987558",
+      "new": "21",
+      "key": "137-trailview-ln"
+    },
+    {
+      "range": "Properties!AI19",
+      "old": "",
+      "new": "5987558",
+      "key": "137-trailview-ln"
+    },
+    {
+      "range": "Properties!Q20",
+      "old": "5987560",
+      "new": "24",
+      "key": "146-woodbrook-way"
+    },
+    {
+      "range": "Properties!AI20",
+      "old": "",
+      "new": "5987560",
+      "key": "146-woodbrook-way"
+    },
+    {
+      "range": "Properties!Q21",
+      "old": "5987557",
+      "new": "28",
+      "key": "149-morning-view-way"
+    },
+    {
+      "range": "Properties!AI21",
+      "old": "",
+      "new": "5987557",
+      "key": "149-morning-view-way"
+    },
+    {
+      "range": "Properties!Q22",
+      "old": "5987563",
+      "new": "54",
+      "key": "153-hawthorne-landing-drive"
+    },
+    {
+      "range": "Properties!AI22",
+      "old": "",
+      "new": "5987563",
+      "key": "153-hawthorne-landing-drive"
+    },
+    {
+      "range": "Properties!Q23",
+      "old": "5987566",
+      "new": "11",
+      "key": "188-woodward-road"
+    },
+    {
+      "range": "Properties!AI23",
+      "old": "",
+      "new": "5987566",
+      "key": "188-woodward-road"
+    },
+    {
+      "range": "Properties!Q24",
+      "old": "5987562",
+      "new": "53",
+      "key": "203-topsaw-lane"
+    },
+    {
+      "range": "Properties!AI24",
+      "old": "",
+      "new": "5987562",
+      "key": "203-topsaw-lane"
+    },
+    {
+      "range": "Properties!Q25",
+      "old": "5987561",
+      "new": "15",
+      "key": "213-rubles-lane"
+    },
+    {
+      "range": "Properties!AI25",
+      "old": "",
+      "new": "5987561",
+      "key": "213-rubles-lane"
+    },
+    {
+      "range": "Properties!Q26",
+      "old": "5987564",
+      "new": "52",
+      "key": "218-sweet-cherry-ln"
+    },
+    {
+      "range": "Properties!AI26",
+      "old": "",
+      "new": "5987564",
+      "key": "218-sweet-cherry-ln"
+    },
+    {
+      "range": "Properties!Q27",
+      "old": "5987572",
+      "new": "75",
+      "key": "219-ashford"
+    },
+    {
+      "range": "Properties!AI27",
+      "old": "",
+      "new": "5987572",
+      "key": "219-ashford"
+    },
+    {
+      "range": "Properties!Q28",
+      "old": "5987569",
+      "new": "39",
+      "key": "219-cypress-preserve-blvd"
+    },
+    {
+      "range": "Properties!AI28",
+      "old": "",
+      "new": "5987569",
+      "key": "219-cypress-preserve-blvd"
+    },
+    {
+      "range": "Properties!Q29",
+      "old": "5987594",
+      "new": "55",
+      "key": "22-stanhope-rd"
+    },
+    {
+      "range": "Properties!AI29",
+      "old": "",
+      "new": "5987594",
+      "key": "22-stanhope-rd"
+    },
+    {
+      "range": "Properties!Q30",
+      "old": "5987576",
+      "new": "62",
+      "key": "225-sugarhouse-ct"
+    },
+    {
+      "range": "Properties!AI30",
+      "old": "",
+      "new": "5987576",
+      "key": "225-sugarhouse-ct"
+    },
+    {
+      "range": "Properties!Q31",
+      "old": "5987579",
+      "new": "70",
+      "key": "230-cameron-street"
+    },
+    {
+      "range": "Properties!AI31",
+      "old": "",
+      "new": "5987579",
+      "key": "230-cameron-street"
+    },
+    {
+      "range": "Properties!Q32",
+      "old": "5987573",
+      "new": "49",
+      "key": "231-sweet-cherry-lane"
+    },
+    {
+      "range": "Properties!AI32",
+      "old": "",
+      "new": "5987573",
+      "key": "231-sweet-cherry-lane"
+    },
+    {
+      "range": "Properties!Q33",
+      "old": "5987574",
+      "new": "73",
+      "key": "252-hyrne-drive"
+    },
+    {
+      "range": "Properties!AI33",
+      "old": "",
+      "new": "5987574",
+      "key": "252-hyrne-drive"
+    },
+    {
+      "range": "Properties!Q34",
+      "old": "5987582",
+      "new": "51",
+      "key": "272-clayburne"
+    },
+    {
+      "range": "Properties!AI34",
+      "old": "",
+      "new": "5987582",
+      "key": "272-clayburne"
+    },
+    {
+      "range": "Properties!Q35",
+      "old": "5987568",
+      "new": "72",
+      "key": "309-farrell-street"
+    },
+    {
+      "range": "Properties!AI35",
+      "old": "",
+      "new": "5987568",
+      "key": "309-farrell-street"
+    },
+    {
+      "range": "Properties!Q36",
+      "old": "5987570",
+      "new": "36",
+      "key": "313-oakbend-street"
+    },
+    {
+      "range": "Properties!AI36",
+      "old": "",
+      "new": "5987570",
+      "key": "313-oakbend-street"
+    },
+    {
+      "range": "Properties!Q37",
+      "old": "5987593",
+      "new": "37",
+      "key": "342-silverdrop-street"
+    },
+    {
+      "range": "Properties!AI37",
+      "old": "",
+      "new": "5987593",
+      "key": "342-silverdrop-street"
+    },
+    {
+      "range": "Properties!Q38",
+      "old": "5987595",
+      "new": "50",
+      "key": "349-drayton-place-dr"
+    },
+    {
+      "range": "Properties!AI38",
+      "old": "",
+      "new": "5987595",
+      "key": "349-drayton-place-dr"
+    },
+    {
+      "range": "Properties!Q39",
+      "old": "5987592",
+      "new": "43",
+      "key": "403-eva-street"
+    },
+    {
+      "range": "Properties!AI39",
+      "old": "",
+      "new": "5987592",
+      "key": "403-eva-street"
+    },
+    {
+      "range": "Properties!Q40",
+      "old": "5987575",
+      "new": "57",
+      "key": "422-omaha-dr"
+    },
+    {
+      "range": "Properties!AI40",
+      "old": "",
+      "new": "5987575",
+      "key": "422-omaha-dr"
+    },
+    {
+      "range": "Properties!Q41",
+      "old": "5987567",
+      "new": "26",
+      "key": "432-farrell"
+    },
+    {
+      "range": "Properties!AI41",
+      "old": "",
+      "new": "5987567",
+      "key": "432-farrell"
+    },
+    {
+      "range": "Properties!Q42",
+      "old": "5987587",
+      "new": "19",
+      "key": "438-farrell"
+    },
+    {
+      "range": "Properties!AI42",
+      "old": "",
+      "new": "5987587",
+      "key": "438-farrell"
+    },
+    {
+      "range": "Properties!Q43",
+      "old": "5987600",
+      "new": "67",
+      "key": "432-war-admiral-lane"
+    },
+    {
+      "range": "Properties!AI43",
+      "old": "",
+      "new": "5987600",
+      "key": "432-war-admiral-lane"
+    },
+    {
+      "range": "Properties!Q44",
+      "old": "5987602",
+      "new": "45",
+      "key": "4732-lewis-and-clark"
+    },
+    {
+      "range": "Properties!AI44",
+      "old": "",
+      "new": "5987602",
+      "key": "4732-lewis-and-clark"
+    },
+    {
+      "range": "Properties!Q45",
+      "old": "5987583",
+      "new": "71",
+      "key": "510-lateleaf-drive"
+    },
+    {
+      "range": "Properties!AI45",
+      "old": "",
+      "new": "5987583",
+      "key": "510-lateleaf-drive"
+    },
+    {
+      "range": "Properties!Q46",
+      "old": "5987577",
+      "new": "38",
+      "key": "520-crossland-drive"
+    },
+    {
+      "range": "Properties!AI46",
+      "old": "",
+      "new": "5987577",
+      "key": "520-crossland-drive"
+    },
+    {
+      "range": "Properties!Q47",
+      "old": "5987597",
+      "new": "56",
+      "key": "715-mcroy"
+    },
+    {
+      "range": "Properties!AI47",
+      "old": "",
+      "new": "5987597",
+      "key": "715-mcroy"
+    },
+    {
+      "range": "Properties!Q48",
+      "old": "5987580",
+      "new": "68",
+      "key": "7523-hawks-circle"
+    },
+    {
+      "range": "Properties!AI48",
+      "old": "",
+      "new": "5987580",
+      "key": "7523-hawks-circle"
+    },
+    {
+      "range": "Properties!Q49",
+      "old": "5987589",
+      "new": "40",
+      "key": "7636-winchester-st-b"
+    },
+    {
+      "range": "Properties!AI49",
+      "old": "",
+      "new": "5987589",
+      "key": "7636-winchester-st-b"
+    },
+    {
+      "range": "Properties!Q50",
+      "old": "5987601",
+      "new": "17",
+      "key": "770-trotters-lane"
+    },
+    {
+      "range": "Properties!AI50",
+      "old": "",
+      "new": "5987601",
+      "key": "770-trotters-lane"
+    },
+    {
+      "range": "Properties!Q51",
+      "old": "5987599",
+      "new": "29",
+      "key": "801-recess-point-drive"
+    },
+    {
+      "range": "Properties!AI51",
+      "old": "",
+      "new": "5987599",
+      "key": "801-recess-point-drive"
+    },
+    {
+      "range": "Properties!Q52",
+      "old": "5987584",
+      "new": "69",
+      "key": "8353-childs-cove"
+    },
+    {
+      "range": "Properties!AI52",
+      "old": "",
+      "new": "5987584",
+      "key": "8353-childs-cove"
+    },
+    {
+      "range": "Properties!Q53",
+      "old": "5987571",
+      "new": "59",
+      "key": "8584-cislo-court"
+    },
+    {
+      "range": "Properties!AI53",
+      "old": "",
+      "new": "5987571",
+      "key": "8584-cislo-court"
+    },
+    {
+      "range": "Properties!Q54",
+      "old": "5987591",
+      "new": "58",
+      "key": "8859-shovelnose-court"
+    },
+    {
+      "range": "Properties!AI54",
+      "old": "",
+      "new": "5987591",
+      "key": "8859-shovelnose-court"
+    },
+    {
+      "range": "Properties!Q55",
+      "old": "5987578",
+      "new": "30",
+      "key": "9611-roseberry"
+    },
+    {
+      "range": "Properties!AI55",
+      "old": "",
+      "new": "5987578",
+      "key": "9611-roseberry"
+    },
+    {
+      "range": "Properties!Q56",
+      "old": "5987581",
+      "new": "64",
+      "key": "130-sandtrap-road"
+    },
+    {
+      "range": "Properties!AI56",
+      "old": "",
+      "new": "5987581",
+      "key": "130-sandtrap-road"
+    },
+    {
+      "range": "Properties!Q57",
+      "old": "5987596",
+      "new": "74",
+      "key": "7309-stoney-moss-way"
+    },
+    {
+      "range": "Properties!AI57",
+      "old": "",
+      "new": "5987596",
+      "key": "7309-stoney-moss-way"
+    },
+    {
+      "range": "Properties!Q58",
+      "old": "5987586",
+      "new": "27",
+      "key": "36-peppertree-lane"
+    },
+    {
+      "range": "Properties!AI58",
+      "old": "",
+      "new": "5987586",
+      "key": "36-peppertree-lane"
+    },
+    {
+      "range": "Properties!Q59",
+      "old": "5987590",
+      "new": "80",
+      "key": "42-peppertree-lane"
+    },
+    {
+      "range": "Properties!AI59",
+      "old": "",
+      "new": "5987590",
+      "key": "42-peppertree-lane"
+    },
+    {
+      "range": "Properties!Q60",
+      "old": "5987588",
+      "new": "22",
+      "key": "100-english-rd"
+    },
+    {
+      "range": "Properties!AI60",
+      "old": "",
+      "new": "5987588",
+      "key": "100-english-rd"
+    },
+    {
+      "range": "Properties!Q61",
+      "old": "5987585",
+      "new": "18",
+      "key": "109-hidden-forest-court"
+    },
+    {
+      "range": "Properties!AI61",
+      "old": "",
+      "new": "5987585",
+      "key": "109-hidden-forest-court"
+    },
+    {
+      "range": "Properties!Q62",
+      "old": "5987598",
+      "new": "23",
+      "key": "312-sabal--palmetto-ct"
+    },
+    {
+      "range": "Properties!AI62",
+      "old": "",
+      "new": "5987598",
+      "key": "312-sabal--palmetto-ct"
+    },
+    {
+      "range": "Properties!Q63",
+      "old": "6473443",
+      "new": "79",
+      "key": "296-blue-haw-drive"
+    },
+    {
+      "range": "Properties!AI63",
+      "old": "",
+      "new": "6473443",
+      "key": "296-blue-haw-drive"
+    },
+    {
+      "range": "Properties!Q64",
+      "old": "6477959",
+      "new": "34",
+      "key": "12-lighthouse-drive"
+    },
+    {
+      "range": "Properties!AI64",
+      "old": "",
+      "new": "6477959",
+      "key": "12-lighthouse-drive"
+    },
+    {
+      "range": "Properties!Q65",
+      "old": "6477970",
+      "new": "48",
+      "key": "103-cardinal-flower-court"
+    },
+    {
+      "range": "Properties!AI65",
+      "old": "",
+      "new": "6477970",
+      "key": "103-cardinal-flower-court"
+    },
+    {
+      "range": "Properties!Q66",
+      "old": "6477987",
+      "new": "81",
+      "key": "165-river-hill-road"
+    },
+    {
+      "range": "Properties!AI66",
+      "old": "",
+      "new": "6477987",
+      "key": "165-river-hill-road"
+    },
+    {
+      "range": "Properties!Q67",
+      "old": "6478009",
+      "new": "33",
+      "key": "214-devonshire-drive"
+    },
+    {
+      "range": "Properties!AI67",
+      "old": "",
+      "new": "6478009",
+      "key": "214-devonshire-drive"
+    },
+    {
+      "range": "Properties!Q68",
+      "old": "6478017",
+      "new": "32",
+      "key": "5464-crown-avenue"
+    },
+    {
+      "range": "Properties!AI68",
+      "old": "",
+      "new": "6478017",
+      "key": "5464-crown-avenue"
+    },
+    {
+      "range": "Properties!Q69",
+      "old": "6594774",
+      "new": "41",
+      "key": "109-larkspur-drive"
+    },
+    {
+      "range": "Properties!AI69",
+      "old": "",
+      "new": "6594774",
+      "key": "109-larkspur-drive"
+    },
+    {
+      "range": "Properties!Q70",
+      "old": "6594854",
+      "new": "42",
+      "key": "129-towering-pine-drive"
+    },
+    {
+      "range": "Properties!AI70",
+      "old": "",
+      "new": "6594854",
+      "key": "129-towering-pine-drive"
+    },
+    {
+      "range": "Properties!Q71",
+      "old": "6603657",
+      "new": "8",
+      "key": "341-chapman-cir"
+    },
+    {
+      "range": "Properties!AI71",
+      "old": "",
+      "new": "6603657",
+      "key": "341-chapman-cir"
+    },
+    {
+      "range": "Properties!Q72",
+      "old": "6603659",
+      "new": "65",
+      "key": "1854-oleander-ct"
+    },
+    {
+      "range": "Properties!AI72",
+      "old": "",
+      "new": "6603659",
+      "key": "1854-oleander-ct"
+    },
+    {
+      "range": "Properties!Q73",
+      "old": "6606658",
+      "new": "9",
+      "key": "5815-hume-ave"
+    },
+    {
+      "range": "Properties!AI73",
+      "old": "",
+      "new": "6606658",
+      "key": "5815-hume-ave"
+    },
+    {
+      "range": "Properties!Q74",
+      "old": "6845459",
+      "new": "85",
+      "key": "104-hawthorne-landing-dr"
+    },
+    {
+      "range": "Properties!AI74",
+      "old": "",
+      "new": "6845459",
+      "key": "104-hawthorne-landing-dr"
+    },
+    {
+      "range": "Properties!Q75",
+      "old": "6887151",
+      "new": "13",
+      "key": "270-ivory-shadow-rd"
+    },
+    {
+      "range": "Properties!AI75",
+      "old": "",
+      "new": "6887151",
+      "key": "270-ivory-shadow-rd"
+    },
+    {
+      "range": "Properties!Q76",
+      "old": "6896656",
+      "new": "89",
+      "key": "1171-dingle-rd"
+    },
+    {
+      "range": "Properties!AI76",
+      "old": "",
+      "new": "6896656",
+      "key": "1171-dingle-rd"
+    },
+    {
+      "range": "Properties!Q77",
+      "old": "7091992",
+      "new": "87",
+      "key": "61-oak-grove-rd"
+    },
+    {
+      "range": "Properties!AI77",
+      "old": "",
+      "new": "7091992",
+      "key": "61-oak-grove-rd"
+    },
+    {
+      "range": "Properties!Q78",
+      "old": "7091994",
+      "new": "88",
+      "key": "103-duke-ln"
+    },
+    {
+      "range": "Properties!AI78",
+      "old": "",
+      "new": "7091994",
+      "key": "103-duke-ln"
+    },
+    {
+      "range": "Properties!Q79",
+      "old": "7091993",
+      "new": "7",
+      "key": "154-old-jackson-rd"
+    },
+    {
+      "range": "Properties!AI79",
+      "old": "",
+      "new": "7091993",
+      "key": "154-old-jackson-rd"
+    },
+    {
+      "range": "Properties!Q80",
+      "old": "7091991",
+      "new": "86",
+      "key": "220-goshen-rd"
+    },
+    {
+      "range": "Properties!AI80",
+      "old": "",
+      "new": "7091991",
+      "key": "220-goshen-rd"
+    },
+    {
+      "range": "Properties!Q81",
+      "old": "7234938",
+      "new": "12",
+      "key": "105-kitridge-pt"
+    },
+    {
+      "range": "Properties!AI81",
+      "old": "",
+      "new": "7234938",
+      "key": "105-kitridge-pt"
+    },
+    {
+      "range": "Properties!Q82",
+      "old": "7589409",
+      "new": "5",
+      "key": "107-woodvine-way"
+    },
+    {
+      "range": "Properties!AI82",
+      "old": "",
+      "new": "7589409",
+      "key": "107-woodvine-way"
+    },
+    {
+      "range": "Properties!Q83",
+      "old": "7589408",
+      "new": "4",
+      "key": "335-mincy-st"
+    },
+    {
+      "range": "Properties!AI83",
+      "old": "",
+      "new": "7589408",
+      "key": "335-mincy-st"
+    },
+    {
+      "range": "Properties!Q84",
+      "old": "7605236",
+      "new": "84",
+      "key": "5455-altamaha-dr"
+    },
+    {
+      "range": "Properties!AI84",
+      "old": "",
+      "new": "7605236",
+      "key": "5455-altamaha-dr"
+    },
+    {
+      "range": "Properties!Q85",
+      "old": "7605312",
+      "new": "10",
+      "key": "303-e-pandora-dr"
+    },
+    {
+      "range": "Properties!AI85",
+      "old": "",
+      "new": "7605312",
+      "key": "303-e-pandora-dr"
+    },
+    {
+      "range": "Properties!Q86",
+      "old": "7781236",
+      "new": "90",
+      "key": "308-legendres-dr"
+    },
+    {
+      "range": "Properties!AI86",
+      "old": "",
+      "new": "7781236",
+      "key": "308-legendres-dr"
+    },
+    {
+      "range": "Properties!Q87",
+      "old": "7782306",
+      "new": "91",
+      "key": "1039-steelchase-lane"
+    },
+    {
+      "range": "Properties!AI87",
+      "old": "",
+      "new": "7782306",
+      "key": "1039-steelchase-lane"
+    },
+    {
+      "range": "Properties!Q88",
+      "old": "7824816",
+      "new": "92",
+      "key": "7601-lady-st"
+    },
+    {
+      "range": "Properties!AI88",
+      "old": "",
+      "new": "7824816",
+      "key": "7601-lady-st"
+    },
+    {
+      "range": "Properties!Q89",
+      "old": "7954938",
+      "new": "95",
+      "key": "108-prospect-way"
+    },
+    {
+      "range": "Properties!AI89",
+      "old": "",
+      "new": "7954938",
+      "key": "108-prospect-way"
+    },
+    {
+      "range": "Properties!Q90",
+      "old": "7954937",
+      "new": "93",
+      "key": "301-edenton-rd"
+    },
+    {
+      "range": "Properties!AI90",
+      "old": "",
+      "new": "7954937",
+      "key": "301-edenton-rd"
+    },
+    {
+      "range": "Properties!Q91",
+      "old": "7954936",
+      "new": "94",
+      "key": "332-bradley-bend-dr"
+    },
+    {
+      "range": "Properties!AI91",
+      "old": "",
+      "new": "7954936",
+      "key": "332-bradley-bend-dr"
+    },
+    {
+      "range": "Properties!Q92",
+      "old": "8131952",
+      "new": "96",
+      "key": "159-haventree-ct"
+    },
+    {
+      "range": "Properties!AI92",
+      "old": "",
+      "new": "8131952",
+      "key": "159-haventree-ct"
+    },
+    {
+      "range": "Properties!Q93",
+      "old": "8180348",
+      "new": "98",
+      "key": "103-merlin-dr"
+    },
+    {
+      "range": "Properties!AI93",
+      "old": "",
+      "new": "8180348",
+      "key": "103-merlin-dr"
+    },
+    {
+      "range": "Properties!Q94",
+      "old": "8180347",
+      "new": "100",
+      "key": "534-flycatcher-dr"
+    },
+    {
+      "range": "Properties!AI94",
+      "old": "",
+      "new": "8180347",
+      "key": "534-flycatcher-dr"
+    },
+    {
+      "range": "Properties!Q95",
+      "old": "8180345",
+      "new": "99",
+      "key": "477-foxbank-plantation-blvd"
+    },
+    {
+      "range": "Properties!AI95",
+      "old": "",
+      "new": "8180345",
+      "key": "477-foxbank-plantation-blvd"
+    },
+    {
+      "range": "Properties!Q96",
+      "old": "8180349",
+      "new": "104",
+      "key": "415-mistflower-ln"
+    },
+    {
+      "range": "Properties!AI96",
+      "old": "",
+      "new": "8180349",
+      "key": "415-mistflower-ln"
+    },
+    {
+      "range": "Properties!Q97",
+      "old": "8180346",
+      "new": "101",
+      "key": "245-oglethorpe-cir"
+    },
+    {
+      "range": "Properties!AI97",
+      "old": "",
+      "new": "8180346",
+      "key": "245-oglethorpe-cir"
+    },
+    {
+      "range": "Properties!Q98",
+      "old": "8180350",
+      "new": "102",
+      "key": "163-ashton-dr"
+    },
+    {
+      "range": "Properties!AI98",
+      "old": "",
+      "new": "8180350",
+      "key": "163-ashton-dr"
+    },
+    {
+      "range": "Properties!Q99",
+      "old": "8180351",
+      "new": "103",
+      "key": "122-clear-tide-dr"
+    },
+    {
+      "range": "Properties!AI99",
+      "old": "",
+      "new": "8180351",
+      "key": "122-clear-tide-dr"
+    },
+    {
+      "range": "Properties!Q100",
+      "old": "8185999",
+      "new": "106",
+      "key": "8618-vistavia-rd"
+    },
+    {
+      "range": "Properties!AI100",
+      "old": "",
+      "new": "8185999",
+      "key": "8618-vistavia-rd"
+    },
+    {
+      "range": "Settings!B38",
+      "old": "https://cal.com/rentingfreedom/property-walk-through",
+      "new": "https://booking.rentingfreedom.com/rentingfreedom/property-walk-through",
+      "key": "cal_property_walkthrough_url"
+    },
+    {
+      "range": "Settings!B39",
+      "old": "https://cal.com/rentingfreedom/45-minute-initial-consult",
+      "new": "https://booking.rentingfreedom.com/rentingfreedom/45-minute-initial-consult",
+      "key": "cal_consult_url"
+    },
+    {
+      "range": "Inquiries!C2",
+      "old": "cal.com/rentingfreedom/130-sandtrap-road",
+      "new": "booking.rentingfreedom.com/rentingfreedom/130-sandtrap-road"
+    },
+    {
+      "range": "Inquiries!C36",
+      "old": "cal.com/rentingfreedom/5464-crown-avenue",
+      "new": "booking.rentingfreedom.com/rentingfreedom/5464-crown-avenue"
+    },
+    {
+      "range": "Inquiries!C41",
+      "old": "cal.com/rentingfreedom/129-towering-pine-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/129-towering-pine-drive"
+    },
+    {
+      "range": "Inquiries!C59",
+      "old": "cal.com/rentingfreedom/130-sandtrap-road",
+      "new": "booking.rentingfreedom.com/rentingfreedom/130-sandtrap-road"
+    },
+    {
+      "range": "Inquiries!C60",
+      "old": "cal.com/rentingfreedom/130-sandtrap-road",
+      "new": "booking.rentingfreedom.com/rentingfreedom/130-sandtrap-road"
+    },
+    {
+      "range": "Inquiries!C61",
+      "old": "cal.com/rentingfreedom/130-sandtrap-road",
+      "new": "booking.rentingfreedom.com/rentingfreedom/130-sandtrap-road"
+    },
+    {
+      "range": "Inquiries!C64",
+      "old": "cal.com/rentingfreedom/313-oakbend-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/313-oakbend-street"
+    },
+    {
+      "range": "Inquiries!C65",
+      "old": "cal.com/rentingfreedom/129-towering-pine-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/129-towering-pine-drive"
+    },
+    {
+      "range": "Inquiries!C78",
+      "old": "cal.com/rentingfreedom/130-sandtrap-road",
+      "new": "booking.rentingfreedom.com/rentingfreedom/130-sandtrap-road"
+    },
+    {
+      "range": "Inquiries!C80",
+      "old": "cal.com/rentingfreedom/121-rockingham-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/121-rockingham-way"
+    },
+    {
+      "range": "Inquiries!C82",
+      "old": "cal.com/rentingfreedom/121-rockingham-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/121-rockingham-way"
+    },
+    {
+      "range": "Inquiries!C84",
+      "old": "cal.com/rentingfreedom/104-hawthorne-landing-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/104-hawthorne-landing-dr"
+    },
+    {
+      "range": "Inquiries!C85",
+      "old": "cal.com/rentingfreedom/104-hawthorne-landing-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/104-hawthorne-landing-dr"
+    },
+    {
+      "range": "Inquiries!C86",
+      "old": "cal.com/rentingfreedom/104-hawthorne-landing-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/104-hawthorne-landing-dr"
+    },
+    {
+      "range": "Inquiries!C87",
+      "old": "cal.com/rentingfreedom/121-rockingham-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/121-rockingham-way"
+    },
+    {
+      "range": "Inquiries!C88",
+      "old": "cal.com/rentingfreedom/121-rockingham-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/121-rockingham-way"
+    },
+    {
+      "range": "Inquiries!C89",
+      "old": "cal.com/rentingfreedom/129-towering-pine-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/129-towering-pine-drive"
+    },
+    {
+      "range": "Inquiries!C90",
+      "old": "cal.com/rentingfreedom/129-towering-pine-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/129-towering-pine-drive"
+    },
+    {
+      "range": "Inquiries!C91",
+      "old": "cal.com/rentingfreedom/270-ivory-shadow-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/270-ivory-shadow-rd"
+    },
+    {
+      "range": "Inquiries!C92",
+      "old": "cal.com/rentingfreedom/121-rockingham-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/121-rockingham-way"
+    },
+    {
+      "range": "Inquiries!C93",
+      "old": "cal.com/rentingfreedom/270-ivory-shadow-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/270-ivory-shadow-rd"
+    },
+    {
+      "range": "Inquiries!C95",
+      "old": "cal.com/rentingfreedom/313-oakbend-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/313-oakbend-street"
+    },
+    {
+      "range": "Inquiries!C96",
+      "old": "cal.com/rentingfreedom/121-rockingham-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/121-rockingham-way"
+    },
+    {
+      "range": "Inquiries!C97",
+      "old": "cal.com/rentingfreedom/313-oakbend-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/313-oakbend-street"
+    },
+    {
+      "range": "Inquiries!C98",
+      "old": "cal.com/rentingfreedom/129-towering-pine-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/129-towering-pine-drive"
+    },
+    {
+      "range": "Inquiries!C99",
+      "old": "cal.com/rentingfreedom/165-river-hill-road",
+      "new": "booking.rentingfreedom.com/rentingfreedom/165-river-hill-road"
+    },
+    {
+      "range": "Inquiries!C100",
+      "old": "cal.com/rentingfreedom/188-woodward-road",
+      "new": "booking.rentingfreedom.com/rentingfreedom/188-woodward-road"
+    },
+    {
+      "range": "Inquiries!C101",
+      "old": "cal.com/rentingfreedom/270-ivory-shadow-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/270-ivory-shadow-rd"
+    },
+    {
+      "range": "Inquiries!C102",
+      "old": "cal.com/rentingfreedom/188-woodward-road",
+      "new": "booking.rentingfreedom.com/rentingfreedom/188-woodward-road"
+    },
+    {
+      "range": "Inquiries!C103",
+      "old": "cal.com/rentingfreedom/313-oakbend-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/313-oakbend-street"
+    },
+    {
+      "range": "Inquiries!C104",
+      "old": "cal.com/rentingfreedom/104-hawthorne-landing-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/104-hawthorne-landing-dr"
+    },
+    {
+      "range": "Inquiries!C105",
+      "old": "cal.com/rentingfreedom/165-river-hill-road",
+      "new": "booking.rentingfreedom.com/rentingfreedom/165-river-hill-road"
+    },
+    {
+      "range": "Inquiries!C106",
+      "old": "cal.com/rentingfreedom/165-river-hill-road",
+      "new": "booking.rentingfreedom.com/rentingfreedom/165-river-hill-road"
+    },
+    {
+      "range": "Inquiries!C107",
+      "old": "cal.com/rentingfreedom/165-river-hill-road",
+      "new": "booking.rentingfreedom.com/rentingfreedom/165-river-hill-road"
+    },
+    {
+      "range": "Inquiries!C111",
+      "old": "cal.com/rentingfreedom/313-oakbend-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/313-oakbend-street"
+    },
+    {
+      "range": "Inquiries!C112",
+      "old": "cal.com/rentingfreedom/313-oakbend-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/313-oakbend-street"
+    },
+    {
+      "range": "Inquiries!C113",
+      "old": "cal.com/rentingfreedom/129-towering-pine-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/129-towering-pine-drive"
+    },
+    {
+      "range": "Inquiries!C114",
+      "old": "cal.com/rentingfreedom/165-river-hill-road",
+      "new": "booking.rentingfreedom.com/rentingfreedom/165-river-hill-road"
+    },
+    {
+      "range": "Inquiries!C115",
+      "old": "cal.com/rentingfreedom/129-towering-pine-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/129-towering-pine-drive"
+    },
+    {
+      "range": "Inquiries!C118",
+      "old": "cal.com/rentingfreedom/165-river-hill-road",
+      "new": "booking.rentingfreedom.com/rentingfreedom/165-river-hill-road"
+    },
+    {
+      "range": "Inquiries!C120",
+      "old": "cal.com/rentingfreedom/188-woodward-road",
+      "new": "booking.rentingfreedom.com/rentingfreedom/188-woodward-road"
+    },
+    {
+      "range": "Inquiries!C121",
+      "old": "cal.com/rentingfreedom/104-hawthorne-landing-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/104-hawthorne-landing-dr"
+    },
+    {
+      "range": "Inquiries!C122",
+      "old": "cal.com/rentingfreedom/313-oakbend-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/313-oakbend-street"
+    },
+    {
+      "range": "Inquiries!C123",
+      "old": "cal.com/rentingfreedom/313-oakbend-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/313-oakbend-street"
+    },
+    {
+      "range": "Inquiries!C124",
+      "old": "cal.com/rentingfreedom/313-oakbend-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/313-oakbend-street"
+    },
+    {
+      "range": "Inquiries!C126",
+      "old": "cal.com/rentingfreedom/129-towering-pine-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/129-towering-pine-drive"
+    },
+    {
+      "range": "Inquiries!C127",
+      "old": "cal.com/rentingfreedom/129-towering-pine-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/129-towering-pine-drive"
+    },
+    {
+      "range": "Inquiries!C128",
+      "old": "cal.com/rentingfreedom/129-towering-pine-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/129-towering-pine-drive"
+    },
+    {
+      "range": "Inquiries!C129",
+      "old": "cal.com/rentingfreedom/270-ivory-shadow-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/270-ivory-shadow-rd"
+    },
+    {
+      "range": "Inquiries!C130",
+      "old": "cal.com/rentingfreedom/129-towering-pine-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/129-towering-pine-drive"
+    },
+    {
+      "range": "Inquiries!C131",
+      "old": "cal.com/rentingfreedom/313-oakbend-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/313-oakbend-street"
+    },
+    {
+      "range": "Inquiries!C132",
+      "old": "cal.com/rentingfreedom/104-hawthorne-landing-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/104-hawthorne-landing-dr"
+    },
+    {
+      "range": "Inquiries!C133",
+      "old": "cal.com/rentingfreedom/5815-hume-ave",
+      "new": "booking.rentingfreedom.com/rentingfreedom/5815-hume-ave"
+    },
+    {
+      "range": "Inquiries!C134",
+      "old": "cal.com/rentingfreedom/5815-hume-ave",
+      "new": "booking.rentingfreedom.com/rentingfreedom/5815-hume-ave"
+    },
+    {
+      "range": "Inquiries!C135",
+      "old": "cal.com/rentingfreedom/5815-hume-ave",
+      "new": "booking.rentingfreedom.com/rentingfreedom/5815-hume-ave"
+    },
+    {
+      "range": "Inquiries!C136",
+      "old": "cal.com/rentingfreedom/104-hawthorne-landing-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/104-hawthorne-landing-dr"
+    },
+    {
+      "range": "Inquiries!C138",
+      "old": "cal.com/rentingfreedom/5815-hume-ave",
+      "new": "booking.rentingfreedom.com/rentingfreedom/5815-hume-ave"
+    },
+    {
+      "range": "Inquiries!C139",
+      "old": "cal.com/rentingfreedom/313-oakbend-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/313-oakbend-street"
+    },
+    {
+      "range": "Inquiries!C140",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C141",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C142",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C143",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C149",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C151",
+      "old": "cal.com/rentingfreedom/104-hawthorne-landing-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/104-hawthorne-landing-dr"
+    },
+    {
+      "range": "Inquiries!C153",
+      "old": "cal.com/rentingfreedom/5815-hume-ave",
+      "new": "booking.rentingfreedom.com/rentingfreedom/5815-hume-ave"
+    },
+    {
+      "range": "Inquiries!C155",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C156",
+      "old": "cal.com/rentingfreedom/188-woodward-road",
+      "new": "booking.rentingfreedom.com/rentingfreedom/188-woodward-road"
+    },
+    {
+      "range": "Inquiries!C157",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C159",
+      "old": "cal.com/rentingfreedom/5815-hume-ave",
+      "new": "booking.rentingfreedom.com/rentingfreedom/5815-hume-ave"
+    },
+    {
+      "range": "Inquiries!C160",
+      "old": "cal.com/rentingfreedom/104-hawthorne-landing-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/104-hawthorne-landing-dr"
+    },
+    {
+      "range": "Inquiries!C161",
+      "old": "cal.com/rentingfreedom/104-hawthorne-landing-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/104-hawthorne-landing-dr"
+    },
+    {
+      "range": "Inquiries!C162",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C164",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C167",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C168",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C169",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C171",
+      "old": "cal.com/rentingfreedom/5815-hume-ave",
+      "new": "booking.rentingfreedom.com/rentingfreedom/5815-hume-ave"
+    },
+    {
+      "range": "Inquiries!C172",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C174",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C175",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C176",
+      "old": "cal.com/rentingfreedom/270-ivory-shadow-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/270-ivory-shadow-rd"
+    },
+    {
+      "range": "Inquiries!C177",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C178",
+      "old": "cal.com/rentingfreedom/313-oakbend-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/313-oakbend-street"
+    },
+    {
+      "range": "Inquiries!C179",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C180",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C181",
+      "old": "cal.com/rentingfreedom/5815-hume-ave",
+      "new": "booking.rentingfreedom.com/rentingfreedom/5815-hume-ave"
+    },
+    {
+      "range": "Inquiries!C183",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C184",
+      "old": "cal.com/rentingfreedom/270-ivory-shadow-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/270-ivory-shadow-rd"
+    },
+    {
+      "range": "Inquiries!C187",
+      "old": "cal.com/rentingfreedom/188-woodward-road",
+      "new": "booking.rentingfreedom.com/rentingfreedom/188-woodward-road"
+    },
+    {
+      "range": "Inquiries!C188",
+      "old": "cal.com/rentingfreedom/188-woodward-road",
+      "new": "booking.rentingfreedom.com/rentingfreedom/188-woodward-road"
+    },
+    {
+      "range": "Inquiries!C189",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C190",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C191",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C193",
+      "old": "cal.com/rentingfreedom/5815-hume-ave",
+      "new": "booking.rentingfreedom.com/rentingfreedom/5815-hume-ave"
+    },
+    {
+      "range": "Inquiries!C194",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C197",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C198",
+      "old": "cal.com/rentingfreedom/5815-hume-ave",
+      "new": "booking.rentingfreedom.com/rentingfreedom/5815-hume-ave"
+    },
+    {
+      "range": "Inquiries!C199",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C201",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C202",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C203",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C205",
+      "old": "cal.com/rentingfreedom/1171-dingle-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1171-dingle-rd"
+    },
+    {
+      "range": "Inquiries!C206",
+      "old": "cal.com/rentingfreedom/1171-dingle-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1171-dingle-rd"
+    },
+    {
+      "range": "Inquiries!C207",
+      "old": "cal.com/rentingfreedom/5815-hume-ave",
+      "new": "booking.rentingfreedom.com/rentingfreedom/5815-hume-ave"
+    },
+    {
+      "range": "Inquiries!C208",
+      "old": "cal.com/rentingfreedom/1171-dingle-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1171-dingle-rd"
+    },
+    {
+      "range": "Inquiries!C212",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C215",
+      "old": "cal.com/rentingfreedom/1171-dingle-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1171-dingle-rd"
+    },
+    {
+      "range": "Inquiries!C216",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C218",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C221",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C222",
+      "old": "cal.com/rentingfreedom/5815-hume-ave",
+      "new": "booking.rentingfreedom.com/rentingfreedom/5815-hume-ave"
+    },
+    {
+      "range": "Inquiries!C228",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C229",
+      "old": "cal.com/rentingfreedom/5815-hume-ave",
+      "new": "booking.rentingfreedom.com/rentingfreedom/5815-hume-ave"
+    },
+    {
+      "range": "Inquiries!C231",
+      "old": "cal.com/rentingfreedom/109-larkspur-drive",
+      "new": "booking.rentingfreedom.com/rentingfreedom/109-larkspur-drive"
+    },
+    {
+      "range": "Inquiries!C237",
+      "old": "cal.com/rentingfreedom/104-hawthorne-landing-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/104-hawthorne-landing-dr"
+    },
+    {
+      "range": "Inquiries!C239",
+      "old": "cal.com/rentingfreedom/5815-hume-ave",
+      "new": "booking.rentingfreedom.com/rentingfreedom/5815-hume-ave"
+    },
+    {
+      "range": "Inquiries!C241",
+      "old": "cal.com/rentingfreedom/1171-dingle-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1171-dingle-rd"
+    },
+    {
+      "range": "Inquiries!C246",
+      "old": "cal.com/rentingfreedom/105-kitridge-pt",
+      "new": "booking.rentingfreedom.com/rentingfreedom/105-kitridge-pt"
+    },
+    {
+      "range": "Inquiries!C247",
+      "old": "cal.com/rentingfreedom/105-kitridge-pt",
+      "new": "booking.rentingfreedom.com/rentingfreedom/105-kitridge-pt"
+    },
+    {
+      "range": "Inquiries!C248",
+      "old": "cal.com/rentingfreedom/105-kitridge-pt",
+      "new": "booking.rentingfreedom.com/rentingfreedom/105-kitridge-pt"
+    },
+    {
+      "range": "Inquiries!C250",
+      "old": "cal.com/rentingfreedom/5815-hume-ave",
+      "new": "booking.rentingfreedom.com/rentingfreedom/5815-hume-ave"
+    },
+    {
+      "range": "Inquiries!C251",
+      "old": "cal.com/rentingfreedom/1171-dingle-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1171-dingle-rd"
+    },
+    {
+      "range": "Inquiries!C252",
+      "old": "cal.com/rentingfreedom/105-kitridge-pt",
+      "new": "booking.rentingfreedom.com/rentingfreedom/105-kitridge-pt"
+    },
+    {
+      "range": "Inquiries!C253",
+      "old": "cal.com/rentingfreedom/104-hawthorne-landing-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/104-hawthorne-landing-dr"
+    },
+    {
+      "range": "Inquiries!C254",
+      "old": "cal.com/rentingfreedom/313-oakbend-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/313-oakbend-street"
+    },
+    {
+      "range": "Inquiries!C255",
+      "old": "cal.com/rentingfreedom/105-kitridge-pt",
+      "new": "booking.rentingfreedom.com/rentingfreedom/105-kitridge-pt"
+    },
+    {
+      "range": "Inquiries!C256",
+      "old": "cal.com/rentingfreedom/5815-hume-ave",
+      "new": "booking.rentingfreedom.com/rentingfreedom/5815-hume-ave"
+    },
+    {
+      "range": "Inquiries!C258",
+      "old": "cal.com/rentingfreedom/5815-hume-ave",
+      "new": "booking.rentingfreedom.com/rentingfreedom/5815-hume-ave"
+    },
+    {
+      "range": "Inquiries!C259",
+      "old": "cal.com/rentingfreedom/105-kitridge-pt",
+      "new": "booking.rentingfreedom.com/rentingfreedom/105-kitridge-pt"
+    },
+    {
+      "range": "Inquiries!C260",
+      "old": "cal.com/rentingfreedom/105-kitridge-pt",
+      "new": "booking.rentingfreedom.com/rentingfreedom/105-kitridge-pt"
+    },
+    {
+      "range": "Inquiries!C261",
+      "old": "cal.com/rentingfreedom/1171-dingle-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1171-dingle-rd"
+    },
+    {
+      "range": "Inquiries!C263",
+      "old": "cal.com/rentingfreedom/188-woodward-road",
+      "new": "booking.rentingfreedom.com/rentingfreedom/188-woodward-road"
+    },
+    {
+      "range": "Inquiries!C264",
+      "old": "cal.com/rentingfreedom/313-oakbend-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/313-oakbend-street"
+    },
+    {
+      "range": "Inquiries!C265",
+      "old": "cal.com/rentingfreedom/313-oakbend-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/313-oakbend-street"
+    },
+    {
+      "range": "Inquiries!C266",
+      "old": "cal.com/rentingfreedom/1171-dingle-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1171-dingle-rd"
+    },
+    {
+      "range": "Inquiries!C267",
+      "old": "cal.com/rentingfreedom/103-duke-ln",
+      "new": "booking.rentingfreedom.com/rentingfreedom/103-duke-ln"
+    },
+    {
+      "range": "Inquiries!C268",
+      "old": "cal.com/rentingfreedom/103-duke-ln",
+      "new": "booking.rentingfreedom.com/rentingfreedom/103-duke-ln"
+    },
+    {
+      "range": "Inquiries!C269",
+      "old": "cal.com/rentingfreedom/103-duke-ln",
+      "new": "booking.rentingfreedom.com/rentingfreedom/103-duke-ln"
+    },
+    {
+      "range": "Inquiries!C272",
+      "old": "cal.com/rentingfreedom/103-duke-ln",
+      "new": "booking.rentingfreedom.com/rentingfreedom/103-duke-ln"
+    },
+    {
+      "range": "Inquiries!C273",
+      "old": "cal.com/rentingfreedom/188-woodward-road",
+      "new": "booking.rentingfreedom.com/rentingfreedom/188-woodward-road"
+    },
+    {
+      "range": "Inquiries!C274",
+      "old": "cal.com/rentingfreedom/313-oakbend-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/313-oakbend-street"
+    },
+    {
+      "range": "Inquiries!C275",
+      "old": "cal.com/rentingfreedom/103-duke-ln",
+      "new": "booking.rentingfreedom.com/rentingfreedom/103-duke-ln"
+    },
+    {
+      "range": "Inquiries!C279",
+      "old": "cal.com/rentingfreedom/103-duke-ln",
+      "new": "booking.rentingfreedom.com/rentingfreedom/103-duke-ln"
+    },
+    {
+      "range": "Inquiries!C282",
+      "old": "cal.com/rentingfreedom/103-duke-ln",
+      "new": "booking.rentingfreedom.com/rentingfreedom/103-duke-ln"
+    },
+    {
+      "range": "Inquiries!C283",
+      "old": "cal.com/rentingfreedom/1171-dingle-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1171-dingle-rd"
+    },
+    {
+      "range": "Inquiries!C286",
+      "old": "cal.com/rentingfreedom/103-duke-ln",
+      "new": "booking.rentingfreedom.com/rentingfreedom/103-duke-ln"
+    },
+    {
+      "range": "Inquiries!C287",
+      "old": "cal.com/rentingfreedom/1171-dingle-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1171-dingle-rd"
+    },
+    {
+      "range": "Inquiries!C288",
+      "old": "cal.com/rentingfreedom/103-duke-ln",
+      "new": "booking.rentingfreedom.com/rentingfreedom/103-duke-ln"
+    },
+    {
+      "range": "Inquiries!C290",
+      "old": "cal.com/rentingfreedom/104-hawthorne-landing-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/104-hawthorne-landing-dr"
+    },
+    {
+      "range": "Inquiries!C292",
+      "old": "cal.com/rentingfreedom/104-hawthorne-landing-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/104-hawthorne-landing-dr"
+    },
+    {
+      "range": "Inquiries!C293",
+      "old": "cal.com/rentingfreedom/1173-camden-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1173-camden-street"
+    },
+    {
+      "range": "Inquiries!C294",
+      "old": "cal.com/rentingfreedom/1173-camden-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1173-camden-street"
+    },
+    {
+      "range": "Inquiries!C297",
+      "old": "cal.com/rentingfreedom/107-woodvine-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/107-woodvine-way"
+    },
+    {
+      "range": "Inquiries!C298",
+      "old": "cal.com/rentingfreedom/107-woodvine-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/107-woodvine-way"
+    },
+    {
+      "range": "Inquiries!C301",
+      "old": "cal.com/rentingfreedom/1173-camden-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1173-camden-street"
+    },
+    {
+      "range": "Inquiries!C303",
+      "old": "cal.com/rentingfreedom/103-duke-ln",
+      "new": "booking.rentingfreedom.com/rentingfreedom/103-duke-ln"
+    },
+    {
+      "range": "Inquiries!C305",
+      "old": "cal.com/rentingfreedom/107-woodvine-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/107-woodvine-way"
+    },
+    {
+      "range": "Inquiries!C306",
+      "old": "cal.com/rentingfreedom/107-woodvine-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/107-woodvine-way"
+    },
+    {
+      "range": "Inquiries!C307",
+      "old": "cal.com/rentingfreedom/188-woodward-road",
+      "new": "booking.rentingfreedom.com/rentingfreedom/188-woodward-road"
+    },
+    {
+      "range": "Inquiries!C309",
+      "old": "cal.com/rentingfreedom/1171-dingle-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1171-dingle-rd"
+    },
+    {
+      "range": "Inquiries!C310",
+      "old": "cal.com/rentingfreedom/1171-dingle-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1171-dingle-rd"
+    },
+    {
+      "range": "Inquiries!C311",
+      "old": "cal.com/rentingfreedom/103-duke-ln",
+      "new": "booking.rentingfreedom.com/rentingfreedom/103-duke-ln"
+    },
+    {
+      "range": "Inquiries!C312",
+      "old": "cal.com/rentingfreedom/1173-camden-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1173-camden-street"
+    },
+    {
+      "range": "Inquiries!C314",
+      "old": "cal.com/rentingfreedom/107-woodvine-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/107-woodvine-way"
+    },
+    {
+      "range": "Inquiries!C315",
+      "old": "cal.com/rentingfreedom/103-duke-ln",
+      "new": "booking.rentingfreedom.com/rentingfreedom/103-duke-ln"
+    },
+    {
+      "range": "Inquiries!C316",
+      "old": "cal.com/rentingfreedom/1171-dingle-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1171-dingle-rd"
+    },
+    {
+      "range": "Inquiries!C317",
+      "old": "cal.com/rentingfreedom/1173-camden-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1173-camden-street"
+    },
+    {
+      "range": "Inquiries!C318",
+      "old": "cal.com/rentingfreedom/107-woodvine-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/107-woodvine-way"
+    },
+    {
+      "range": "Inquiries!C319",
+      "old": "cal.com/rentingfreedom/107-woodvine-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/107-woodvine-way"
+    },
+    {
+      "range": "Inquiries!C320",
+      "old": "cal.com/rentingfreedom/107-woodvine-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/107-woodvine-way"
+    },
+    {
+      "range": "Inquiries!C321",
+      "old": "cal.com/rentingfreedom/1171-dingle-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1171-dingle-rd"
+    },
+    {
+      "range": "Inquiries!C325",
+      "old": "cal.com/rentingfreedom/1173-camden-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1173-camden-street"
+    },
+    {
+      "range": "Inquiries!C326",
+      "old": "cal.com/rentingfreedom/107-woodvine-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/107-woodvine-way"
+    },
+    {
+      "range": "Inquiries!C327",
+      "old": "cal.com/rentingfreedom/107-woodvine-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/107-woodvine-way"
+    },
+    {
+      "range": "Inquiries!C328",
+      "old": "cal.com/rentingfreedom/107-woodvine-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/107-woodvine-way"
+    },
+    {
+      "range": "Inquiries!C329",
+      "old": "cal.com/rentingfreedom/103-duke-ln",
+      "new": "booking.rentingfreedom.com/rentingfreedom/103-duke-ln"
+    },
+    {
+      "range": "Inquiries!C330",
+      "old": "cal.com/rentingfreedom/1173-camden-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1173-camden-street"
+    },
+    {
+      "range": "Inquiries!C333",
+      "old": "cal.com/rentingfreedom/103-duke-ln",
+      "new": "booking.rentingfreedom.com/rentingfreedom/103-duke-ln"
+    },
+    {
+      "range": "Inquiries!C334",
+      "old": "cal.com/rentingfreedom/1173-camden-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1173-camden-street"
+    },
+    {
+      "range": "Inquiries!C335",
+      "old": "cal.com/rentingfreedom/335-mincy-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/335-mincy-st"
+    },
+    {
+      "range": "Inquiries!C336",
+      "old": "cal.com/rentingfreedom/335-mincy-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/335-mincy-st"
+    },
+    {
+      "range": "Inquiries!C337",
+      "old": "cal.com/rentingfreedom/154-old-jackson-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/154-old-jackson-rd"
+    },
+    {
+      "range": "Inquiries!C338",
+      "old": "cal.com/rentingfreedom/154-old-jackson-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/154-old-jackson-rd"
+    },
+    {
+      "range": "Inquiries!C339",
+      "old": "cal.com/rentingfreedom/335-mincy-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/335-mincy-st"
+    },
+    {
+      "range": "Inquiries!C340",
+      "old": "cal.com/rentingfreedom/107-woodvine-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/107-woodvine-way"
+    },
+    {
+      "range": "Inquiries!C342",
+      "old": "cal.com/rentingfreedom/1171-dingle-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1171-dingle-rd"
+    },
+    {
+      "range": "Inquiries!C346",
+      "old": "cal.com/rentingfreedom/103-duke-ln",
+      "new": "booking.rentingfreedom.com/rentingfreedom/103-duke-ln"
+    },
+    {
+      "range": "Inquiries!C348",
+      "old": "cal.com/rentingfreedom/1173-camden-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1173-camden-street"
+    },
+    {
+      "range": "Inquiries!C349",
+      "old": "cal.com/rentingfreedom/303-e-pandora-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/303-e-pandora-dr"
+    },
+    {
+      "range": "Inquiries!C355",
+      "old": "cal.com/rentingfreedom/1173-camden-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1173-camden-street"
+    },
+    {
+      "range": "Inquiries!C356",
+      "old": "cal.com/rentingfreedom/303-e-pandora-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/303-e-pandora-dr"
+    },
+    {
+      "range": "Inquiries!C357",
+      "old": "cal.com/rentingfreedom/303-e-pandora-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/303-e-pandora-dr"
+    },
+    {
+      "range": "Inquiries!C359",
+      "old": "cal.com/rentingfreedom/303-e-pandora-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/303-e-pandora-dr"
+    },
+    {
+      "range": "Inquiries!C361",
+      "old": "cal.com/rentingfreedom/104-hawthorne-landing-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/104-hawthorne-landing-dr"
+    },
+    {
+      "range": "Inquiries!C362",
+      "old": "cal.com/rentingfreedom/104-hawthorne-landing-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/104-hawthorne-landing-dr"
+    },
+    {
+      "range": "Inquiries!C363",
+      "old": "cal.com/rentingfreedom/188-woodward-road",
+      "new": "booking.rentingfreedom.com/rentingfreedom/188-woodward-road"
+    },
+    {
+      "range": "Inquiries!C364",
+      "old": "cal.com/rentingfreedom/103-duke-ln",
+      "new": "booking.rentingfreedom.com/rentingfreedom/103-duke-ln"
+    },
+    {
+      "range": "Inquiries!C365",
+      "old": "cal.com/rentingfreedom/107-woodvine-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/107-woodvine-way"
+    },
+    {
+      "range": "Inquiries!C367",
+      "old": "cal.com/rentingfreedom/1173-camden-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1173-camden-street"
+    },
+    {
+      "range": "Inquiries!C368",
+      "old": "cal.com/rentingfreedom/107-woodvine-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/107-woodvine-way"
+    },
+    {
+      "range": "Inquiries!C370",
+      "old": "cal.com/rentingfreedom/303-e-pandora-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/303-e-pandora-dr"
+    },
+    {
+      "range": "Inquiries!C371",
+      "old": "cal.com/rentingfreedom/303-e-pandora-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/303-e-pandora-dr"
+    },
+    {
+      "range": "Inquiries!C373",
+      "old": "cal.com/rentingfreedom/303-e-pandora-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/303-e-pandora-dr"
+    },
+    {
+      "range": "Inquiries!C374",
+      "old": "cal.com/rentingfreedom/303-e-pandora-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/303-e-pandora-dr"
+    },
+    {
+      "range": "Inquiries!C375",
+      "old": "cal.com/rentingfreedom/154-old-jackson-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/154-old-jackson-rd"
+    },
+    {
+      "range": "Inquiries!C377",
+      "old": "cal.com/rentingfreedom/188-woodward-road",
+      "new": "booking.rentingfreedom.com/rentingfreedom/188-woodward-road"
+    },
+    {
+      "range": "Inquiries!C380",
+      "old": "cal.com/rentingfreedom/188-woodward-road",
+      "new": "booking.rentingfreedom.com/rentingfreedom/188-woodward-road"
+    },
+    {
+      "range": "Inquiries!C381",
+      "old": "cal.com/rentingfreedom/335-mincy-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/335-mincy-st"
+    },
+    {
+      "range": "Inquiries!C382",
+      "old": "cal.com/rentingfreedom/303-e-pandora-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/303-e-pandora-dr"
+    },
+    {
+      "range": "Inquiries!C383",
+      "old": "cal.com/rentingfreedom/188-woodward-road",
+      "new": "booking.rentingfreedom.com/rentingfreedom/188-woodward-road"
+    },
+    {
+      "range": "Inquiries!C384",
+      "old": "cal.com/rentingfreedom/1173-camden-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1173-camden-street"
+    },
+    {
+      "range": "Inquiries!C386",
+      "old": "cal.com/rentingfreedom/1171-dingle-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1171-dingle-rd"
+    },
+    {
+      "range": "Inquiries!C387",
+      "old": "cal.com/rentingfreedom/1173-camden-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1173-camden-street"
+    },
+    {
+      "range": "Inquiries!C390",
+      "old": "cal.com/rentingfreedom/104-hawthorne-landing-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/104-hawthorne-landing-dr"
+    },
+    {
+      "range": "Inquiries!C392",
+      "old": "cal.com/rentingfreedom/104-hawthorne-landing-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/104-hawthorne-landing-dr"
+    },
+    {
+      "range": "Inquiries!C394",
+      "old": "cal.com/rentingfreedom/1173-camden-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1173-camden-street"
+    },
+    {
+      "range": "Inquiries!C397",
+      "old": "cal.com/rentingfreedom/1173-camden-street",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1173-camden-street"
+    },
+    {
+      "range": "Inquiries!C399",
+      "old": "cal.com/rentingfreedom/107-woodvine-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/107-woodvine-way"
+    },
+    {
+      "range": "Inquiries!C400",
+      "old": "cal.com/rentingfreedom/104-hawthorne-landing-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/104-hawthorne-landing-dr"
+    },
+    {
+      "range": "Inquiries!C404",
+      "old": "cal.com/rentingfreedom/1171-dingle-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1171-dingle-rd"
+    },
+    {
+      "range": "Inquiries!C405",
+      "old": "cal.com/rentingfreedom/104-hawthorne-landing-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/104-hawthorne-landing-dr"
+    },
+    {
+      "range": "Inquiries!C406",
+      "old": "cal.com/rentingfreedom/7601-lady-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/7601-lady-st"
+    },
+    {
+      "range": "Inquiries!C408",
+      "old": "cal.com/rentingfreedom/335-mincy-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/335-mincy-st"
+    },
+    {
+      "range": "Inquiries!C409",
+      "old": "cal.com/rentingfreedom/154-old-jackson-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/154-old-jackson-rd"
+    },
+    {
+      "range": "Inquiries!C411",
+      "old": "cal.com/rentingfreedom/7601-lady-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/7601-lady-st"
+    },
+    {
+      "range": "Inquiries!C412",
+      "old": "cal.com/rentingfreedom/104-hawthorne-landing-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/104-hawthorne-landing-dr"
+    },
+    {
+      "range": "Inquiries!C413",
+      "old": "cal.com/rentingfreedom/188-woodward-road",
+      "new": "booking.rentingfreedom.com/rentingfreedom/188-woodward-road"
+    },
+    {
+      "range": "Inquiries!C414",
+      "old": "cal.com/rentingfreedom/107-woodvine-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/107-woodvine-way"
+    },
+    {
+      "range": "Inquiries!C419",
+      "old": "cal.com/rentingfreedom/7601-lady-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/7601-lady-st"
+    },
+    {
+      "range": "Inquiries!C420",
+      "old": "cal.com/rentingfreedom/103-duke-ln",
+      "new": "booking.rentingfreedom.com/rentingfreedom/103-duke-ln"
+    },
+    {
+      "range": "Inquiries!C424",
+      "old": "cal.com/rentingfreedom/103-duke-ln",
+      "new": "booking.rentingfreedom.com/rentingfreedom/103-duke-ln"
+    },
+    {
+      "range": "Inquiries!C425",
+      "old": "cal.com/rentingfreedom/7601-lady-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/7601-lady-st"
+    },
+    {
+      "range": "Inquiries!C427",
+      "old": "cal.com/rentingfreedom/7601-lady-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/7601-lady-st"
+    },
+    {
+      "range": "Inquiries!C430",
+      "old": "cal.com/rentingfreedom/107-woodvine-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/107-woodvine-way"
+    },
+    {
+      "range": "Inquiries!C431",
+      "old": "cal.com/rentingfreedom/107-woodvine-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/107-woodvine-way"
+    },
+    {
+      "range": "Inquiries!C432",
+      "old": "cal.com/rentingfreedom/61-oak-grove-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/61-oak-grove-rd"
+    },
+    {
+      "range": "Inquiries!C433",
+      "old": "cal.com/rentingfreedom/61-oak-grove-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/61-oak-grove-rd"
+    },
+    {
+      "range": "Inquiries!C437",
+      "old": "cal.com/rentingfreedom/308-legendres-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/308-legendres-dr"
+    },
+    {
+      "range": "Inquiries!C438",
+      "old": "cal.com/rentingfreedom/308-legendres-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/308-legendres-dr"
+    },
+    {
+      "range": "Inquiries!C441",
+      "old": "cal.com/rentingfreedom/335-mincy-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/335-mincy-st"
+    },
+    {
+      "range": "Inquiries!C442",
+      "old": "cal.com/rentingfreedom/7601-lady-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/7601-lady-st"
+    },
+    {
+      "range": "Inquiries!C444",
+      "old": "cal.com/rentingfreedom/61-oak-grove-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/61-oak-grove-rd"
+    },
+    {
+      "range": "Inquiries!C447",
+      "old": "cal.com/rentingfreedom/7601-lady-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/7601-lady-st"
+    },
+    {
+      "range": "Inquiries!C448",
+      "old": "cal.com/rentingfreedom/7601-lady-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/7601-lady-st"
+    },
+    {
+      "range": "Inquiries!C449",
+      "old": "cal.com/rentingfreedom/103-duke-ln",
+      "new": "booking.rentingfreedom.com/rentingfreedom/103-duke-ln"
+    },
+    {
+      "range": "Inquiries!C450",
+      "old": "cal.com/rentingfreedom/103-duke-ln",
+      "new": "booking.rentingfreedom.com/rentingfreedom/103-duke-ln"
+    },
+    {
+      "range": "Inquiries!C455",
+      "old": "cal.com/rentingfreedom/108-prospect-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/108-prospect-way"
+    },
+    {
+      "range": "Inquiries!C456",
+      "old": "cal.com/rentingfreedom/108-prospect-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/108-prospect-way"
+    },
+    {
+      "range": "Inquiries!C459",
+      "old": "cal.com/rentingfreedom/308-legendres-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/308-legendres-dr"
+    },
+    {
+      "range": "Inquiries!C462",
+      "old": "cal.com/rentingfreedom/308-legendres-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/308-legendres-dr"
+    },
+    {
+      "range": "Inquiries!C464",
+      "old": "cal.com/rentingfreedom/108-prospect-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/108-prospect-way"
+    },
+    {
+      "range": "Inquiries!C469",
+      "old": "cal.com/rentingfreedom/61-oak-grove-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/61-oak-grove-rd"
+    },
+    {
+      "range": "Inquiries!C470",
+      "old": "cal.com/rentingfreedom/7601-lady-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/7601-lady-st"
+    },
+    {
+      "range": "Inquiries!C474",
+      "old": "cal.com/rentingfreedom/108-prospect-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/108-prospect-way"
+    },
+    {
+      "range": "Inquiries!C475",
+      "old": "cal.com/rentingfreedom/1171-dingle-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1171-dingle-rd"
+    },
+    {
+      "range": "Inquiries!C476",
+      "old": "cal.com/rentingfreedom/61-oak-grove-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/61-oak-grove-rd"
+    },
+    {
+      "range": "Inquiries!C477",
+      "old": "cal.com/rentingfreedom/103-duke-ln",
+      "new": "booking.rentingfreedom.com/rentingfreedom/103-duke-ln"
+    },
+    {
+      "range": "Inquiries!C479",
+      "old": "cal.com/rentingfreedom/103-duke-ln",
+      "new": "booking.rentingfreedom.com/rentingfreedom/103-duke-ln"
+    },
+    {
+      "range": "Inquiries!C480",
+      "old": "cal.com/rentingfreedom/108-prospect-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/108-prospect-way"
+    },
+    {
+      "range": "Inquiries!C486",
+      "old": "cal.com/rentingfreedom/188-woodward-road",
+      "new": "booking.rentingfreedom.com/rentingfreedom/188-woodward-road"
+    },
+    {
+      "range": "Inquiries!C487",
+      "old": "cal.com/rentingfreedom/108-prospect-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/108-prospect-way"
+    },
+    {
+      "range": "Inquiries!C488",
+      "old": "cal.com/rentingfreedom/335-mincy-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/335-mincy-st"
+    },
+    {
+      "range": "Inquiries!C489",
+      "old": "cal.com/rentingfreedom/308-legendres-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/308-legendres-dr"
+    },
+    {
+      "range": "Inquiries!C490",
+      "old": "cal.com/rentingfreedom/108-prospect-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/108-prospect-way"
+    },
+    {
+      "range": "Inquiries!C491",
+      "old": "cal.com/rentingfreedom/61-oak-grove-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/61-oak-grove-rd"
+    },
+    {
+      "range": "Inquiries!C493",
+      "old": "cal.com/rentingfreedom/61-oak-grove-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/61-oak-grove-rd"
+    },
+    {
+      "range": "Inquiries!C494",
+      "old": "cal.com/rentingfreedom/108-prospect-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/108-prospect-way"
+    },
+    {
+      "range": "Inquiries!C495",
+      "old": "cal.com/rentingfreedom/108-prospect-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/108-prospect-way"
+    },
+    {
+      "range": "Inquiries!C496",
+      "old": "cal.com/rentingfreedom/308-legendres-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/308-legendres-dr"
+    },
+    {
+      "range": "Inquiries!C497",
+      "old": "cal.com/rentingfreedom/7601-lady-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/7601-lady-st"
+    },
+    {
+      "range": "Inquiries!C498",
+      "old": "cal.com/rentingfreedom/308-legendres-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/308-legendres-dr"
+    },
+    {
+      "range": "Inquiries!C499",
+      "old": "cal.com/rentingfreedom/7601-lady-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/7601-lady-st"
+    },
+    {
+      "range": "Inquiries!C500",
+      "old": "cal.com/rentingfreedom/103-duke-ln",
+      "new": "booking.rentingfreedom.com/rentingfreedom/103-duke-ln"
+    },
+    {
+      "range": "Inquiries!C504",
+      "old": "cal.com/rentingfreedom/7601-lady-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/7601-lady-st"
+    },
+    {
+      "range": "Inquiries!C505",
+      "old": "cal.com/rentingfreedom/108-prospect-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/108-prospect-way"
+    },
+    {
+      "range": "Inquiries!C506",
+      "old": "cal.com/rentingfreedom/103-duke-ln",
+      "new": "booking.rentingfreedom.com/rentingfreedom/103-duke-ln"
+    },
+    {
+      "range": "Inquiries!C507",
+      "old": "cal.com/rentingfreedom/7601-lady-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/7601-lady-st"
+    },
+    {
+      "range": "Inquiries!C510",
+      "old": "cal.com/rentingfreedom/108-prospect-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/108-prospect-way"
+    },
+    {
+      "range": "Inquiries!C511",
+      "old": "cal.com/rentingfreedom/188-woodward-road",
+      "new": "booking.rentingfreedom.com/rentingfreedom/188-woodward-road"
+    },
+    {
+      "range": "Inquiries!C515",
+      "old": "cal.com/rentingfreedom/7601-lady-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/7601-lady-st"
+    },
+    {
+      "range": "Inquiries!C516",
+      "old": "cal.com/rentingfreedom/7601-lady-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/7601-lady-st"
+    },
+    {
+      "range": "Inquiries!C522",
+      "old": "cal.com/rentingfreedom/7601-lady-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/7601-lady-st"
+    },
+    {
+      "range": "Inquiries!C523",
+      "old": "cal.com/rentingfreedom/7601-lady-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/7601-lady-st"
+    },
+    {
+      "range": "Inquiries!C524",
+      "old": "cal.com/rentingfreedom/61-oak-grove-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/61-oak-grove-rd"
+    },
+    {
+      "range": "Inquiries!C525",
+      "old": "cal.com/rentingfreedom/7601-lady-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/7601-lady-st"
+    },
+    {
+      "range": "Inquiries!C526",
+      "old": "cal.com/rentingfreedom/308-legendres-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/308-legendres-dr"
+    },
+    {
+      "range": "Inquiries!C528",
+      "old": "cal.com/rentingfreedom/5455-altamaha-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/5455-altamaha-dr"
+    },
+    {
+      "range": "Inquiries!C530",
+      "old": "cal.com/rentingfreedom/7601-lady-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/7601-lady-st"
+    },
+    {
+      "range": "Inquiries!C531",
+      "old": "cal.com/rentingfreedom/7601-lady-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/7601-lady-st"
+    },
+    {
+      "range": "Inquiries!C532",
+      "old": "cal.com/rentingfreedom/1171-dingle-rd",
+      "new": "booking.rentingfreedom.com/rentingfreedom/1171-dingle-rd"
+    },
+    {
+      "range": "Inquiries!C533",
+      "old": "cal.com/rentingfreedom/7601-lady-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/7601-lady-st"
+    },
+    {
+      "range": "Inquiries!C534",
+      "old": "cal.com/rentingfreedom/5455-altamaha-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/5455-altamaha-dr"
+    },
+    {
+      "range": "Inquiries!C535",
+      "old": "cal.com/rentingfreedom/7601-lady-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/7601-lady-st"
+    },
+    {
+      "range": "Inquiries!C537",
+      "old": "cal.com/rentingfreedom/108-prospect-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/108-prospect-way"
+    },
+    {
+      "range": "Inquiries!C538",
+      "old": "cal.com/rentingfreedom/7601-lady-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/7601-lady-st"
+    },
+    {
+      "range": "Inquiries!C540",
+      "old": "cal.com/rentingfreedom/5455-altamaha-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/5455-altamaha-dr"
+    },
+    {
+      "range": "Inquiries!C542",
+      "old": "cal.com/rentingfreedom/7601-lady-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/7601-lady-st"
+    },
+    {
+      "range": "Inquiries!C547",
+      "old": "cal.com/rentingfreedom/108-prospect-way",
+      "new": "booking.rentingfreedom.com/rentingfreedom/108-prospect-way"
+    },
+    {
+      "range": "Inquiries!C548",
+      "old": "cal.com/rentingfreedom/5455-altamaha-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/5455-altamaha-dr"
+    },
+    {
+      "range": "Inquiries!C549",
+      "old": "cal.com/rentingfreedom/335-mincy-st",
+      "new": "booking.rentingfreedom.com/rentingfreedom/335-mincy-st"
+    },
+    {
+      "range": "Inquiries!C550",
+      "old": "cal.com/rentingfreedom/5455-altamaha-dr",
+      "new": "booking.rentingfreedom.com/rentingfreedom/5455-altamaha-dr"
+    }
+  ]
+}

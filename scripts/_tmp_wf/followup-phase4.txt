@@ -1,0 +1,81 @@
+=== Find Tag Candidates (n8n-nodes-base.code) ===
+const settingsRows = $('Read Settings').all().map(i => i.json);
+const settings = {};
+for (const r of settingsRows) { const k = String(r.key ?? '').trim(); if (k) settings[k] = String(r.value ?? '').trim(); }
+if (String(settings.followup_enabled || '').trim().toLowerCase() !== 'true') return [];
+function etDayIndex(d) {
+  const s = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+  return Math.floor(Date.parse(s + 'T00:00:00Z') / 86400000);
+}
+function etDaysSince(iso) {
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t)) return null; // unparseable -> never due, the safe direction
+  return etDayIndex(new Date()) - etDayIndex(new Date(t));
+}
+const daysToTag = Number(settings.followup_days_to_tag || 1);
+
+const out = [];
+for (const item of $('Read Followup Tracking').all()) {
+  const r = item.json;
+  if (!String(r.sendoff_sent_at ?? '').trim()) continue;
+  if (String(r.tagged_at ?? '').trim()) continue;
+  if (String(r.responded_at ?? '').trim()) continue;
+  if (String(r.cancelled_at ?? '').trim()) continue;
+  const days = etDaysSince(r.sendoff_sent_at);
+  if (days === null || days < daysToTag) continue;
+  out.push({ json: Object.assign({}, r) });
+}
+console.log('[followup] tag candidates: ' + out.length);
+return out;
+
+=== Resolve Tag (n8n-nodes-base.code) ===
+const norm = (s) => String(s ?? '').trim().toLowerCase();
+const TRASH_TAGS = ['permanent trash', 'no response trash', 'denied credit'];
+const TRASH_STAGES = ['trash', 'permanent trash', 'cold rental lead 1 month hold'];
+function guardVerdict(person, allowedStages) {
+  if (!person || !person.id) return { ok: false, reason: 'person_not_found' };
+  const stage = norm(person.stage);
+  const tags = (person.tags || []).map(norm);
+  const hitTags = tags.filter(t => TRASH_TAGS.indexOf(t) !== -1);
+  if (hitTags.length) return { ok: false, reason: 'trash_tag:' + hitTags.join('/'), stage, tags: person.tags || [] };
+  if (TRASH_STAGES.indexOf(stage) !== -1) return { ok: false, reason: 'trash_stage:' + stage, stage, tags: person.tags || [] };
+  if (allowedStages.length && allowedStages.indexOf(stage) === -1) return { ok: false, reason: 'stage_not_allowed:' + stage, stage, tags: person.tags || [] };
+  return { ok: true, reason: '', stage, tags: person.tags || [] };
+}
+const settingsRows = $('Read Settings').all().map(i => i.json);
+const settings = {};
+for (const r of settingsRows) { const k = String(r.key ?? '').trim(); if (k) settings[k] = String(r.value ?? '').trim(); }
+const allowed = String(settings.allowed_stages || '').split(',').map(norm).filter(Boolean);
+
+const d = $('Tag Loop').first().json; // batchSize 1
+const resp = $json || {};
+const person = (resp.people && resp.people[0]) ? resp.people[0] : resp;
+
+// Responded first -- a lead who responded but has since drifted stage should
+// still be recorded as responded, not cancelled; response is the better fact.
+const track = String(d.track ?? '').trim();
+let responded = false;
+if (track === 'id_verification') {
+  const ivRows = $('Read Identity Verifications').all().map(i => i.json);
+  responded = ivRows.some(r => String(r.lead_id ?? '').trim() === String(d.person_id ?? '').trim()
+                              && norm(r.status) === 'verified');
+} else {
+  const inqRows = $('Read Inquiries').all().map(i => i.json);
+  responded = inqRows.some(r => String(r.person_id ?? '').trim() === String(d.person_id ?? '').trim()
+                               && String(r.booked_at ?? '').trim());
+}
+if (responded) return [{ json: Object.assign({}, d, { outcome: 'responded' }) }];
+
+const v = guardVerdict(person, allowed);
+if (!v.ok) return [{ json: Object.assign({}, d, { outcome: 'cancelled', cancel_reason: v.reason }) }];
+
+const noResponseTagLabel = String(settings.followup_no_response_tag || 'No Response Trash').trim();
+const coldStage = String(settings.followup_cold_stage || 'Cold Rental Lead 1 month Hold').trim();
+const currentTags = person.tags || [];
+const alreadyHasTag = currentTags.map(norm).indexOf(norm(noResponseTagLabel)) !== -1;
+const mergedTags = alreadyHasTag ? currentTags : currentTags.concat([noResponseTagLabel]);
+
+return [{ json: Object.assign({}, d, {
+  outcome: 'send', target_stage: coldStage, merged_tags: mergedTags, no_response_tag_label: noResponseTagLabel,
+}) }];
+

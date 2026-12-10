@@ -195,7 +195,13 @@ ok("Retry? [true] -> Wait Before Gate Retry", outs("Retry?"), ["Wait Before Gate
 ok("Retry? [false] -> the alert (exhausted branch)", outs("Retry?", 1), ["Build Sheets-Unavailable Alert"]);
 ok("Wait -> Re-POST Identity Gate", outs("Wait Before Gate Retry"), ["Re-POST Identity Gate"]);
 ok("Re-POST is terminal (the retried run does the work)", outs("Re-POST Identity Gate"), []);
-ok("alert build -> alert send", outs("Build Sheets-Unavailable Alert"), ["Send Sheets-Unavailable Alert"]);
+// ALERT_EMAIL_MARKER (2026-11-04): the alert build also feeds a PARALLEL, terminal
+// email branch. Pinned exactly, SMS first, so anything else appearing here still fails.
+ok("alert build -> alert send + parallel email branch", outs("Build Sheets-Unavailable Alert"),
+   ["Send Sheets-Unavailable Alert", "Build Sheets-Unavailable Email"]);
+ok("the email branch is terminal (Build -> Send Email -> nothing)",
+   [outs("Build Sheets-Unavailable Email"), outs("Send Sheets-Unavailable Email")],
+   [["Send Sheets-Unavailable Email"], []]);
 
 console.log("\n7. Gotcha 19 · nothing was spliced in front of a node that reads $json");
 ok("Check Guards still feeds all three branches directly",

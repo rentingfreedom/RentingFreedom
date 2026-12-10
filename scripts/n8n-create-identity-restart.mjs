@@ -326,6 +326,11 @@ const fubNote = (name, position, bodyExpr) => ({
   },
 });
 const B = "$('Build Restart SMS').first().json";
+// Exported so n8n-fix-restart-replay-body.mjs patches the live node with the
+// SAME string this builder writes — one definition, no drift.
+export const RESTART_REPLAY_BODY_EXPR =
+  `={{ JSON.stringify({ uri: 'https://api.followupboss.com/v1/people?id=' + ${B}.person_id }) }}`;
+export const RESTART_REPLAY_BODY_EXPR_OLD = `={{ JSON.stringify({ restarted_by: ${B}.actor }) }}`;
 const IV_COLUMNS = ["session_id", "lead_id", "lead_name", "phone", "original_webhook_body", "status", "sent_at",
   "resolved_at", "error_code", "error_reason", "reminder_number", "reminder_anchor_at", "source"];
 
@@ -401,7 +406,12 @@ export const nodes = [
           lead_id: `={{ ${B}.person_id }}`,
           lead_name: `={{ ${B}.person_name }}`,
           phone: `={{ ${B}.phone }}`,
-          original_webhook_body: `={{ JSON.stringify({ restarted_by: ${B}.actor }) }}`,
+          // RESTART_REPLAY_BODY_MARKER: the Result Handler re-POSTs this column
+          // VERBATIM to the sweep webhook on a verified result, and the sweep's
+          // `FUB - Get Person` reads `body.uri`. `{restarted_by}` had no uri, so
+          // every restart-minted verification died there (exec 91710). The actor
+          // is already in the FUB note and the dashboard audit log.
+          original_webhook_body: RESTART_REPLAY_BODY_EXPR,
           status: "pending",
           sent_at: `={{ ${B}.sent_at }}`,
           resolved_at: "",

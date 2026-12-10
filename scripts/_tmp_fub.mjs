@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+const env = Object.fromEntries(fs.readFileSync('.env.local','utf8').split(/\r?\n/).filter(l=>l.includes('=')).map(l=>[l.slice(0,l.indexOf('=')).trim(), l.slice(l.indexOf('=')+1).trim()]));
+const auth = 'Basic ' + Buffer.from(env.FUB_API_KEY + ':').toString('base64');
+const H = { Authorization: auth, 'X-System': 'RentingFreedom', 'X-System-Key': '55e05a4d42e692a05db7be23f2178e04' };
+const g = async (p) => (await fetch('https://api.followupboss.com/v1'+p, {headers:H})).json();
+const wh = await g('/webhooks');
+console.log('WEBHOOKS:');
+for (const w of wh.webhooks||[]) console.log(` id=${w.id} ${w.event} -> ${w.url} status=${w.status}`);
+const stg = await g('/people?stage=' + encodeURIComponent('Tenant Inquiry Lead (Do Not Contact)') + '&limit=10&fields=allFields');
+console.log('\nSTAGE Tenant Inquiry Lead (Do Not Contact): total=', stg._metadata?.total);
+for (const p of stg.people||[]) console.log(`  ${p.id} ${p.name} created=${p.created} lastStageCache=${p.customTrashGateLastStage ?? 'null'}`);

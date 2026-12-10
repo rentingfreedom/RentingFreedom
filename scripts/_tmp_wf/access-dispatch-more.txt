@@ -1,0 +1,212 @@
+=== Any Ready? (n8n-nodes-base.if) ===
+{
+  "conditions": {
+    "options": {
+      "caseSensitive": true
+    },
+    "conditions": [
+      {
+        "leftValue": "={{ $json.hasReady }}",
+        "rightValue": true,
+        "operator": {
+          "type": "boolean",
+          "operation": "true"
+        }
+      }
+    ]
+  },
+  "options": {}
+}
+
+=== Update Showings Row (Cron) (n8n-nodes-base.googleSheets) ===
+{
+  "operation": "update",
+  "documentId": {
+    "__rl": true,
+    "value": "1wo_G5EVfT80lUd-2FFi_TVrCQuiXTPrpdVIG1Tr_iuw",
+    "mode": "id"
+  },
+  "sheetName": {
+    "__rl": true,
+    "value": "Showings",
+    "mode": "name"
+  },
+  "columns": {
+    "mappingMode": "defineBelow",
+    "value": {
+      "booking_uid": "={{ $('Find Ready Showings').first().json.booking_uid }}",
+      "status": "code_sent",
+      "access_code": "={{ $('Populife - Generate Code (Cron)').first().json.data.keyboardPwd }}",
+      "access_code_id": "={{ String($('Populife - Generate Code (Cron)').first().json.data.keyboardPwdId) }}",
+      "code_sent_at": "={{ new Date().toISOString() }}",
+      "updated_at": "={{ new Date().toISOString() }}"
+    },
+    "matchingColumns": [
+      "booking_uid"
+    ],
+    "schema": [
+      {
+        "id": "booking_uid",
+        "displayName": "booking_uid",
+        "required": false,
+        "defaultMatch": true,
+        "display": true,
+        "type": "string",
+        "canBeUsedToMatch": true
+      },
+      {
+        "id": "property_key",
+        "displayName": "property_key",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "type": "string",
+        "canBeUsedToMatch": true
+      },
+      {
+        "id": "property_address",
+        "displayName": "property_address",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "type": "string",
+        "canBeUsedToMatch": true
+      },
+      {
+        "id": "person_id",
+        "displayName": "person_id",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "type": "string",
+        "canBeUsedToMatch": true
+      },
+      {
+        "id": "person_name",
+        "displayName": "person_name",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "type": "string",
+        "canBeUsedToMatch": true
+      },
+      {
+        "id": "person_email",
+        "displayName": "person_email",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "type": "string",
+        "canBeUsedToMatch": true
+      },
+      {
+        "id": "person_phone",
+        "displayName": "person_phone",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "type": "string",
+        "canBeUsedToMatch": true
+      },
+      {
+        "id": "showing_time",
+        "displayName": "showing_time",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "type": "string",
+        "canBeUsedToMatch": true
+      },
+      {
+        "id": "status",
+        "displayName": "status",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "type": "string",
+        "canBeUsedToMatch": true
+      },
+      {
+        "id": "populife_lock_id",
+        "displayName": "populife_lock_id",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "type": "string",
+        "canBeUsedToMatch": true
+      },
+      {
+        "id": "access_code",
+        "displayName": "access_code",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "type": "string",
+        "canBeUsedToMatch": true
+      },
+      {
+        "id": "access_code_id",
+        "displayName": "access_code_id",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "type": "string",
+        "canBeUsedToMatch": true
+      },
+      {
+        "id": "code_sent_at",
+        "displayName": "code_sent_at",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "type": "string",
+        "canBeUsedToMatch": true
+      },
+      {
+        "id": "created_at",
+        "displayName": "created_at",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "type": "string",
+        "canBeUsedToMatch": true
+      },
+      {
+        "id": "updated_at",
+        "displayName": "updated_at",
+        "required": false,
+        "defaultMatch": false,
+        "display": true,
+        "type": "string",
+        "canBeUsedToMatch": true
+      }
+    ]
+  },
+  "options": {}
+}
+
+=== Populife - Generate Code (Cron) (n8n-nodes-base.httpRequest) ===
+{
+  "method": "POST",
+  "url": "https://open.populife.co/api/password/generate/deadline",
+  "sendHeaders": true,
+  "headerParameters": {
+    "parameters": [
+      {
+        "name": "Content-Type",
+        "value": "application/x-www-form-urlencoded;charset=utf-8"
+      }
+    ]
+  },
+  "sendBody": true,
+  "specifyBody": "string",
+  "body": "={{ 'appKey=' + encodeURIComponent($('Calc Code Window (Cron)').first().json.appKey) + '&accessToken=' + encodeURIComponent($('Populife - Get Token (Cron)').first().json.data.accessToken) + '&lockId=' + encodeURIComponent($('Calc Code Window (Cron)').first().json.populifeLockId) + '&startDate=' + encodeURIComponent($('Calc Code Window (Cron)').first().json.startDate) + '&endDate=' + encodeURIComponent($('Calc Code Window (Cron)').first().json.endDate) + '&timeZone=' + encodeURIComponent($('Calc Code Window (Cron)').first().json.tzOffset) + '&alias=' + encodeURIComponent($('Calc Code Window (Cron)').first().json.person_name || 'Showing') }}",
+  "options": {}
+}
+
+=== Populife - Get Token (Cron) (n8n-nodes-base.httpRequest) ===
+{
+  "url": "={{ 'https://open.populife.co/api/auth/access_token/get?appKey=' + $json.appKey + '&appSecret=' + $json.appSecret }}",
+  "options": {}
+}
+
