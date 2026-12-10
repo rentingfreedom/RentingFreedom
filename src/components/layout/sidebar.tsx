@@ -13,7 +13,7 @@ const navItems = [
   { href: "/properties", label: "Properties", icon: Building2 },
   { href: "/lockboxes", label: "Lockboxes", icon: Lock },
   { href: "/showings", label: "Showings", icon: CalendarCheck },
-  { href: "/funnel", label: "Lead funnel", icon: TrendingDown },
+  { href: "/funnel", label: "Lead pipeline", icon: TrendingDown },
   { href: "/outreach", label: "Outreach", icon: Send },
   { href: "/activity", label: "Activity", icon: Activity },
   { href: "/settings", label: "Settings", icon: Settings, adminOnly: true },

@@ -472,6 +472,8 @@ export interface InFlightLead {
   email: string;
   propertyKey: string;
   propertyAddress: string;
+  /** The Inquiries `source` column (e.g. FUB inquiry vs Zillow application). */
+  source: string;
   inquiredAt: string;
   linkSentAt: string;
   bookedAt: string;
@@ -1560,6 +1562,7 @@ export function computeInFlight(input: InFlightInput): InFlightResult {
       email,
       propertyKey,
       propertyAddress: String(row.property_address ?? ""),
+      source: String(row.source ?? ""),
       inquiredAt: String(row.inquired_at ?? ""),
       linkSentAt: String(row.link_sent_at ?? ""),
       bookedAt,

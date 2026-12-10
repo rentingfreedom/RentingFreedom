@@ -305,6 +305,8 @@ export interface FubPersonSummary {
   phone: string;
   email: string;
   stage: string;
+  /** Returned by the list endpoint by default; used by the Lead Pipeline board. */
+  tags: string[];
 }
 
 /**
@@ -346,6 +348,7 @@ export async function fetchPeopleByStages(stages: string[]): Promise<FubPersonSu
           stage?: string;
           phones?: { value?: string }[];
           emails?: { value?: string }[];
+          tags?: string[];
         }[];
         _metadata?: { total?: number };
       };
@@ -372,7 +375,14 @@ export async function fetchPeopleByStages(stages: string[]): Promise<FubPersonSu
           [p.firstName, p.lastName].map((x) => String(x ?? "").trim()).filter(Boolean).join(" ");
         const phone = Array.isArray(p.phones) ? String(p.phones[0]?.value ?? "").trim() : "";
         const email = Array.isArray(p.emails) ? String(p.emails[0]?.value ?? "").trim() : "";
-        out.set(id, { id, name, phone, email, stage: String(p.stage ?? s).trim() });
+        out.set(id, {
+          id,
+          name,
+          phone,
+          email,
+          stage: String(p.stage ?? s).trim(),
+          tags: Array.isArray(p.tags) ? p.tags.map(String) : [],
+        });
       }
       const total = body._metadata?.total ?? people.length;
       offset += people.length;
@@ -519,5 +529,108 @@ export async function applyDisposition(input: DispositionInput): Promise<Disposi
     stageBefore,
     stageAfter: input.stage ?? stageBefore,
     trashDateWritten: input.tag ? now : "",
+  };
+}
+
+// ── Notes (Lead Pipeline drawer, 2026-12-09) ─────────────────────────────
+
+export interface FubNote {
+  id: string;
+  body: string;
+  subject: string;
+  createdBy: string;
+  created: string;
+}
+
+function fubHeaders(): Record<string, string> {
+  return {
+    Authorization: authHeader(),
+    "X-System": SYSTEM,
+    "X-System-Key": SYSTEM_KEY,
+    Accept: "application/json",
+  };
+}
+
+function personIdOrThrow(personId: string): string {
+  const id = String(personId ?? "").trim();
+  // Digits only: a malformed id in a FUB path or filter can silently widen to
+  // the whole collection (gotchas 17 and 23).
+  if (!/^\d+$/.test(id)) throw new Error(`Invalid FUB person id: "${personId}"`);
+  return id;
+}
+
+/**
+ * The person's most recent notes, newest first. A READ.
+ *
+ * Every returned note's `personId` is checked against the one asked for. A
+ * filter FUB does not apply returns the whole collection with a 200 (gotcha
+ * 23), which here would show one lead's private notes on another lead's
+ * drawer — so a mismatch is an error, never a partial result.
+ */
+export async function fetchPersonNotes(personId: string, limit = 10): Promise<FubNote[]> {
+  if (!isConfigured()) throw new Error("FUB_API_KEY is not set in this environment.");
+  const id = personIdOrThrow(personId);
+  const res = await fetch(
+    `${BASE}/notes?personId=${id}&sort=-created&limit=${Math.min(Math.max(limit, 1), 50)}`,
+    { headers: fubHeaders(), cache: "no-store" }
+  );
+  if (!res.ok) throw new Error(`Could not read notes for person ${id} (${res.status} ${res.statusText}).`);
+  const body = (await res.json()) as {
+    notes?: { id?: number | string; personId?: number | string; body?: string; subject?: string; createdBy?: string; created?: string }[];
+  };
+  const notes = Array.isArray(body.notes) ? body.notes : [];
+  const foreign = notes.filter((n) => String(n.personId ?? "") !== id);
+  if (foreign.length) {
+    console.warn(`[fub] GET /notes?personId=${id} returned ${foreign.length} note(s) for other people; refusing`);
+    throw new Error("FUB returned notes for a different person — not shown.");
+  }
+  return notes.map((n) => ({
+    id: String(n.id ?? ""),
+    body: String(n.body ?? ""),
+    subject: String(n.subject ?? ""),
+    createdBy: String(n.createdBy ?? ""),
+    created: String(n.created ?? ""),
+  }));
+}
+
+/**
+ * Add a note to a person's FUB timeline — a WRITE, the second in this module.
+ *
+ * Like `applyDisposition`, it only ever runs because a human pressed "Save
+ * note", so it cannot race Nicole at machine speed. It changes no person
+ * field (no stage, tag or custom field), and no n8n webhook subscribes to
+ * notes, so it cannot wake the Identity Gate. FUB attributes API-created notes
+ * to the API key's owner, so the caller puts the dashboard user's name in the
+ * note itself.
+ *
+ * Throws on any failure: a human is waiting, and a silent failure would leave
+ * them believing the note was recorded.
+ */
+export async function createPersonNote(personId: string, subject: string, text: string): Promise<FubNote> {
+  if (!isConfigured()) throw new Error("FUB_API_KEY is not set in this environment, so notes cannot be saved.");
+  const id = personIdOrThrow(personId);
+  const res = await fetch(`${BASE}/notes`, {
+    method: "POST",
+    headers: { ...fubHeaders(), "Content-Type": "application/json" },
+    body: JSON.stringify({ personId: Number(id), subject, body: text, isHtml: false }),
+  });
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "");
+    throw new Error(
+      `FUB rejected the note for person ${id} (${res.status} ${res.statusText})${detail ? `: ${detail.slice(0, 200)}` : ""}`
+    );
+  }
+  const n = (await res.json()) as { id?: number | string; personId?: number | string; body?: string; subject?: string; createdBy?: string; created?: string };
+  if (String(n.personId ?? "") !== id) {
+    // Should be impossible for a POST, but if it ever happens someone must look.
+    console.error(`[fub] POST /notes for ${id} came back attached to ${n.personId ?? "(none)"}`);
+    throw new Error(`FUB attached the note to person ${n.personId ?? "(none)"} instead of ${id}. Check FUB.`);
+  }
+  return {
+    id: String(n.id ?? ""),
+    body: String(n.body ?? text),
+    subject: String(n.subject ?? subject),
+    createdBy: String(n.createdBy ?? ""),
+    created: String(n.created ?? new Date().toISOString()),
   };
 }
