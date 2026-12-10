@@ -42,3 +42,6 @@ next-env.d.ts
 
 # Alert triage log + scratch (holds lead PII; never commit)
 logs/
+
+# Scratch output from --emit-js and ad-hoc checks
+scripts/_tmp_*
