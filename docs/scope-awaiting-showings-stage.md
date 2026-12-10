@@ -1,7 +1,8 @@
-# Scope — "Tenants Awaiting Showing" stage + "Applied on Zillow" tag
+# Scope — "Tenants Awaiting Showing" stage + "Application Received" tag
 
-**Status: PLANNING ONLY (2026-12-08; decisions added 2026-12-09, see §5).** Nothing has been changed: no workflow, Settings
-row, FUB stage/tag or sheet. Everything marked *verified* was read live, read-only, on
+**Status: BUILT AND LIVE 2026-12-10** (see docs/n8n-workflows.md, "Tenants Awaiting Showing stage"). Tag renamed by the client to "Application Received". Original planning text below.
+
+Everything marked *verified* was read live, read-only, on
 2026-12-08 (FUB `GET /v1/stages`, `GET /v1/people?stage=…`, `GET /v1/identity`; n8n
 `GET /workflows/<id>` for every active workflow; Settings via a read-only Sheets scope).
 
@@ -11,7 +12,7 @@ Client request (Justin, relayed by Andrew):
   the lead into it; after the tour (by the booking's time) automation moves them to the
   "last stage".
 - **Part B.** A full Zillow rental application gets a FUB tag (working name
-  `Applied on Zillow`). Initial stage unchanged; they follow the same moves and keep the
+  `Application Received`). Initial stage unchanged; they follow the same moves and keep the
   tag, and the tag stops the post-visit "please apply" messages.
 
 ---
@@ -158,7 +159,7 @@ The request's own logic resolves it: *the tag*, not the stage, is what should sa
 ### 2.1 Names
 
 - Stage: **`Tenants Awaiting Showing`** as requested (Justin creates it in FUB).
-- Tag: **`Applied on Zillow`**. Reads naturally in FUB's tag list, matches the house
+- Tag: **`Application Received`**. Reads naturally in FUB's tag list, matches the house
   style of `Denied Credit` / `No Response Trash`, and is unambiguous about source. If
   Justin wants a generic "applied" signal for DoorLoop/direct applicants too (Q3), add a
   second, manually applied tag `Application Received` and have the gate honour either —
@@ -224,7 +225,7 @@ them.
 `postvisit_followup_stages`" to:
 
 > send iff stage ∈ `postvisit_followup_stages` **and** the person carries none of
-> `postvisit_suppress_tags` (new key, default `Applied on Zillow`).
+> `postvisit_suppress_tags` (new key, default `Application Received`).
 
 …and `postvisit_followup_stages` becomes `Tenant Inquiry Lead (Do Not Contact)`,
 `Tenants Awaiting Showing`, `Potential Tenant with Applications`. The stage half keeps
@@ -237,7 +238,7 @@ list-means-off semantics are kept for both keys.
 
 ### 2.5 Part B — tag on Zillow applications
 
-- **New person:** `Build Person Payload` adds `tags: ['Applied on Zillow']` (from a
+- **New person:** `Build Person Payload` adds `tags: ['Application Received']` (from a
   `zillow_application_tag` Settings key; empty = off). No extra call, no webhook.
 - **Existing match:** extend the existing gated PUT (`FUB - Assign Person`) into a single
   PUT carrying `assignedUserId` (when needed) **and** the merged tag array
@@ -271,7 +272,7 @@ and not gated by any of this.
 | Stage / tag | ID verify + reminders | Cal link / nudges | Pre-visit reminders | Door code | Post-visit "apply" bumps |
 |---|---|---|---|---|---|
 | Inquiry, no tag | yes | yes | yes | yes | **yes** |
-| Inquiry, `Applied on Zillow` | yes | yes | yes | yes | **no** |
+| Inquiry, `Application Received` | yes | yes | yes | yes | **no** |
 | Awaiting Showings, no tag | yes¹ | yes¹ | **yes (needs allowed_stages)** | yes | yes (if still there at day N) |
 | Awaiting Showings, tag | yes¹ | yes¹ | yes | yes | **no** |
 | Applications (auto-moved after tour), no tag | yes | yes | yes | yes | **yes** — today: **no** (see Q2) |
@@ -299,7 +300,7 @@ and not gated by any of this.
    order is already inverted for anyone moved into it by hand (1 person on 2026-12-09).
    The tag needs no setup: FUB tags are free text and exist once applied (the estate
    already writes `cal-link-ready` this way). Step 5 creates it.
-5. **Part B:** set `zillow_application_tag = Applied on Zillow`. Next application is the
+5. **Part B:** set `zillow_application_tag = Application Received`. Next application is the
    live test. Optional paced backfill.
 6. **Part A booked branch** (gated by `stage_moves_enabled`), new Cal Bookings columns
    (widen grid first). Live test on test contact 2652 with a throwaway booking.
@@ -331,7 +332,7 @@ The original questions, kept for the record:
    "applied". Would you rather have a stage like `Tenant Toured – Awaiting Application`
    and keep "with Applications" for people who actually applied?
 2. **After a tour, should leads who have NOT applied still get the day 1/2/3 "still
-   interested? apply here" messages?** We assume yes, and only the `Applied on Zillow`
+   interested? apply here" messages?** We assume yes, and only the `Application Received`
    tag stops them. (If no, the follow-ups effectively end for everyone.)
 3. **People who apply another way (DoorLoop link, in person)** — should Nicole add a tag
    (e.g. `Application Received`) to stop the bumps for them too, or keep doing what she

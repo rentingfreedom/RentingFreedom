@@ -12,6 +12,8 @@
  *   A  Cal Cron Poll post-visit gate: stage + tag
  *   B  Zillow flow: Application Received tag on new + existing applicants
  *   C  Cal Immediate Sends: booked showing -> Tenants Awaiting Showing
+ *   D  Toured Stage Mover: 1h after the showing -> Potential Tenant with Applications
+ *      (code from the builder script itself, so it is testable before creation)
  */
 import { readFileSync, existsSync } from "fs";
 import { resolve } from "path";
@@ -216,7 +218,70 @@ async function sectionC() {
   }
 }
 
-const sections = { A: sectionA, B: sectionB, C: sectionC };
+// ── D ────────────────────────────────────────────────────────────────────
+async function sectionD() {
+  section("D. Toured Stage Mover");
+  const m = await import("./n8n-create-toured-stage-mover.mjs?verify");
+  const S = (over = {}) => Object.entries({ stage_moves_enabled: "true", awaiting_showing_stage: "Tenants Awaiting Showing",
+    toured_stage: "Potential Tenant with Applications", toured_move_delay_hours: "1", stage_moves_start_at: iso(-72), ...over })
+    .map(([key, value]) => ({ json: { key, value } }));
+  const BK = (over = {}) => ({ booking_uid: "b1", event_category: "showing", status: "scheduled", is_test: "FALSE", fub_person_id: "3100",
+    start_time: iso(-1.75), end_time: iso(-1.5), property_address: "1 Test St", ...over });
+  const SH = (over = {}) => ({ booking_uid: "b1", status: "code_sent", code_sent_at: iso(-3), ...over });
+  const runFind = (bookings, showings, settings = S()) => {
+    const named = { "Read Settings": settings, "Read Showings": mk(showings) };
+    const $ = (n) => { if (!(n in named)) throw new Error(`unexpected ${n}`); return { all: () => named[n] }; };
+    return (new Function("$", "$input", "console", m.FIND_JS)($, { all: () => mk(bookings) }, { log: () => {} }) ?? []).map((i) => i.json);
+  };
+  eq("D1 ended 1.5h ago, code delivered -> candidate", runFind([BK()], [SH()]).map((x) => x.person_id), ["3100"]);
+  eq("D2 ended 30 min ago -> not yet (1h delay)", runFind([BK({ start_time: iso(-0.75), end_time: iso(-0.5) })], [SH()]).length, 0);
+  eq("D3 ended 30h ago -> outside the 24h window", runFind([BK({ start_time: iso(-30.5), end_time: iso(-30) })], [SH()]).length, 0);
+  eq("D4 no Showings row -> no move (tour may not have happened)", runFind([BK()], [SH({ booking_uid: "other" })]).length, 0);
+  eq("D5 parked / no code -> no move", runFind([BK()], [SH({ status: "blocked_no_lockbox", code_sent_at: "" })]).length, 0);
+  eq("D6 code_sent_at alone counts as delivered", runFind([BK()], [SH({ status: "scheduled" })]).length, 1);
+  eq("D7 cancelled booking -> no move", runFind([BK({ status: "cancelled" })], [SH()]).length, 0);
+  eq("D8 consult -> never", runFind([BK({ event_category: "consult" })], [SH()]).length, 0);
+  eq("D9 test booking -> never", runFind([BK({ is_test: "TRUE" })], [SH()]).length, 0);
+  eq("D10 bare link (no person id) -> never", runFind([BK({ fub_person_id: "" })], [SH()]).length, 0);
+  eq("D11 another showing still to come -> wait", runFind([BK(), BK({ booking_uid: "b2", start_time: iso(20), end_time: iso(20.25) })], [SH()]).length, 0);
+  eq("D12 a CANCELLED future showing does not hold them back", runFind([BK(), BK({ booking_uid: "b2", status: "cancelled", start_time: iso(20), end_time: iso(20.25) })], [SH()]).length, 1);
+  eq("D13 two past bookings same person -> one candidate", runFind([BK(), BK({ booking_uid: "b3" })], [SH(), SH({ booking_uid: "b3" })]).length, 1);
+  eq("D14 kill switch off -> nothing", runFind([BK()], [SH()], S({ stage_moves_enabled: "false" })).length, 0);
+  eq("D15 start_at unset -> nothing (fails closed)", runFind([BK()], [SH()], S({ stage_moves_start_at: "" })).length, 0);
+  eq("D16 showing ended before start_at -> nothing (go-forward)", runFind([BK()], [SH()], S({ stage_moves_start_at: iso(-1) })).length, 0);
+  eq("D17 Showings unreadable -> defer", runFind([BK()], [{ error: { message: "429" } }]).length, 0);
+  eq("D18 delay setting honoured (3h)", runFind([BK()], [SH()], S({ toured_move_delay_hours: "3" })).length, 0);
+  eq("D19 garbage delay falls back to 1h", runFind([BK()], [SH()], S({ toured_move_delay_hours: "soon" })).length, 1);
+
+  const cands = runFind([BK(), BK({ booking_uid: "b4", fub_person_id: "3101" })], [SH(), SH({ booking_uid: "b4" })]);
+  const runDecide = (resps) => {
+    const $ = (n) => { if (n !== "Find Toured Leads") throw new Error(`unexpected ${n}`); return { all: () => mk(cands) }; };
+    return (new Function("$", "$input", "console", m.DECIDE_JS)($, { all: () => mk(resps) }, { log: () => {} }) ?? []).map((i) => i.json);
+  };
+  const P = (id, stage, tags = []) => ({ id: Number(id), stage, tags });
+  eq("D20 both in Awaiting -> both move, aligned by index", runDecide([P(3100, "Tenants Awaiting Showing"), P(3101, "Tenants Awaiting Showing")]).map((x) => x.person_id), ["3100", "3101"]);
+  eq("D21 Nicole already moved one -> only the other", runDecide([P(3100, "Cold Rental Lead 1 month Hold"), P(3101, "Tenants Awaiting Showing")]).map((x) => x.person_id), ["3101"]);
+  eq("D22 still in Inquiry (never moved in) -> left alone", runDecide([P(3100, "Tenant Inquiry Lead (Do Not Contact)"), P(3101, "Potential Tenant with Applications")]).length, 0);
+  eq("D23 wrong id -> no write", runDecide([P(9, "Tenants Awaiting Showing"), { error: { message: "x" } }]).length, 0);
+  eq("D24 trash tag -> left alone", runDecide([P(3100, "Tenants Awaiting Showing", ["No Response Trash"]), P(3101, "Tenants Awaiting Showing")]).map((x) => x.person_id), ["3101"]);
+
+  const moves = runDecide([P(3100, "Tenants Awaiting Showing"), P(3101, "Tenants Awaiting Showing")]);
+  const runCheck = (resps) => {
+    const $ = (n) => { if (n !== "Decide Toured Move") throw new Error(`unexpected ${n}`); return { all: () => mk(moves) }; };
+    return (new Function("$", "$input", "console", m.CHECK_JS)($, { all: () => mk(resps) }, { log: () => {} }) ?? []).map((i) => i.json);
+  };
+  eq("D25 one PUT failed -> only the successful one is noted", runCheck([{ id: 3100, stage: "Potential Tenant with Applications" }, { error: { message: "400" } }]).map((x) => x.person_id), ["3100"]);
+
+  const wf = m.buildWorkflow();
+  const by = Object.fromEntries(wf.nodes.map((n) => [n.name, n]));
+  eq("D26 created with the error workflow attached", wf.settings.errorWorkflow, "zvwMJSOZBwqVM8Lo");
+  ok("D27 both table reads executeOnce (gotcha 4)", by["Read Cal Bookings"].executeOnce === true && by["Read Showings"].executeOnce === true);
+  ok("D28 all FUB nodes isolated", ["FUB - Get Person (Toured)", "FUB - Move To Toured Stage", "FUB - Note Toured Move"].every((n) => by[n].onError === "continueRegularOutput"));
+  eq("D29 Find Toured Leads receives the BOOKINGS as $input", wf.connections["Read Cal Bookings"].main[0][0].node, "Find Toured Leads");
+  ok("D30 no Sheets write anywhere", wf.nodes.filter((n) => n.type.includes("googleSheets")).every((n) => !n.parameters.operation));
+}
+
+const sections = { A: sectionA, B: sectionB, C: sectionC, D: sectionD };
 for (const [k, fn] of Object.entries(sections)) if (want(k)) {
   try { await fn(); } catch (e) { fails.push(`${k} crashed: ${e.message}`); }
 }

@@ -1,0 +1,803 @@
+{
+  "tag": "Application Received",
+  "people": {
+    "1688": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:29:55.305Z"
+    },
+    "1850": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:41:57.143Z"
+    },
+    "1851": {
+      "before": [],
+      "stage": "C - Cold 6+ Months",
+      "taggedAt": "2026-12-10T09:40:31.674Z"
+    },
+    "2006": {
+      "before": [
+        "29420",
+        "Charleston",
+        "Denied Credit",
+        "ZILLOW"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:42:46.034Z"
+    },
+    "2057": {
+      "before": [
+        "Denied Credit",
+        "ZILLOW"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:29:43.064Z"
+    },
+    "2737": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:28:58.498Z"
+    },
+    "2739": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:29:30.784Z"
+    },
+    "2747": {
+      "before": [
+        "29445",
+        "Awaiting Google Review",
+        "Goose Creek"
+      ],
+      "stage": "Current Tenants",
+      "taggedAt": "2026-12-10T09:30:44.447Z"
+    },
+    "2748": {
+      "before": [],
+      "stage": "Potential Tenant with Applications",
+      "taggedAt": "2026-12-10T09:30:07.656Z"
+    },
+    "2759": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:30:19.974Z"
+    },
+    "2760": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:30:32.226Z"
+    },
+    "2780": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:30:56.713Z"
+    },
+    "2784": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:31:09.047Z"
+    },
+    "2785": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:31:21.264Z"
+    },
+    "2789": {
+      "before": [
+        "Bounced",
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:31:33.493Z"
+    },
+    "2790": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:31:45.718Z"
+    },
+    "2792": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:31:57.942Z"
+    },
+    "2793": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:32:10.180Z"
+    },
+    "2795": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:32:22.395Z"
+    },
+    "2796": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:32:34.617Z"
+    },
+    "2797": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:32:46.830Z"
+    },
+    "2799": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:32:59.053Z"
+    },
+    "2800": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:33:11.341Z"
+    },
+    "2802": {
+      "before": [
+        "No Response Trash"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:33:23.606Z"
+    },
+    "2803": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:33:35.847Z"
+    },
+    "2810": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:33:48.063Z"
+    },
+    "2814": {
+      "before": [
+        "Denied Credit",
+        "No Response Trash"
+      ],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:34:00.267Z"
+    },
+    "2815": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:34:12.495Z"
+    },
+    "2825": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:34:24.701Z"
+    },
+    "2826": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:34:36.946Z"
+    },
+    "2827": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:34:49.153Z"
+    },
+    "2835": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:35:01.393Z"
+    },
+    "2839": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:35:13.614Z"
+    },
+    "2848": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:35:25.815Z"
+    },
+    "2850": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:35:38.064Z"
+    },
+    "2853": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:35:50.273Z"
+    },
+    "2855": {
+      "before": [
+        "29445",
+        "Awaiting Google Review",
+        "Goose Creek"
+      ],
+      "stage": "Current Tenants",
+      "taggedAt": "2026-12-10T09:37:28.260Z"
+    },
+    "2856": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:36:02.495Z"
+    },
+    "2861": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:36:14.725Z"
+    },
+    "2864": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:36:26.937Z"
+    },
+    "2867": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:36:39.405Z"
+    },
+    "2869": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:36:51.617Z"
+    },
+    "2870": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:37:03.819Z"
+    },
+    "2871": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:37:16.044Z"
+    },
+    "2873": {
+      "before": [
+        "29410",
+        "Denied Credit",
+        "Hanahan"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:37:40.475Z"
+    },
+    "2878": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:37:52.718Z"
+    },
+    "2879": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:38:04.925Z"
+    },
+    "2884": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:38:17.202Z"
+    },
+    "2887": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:38:29.400Z"
+    },
+    "2893": {
+      "before": [
+        "No Response Trash"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:38:41.621Z"
+    },
+    "2901": {
+      "before": [
+        "No Response Trash"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:38:53.876Z"
+    },
+    "2904": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:39:06.099Z"
+    },
+    "2905": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:39:18.312Z"
+    },
+    "2908": {
+      "before": [
+        "No Response Trash"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:39:30.547Z"
+    },
+    "2912": {
+      "before": [
+        "29445",
+        "Goose Creek",
+        "No Response Trash"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:39:42.782Z"
+    },
+    "2921": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:39:54.990Z"
+    },
+    "2924": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:40:07.181Z"
+    },
+    "2927": {
+      "before": [
+        "No Response Trash"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:40:19.465Z"
+    },
+    "2949": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:40:43.892Z"
+    },
+    "2950": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:40:56.086Z"
+    },
+    "2957": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:41:08.295Z"
+    },
+    "2958": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:41:20.522Z"
+    },
+    "2961": {
+      "before": [
+        "29456"
+      ],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:43:10.486Z"
+    },
+    "2964": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:41:32.718Z"
+    },
+    "2966": {
+      "before": [
+        "29456",
+        "Denied Credit",
+        "Ladson"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:46:01.615Z"
+    },
+    "2980": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:41:44.926Z"
+    },
+    "2981": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:42:09.347Z"
+    },
+    "2984": {
+      "before": [
+        "Denied Credit",
+        "No Response Trash"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:42:21.574Z"
+    },
+    "2991": {
+      "before": [
+        "29445",
+        "29456",
+        "Goose Creek",
+        "Ladson"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:43:22.716Z"
+    },
+    "3002": {
+      "before": [
+        "29483",
+        "Awaiting Google Review",
+        "Summerville"
+      ],
+      "stage": "Current Tenants",
+      "taggedAt": "2026-12-10T09:43:47.159Z"
+    },
+    "3003": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:42:33.813Z"
+    },
+    "3006": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:42:58.273Z"
+    },
+    "3015": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:43:34.928Z"
+    },
+    "3020": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:43:59.356Z"
+    },
+    "3021": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:44:11.557Z"
+    },
+    "3048": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:44:23.844Z"
+    },
+    "3050": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:44:36.057Z"
+    },
+    "3051": {
+      "before": [
+        "29405",
+        "North Charleston"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:45:12.693Z"
+    },
+    "3052": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:44:48.260Z"
+    },
+    "3058": {
+      "before": [
+        "29445",
+        "Denied Credit",
+        "Goose Creek",
+        "No Response Trash"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:45:00.471Z"
+    },
+    "3059": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:45:24.965Z"
+    },
+    "3069": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:45:37.170Z"
+    },
+    "3073": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:45:49.381Z"
+    },
+    "3087": {
+      "before": [
+        "29445",
+        "29483",
+        "Goose Creek",
+        "Summerville"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:47:14.967Z"
+    },
+    "3092": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:46:13.838Z"
+    },
+    "3099": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:46:26.095Z"
+    },
+    "3105": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:46:38.298Z"
+    },
+    "3111": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:46:50.502Z"
+    },
+    "3118": {
+      "before": [
+        "29456",
+        "Google Review Complete",
+        "Ladson"
+      ],
+      "stage": "Current Tenants",
+      "taggedAt": "2026-12-10T09:47:02.719Z"
+    },
+    "3128": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:47:27.240Z"
+    },
+    "3140": {
+      "before": [],
+      "stage": "Tenants Awaiting Move In",
+      "taggedAt": "2026-12-10T09:47:39.451Z"
+    },
+    "3141": {
+      "before": [],
+      "stage": "Potential Tenant with Applications",
+      "taggedAt": "2026-12-10T09:47:51.670Z"
+    },
+    "3145": {
+      "before": [
+        "29445",
+        "Denied Credit",
+        "Goose Creek",
+        "No Response Trash"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:48:28.753Z"
+    },
+    "3149": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:48:03.882Z"
+    },
+    "3150": {
+      "before": [
+        "Awaiting Google Review"
+      ],
+      "stage": "Current Tenants",
+      "taggedAt": "2026-12-10T09:48:16.524Z"
+    },
+    "3160": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:48:40.955Z"
+    },
+    "3165": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:48:53.158Z"
+    },
+    "3173": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:49:05.362Z"
+    },
+    "3178": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:49:17.571Z"
+    },
+    "3179": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:49:29.867Z"
+    },
+    "3182": {
+      "before": [
+        "No Response Trash"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:49:42.098Z"
+    },
+    "3185": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:49:54.318Z"
+    },
+    "3193": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:50:06.529Z"
+    },
+    "3194": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:50:18.741Z"
+    },
+    "3195": {
+      "before": [],
+      "stage": "Potential Tenant with Applications",
+      "taggedAt": "2026-12-10T09:50:30.992Z"
+    },
+    "3197": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:50:43.207Z"
+    },
+    "3208": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:50:55.420Z"
+    },
+    "3210": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:51:07.643Z"
+    },
+    "3218": {
+      "before": [
+        "No Response Trash"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:51:19.878Z"
+    },
+    "3224": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:51:32.100Z"
+    },
+    "3227": {
+      "before": [
+        "Denied Credit"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:51:44.335Z"
+    },
+    "3244": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:51:56.537Z"
+    },
+    "3248": {
+      "before": [],
+      "stage": "Potential Tenant with Applications",
+      "taggedAt": "2026-12-10T09:52:08.749Z"
+    },
+    "3251": {
+      "before": [
+        "Permanent Trash"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:52:20.956Z"
+    },
+    "3252": {
+      "before": [],
+      "stage": "Potential Tenant with Applications",
+      "taggedAt": "2026-12-10T09:52:33.278Z"
+    },
+    "3255": {
+      "before": [
+        "29420",
+        "Denied Credit",
+        "North Charleston"
+      ],
+      "stage": "Cold Rental Lead 1 month Hold",
+      "taggedAt": "2026-12-10T09:52:45.483Z"
+    },
+    "3257": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:52:57.714Z"
+    },
+    "3258": {
+      "before": [],
+      "stage": "Potential Tenant with Applications",
+      "taggedAt": "2026-12-10T09:53:09.944Z"
+    },
+    "3260": {
+      "before": [
+        "29410",
+        "Hanahan"
+      ],
+      "stage": "Potential Tenant with Applications",
+      "taggedAt": "2026-12-10T09:53:22.164Z"
+    },
+    "3261": {
+      "before": [],
+      "stage": "Potential Tenant with Applications",
+      "taggedAt": "2026-12-10T09:53:34.389Z"
+    },
+    "3264": {
+      "before": [],
+      "stage": "Trash",
+      "taggedAt": "2026-12-10T09:53:46.591Z"
+    }
+  }
+}

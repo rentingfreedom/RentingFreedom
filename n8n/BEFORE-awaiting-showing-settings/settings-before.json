@@ -1,6 +1,10 @@
 {
   "capturedAt": "2026-12-09T19:07:14.798Z",
   "values": {
-    "allowed_stages": "Tenant Inquiry Lead (Do Not Contact),Potential Tenant with Applications,Tenant Still Looking For Rental"
+    "allowed_stages": "Tenant Inquiry Lead (Do Not Contact),Potential Tenant with Applications,Tenant Still Looking For Rental",
+    "zillow_application_tag": "",
+    "postvisit_followup_stages": "Tenant Inquiry Lead (Do Not Contact)",
+    "stage_moves_start_at": "",
+    "stage_moves_enabled": "false"
   }
 }

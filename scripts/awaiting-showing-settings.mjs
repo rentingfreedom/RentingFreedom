@@ -21,6 +21,10 @@
  * Phase "tag-on": sets `zillow_application_tag` to "Application Received" (only
  * if it is empty). From then on every new Zillow applicant is tagged.
  *
+ * Phase "enable-moves": stage_moves_start_at = now (if empty) and
+ * stage_moves_enabled = true. Go-forward only: the toured mover ignores showings
+ * that ended before that moment. --revert restores both (enabled -> false).
+ *
  * Edits only append a name to a list or add a missing key; never rewrites an
  * unrelated value. Backup of every touched row before the first write:
  * n8n/BEFORE-awaiting-showing-settings/settings-before.json (never overwritten).
@@ -48,7 +52,7 @@ const APPLY = process.argv.includes("--apply");
 const REVERT = process.argv.includes("--revert");
 const pIdx = process.argv.indexOf("--phase");
 const PHASE = pIdx > -1 ? process.argv[pIdx + 1] : "accept";
-if (!["accept", "postvisit", "tag-on"].includes(PHASE)) { console.error("--phase must be accept|postvisit"); process.exit(1); }
+if (!["accept", "postvisit", "tag-on", "enable-moves"].includes(PHASE)) { console.error("--phase must be accept|postvisit"); process.exit(1); }
 
 const { google } = require("googleapis");
 const sheets = google.sheets({ version: "v4", auth: new google.auth.GoogleAuth({
@@ -126,6 +130,13 @@ async function main() {
     if (!cur) throw new Error("zillow_application_tag missing — run phase accept first");
     console.log(`  ${cur.value ? "·" : "~"} zillow_application_tag: ${JSON.stringify(cur.value)} -> ${JSON.stringify(cur.value || APPLICATION_TAG)}`);
     if (!cur.value) updates.push({ key: "zillow_application_tag", row: cur.row, before: cur.value, next: APPLICATION_TAG });
+  }
+  if (PHASE === "enable-moves") {
+    const st = byKey.get("stage_moves_start_at"), en = byKey.get("stage_moves_enabled");
+    if (!st || !en) throw new Error("stage move keys missing — run phase accept first");
+    if (!st.value) updates.push({ key: "stage_moves_start_at", row: st.row, before: st.value, next: new Date().toISOString() });
+    if (norm(en.value) !== "true") updates.push({ key: "stage_moves_enabled", row: en.row, before: en.value, next: "true" });
+    for (const u of updates) console.log(`  ~ ${u.key}: ${JSON.stringify(u.before)} -> ${JSON.stringify(u.next)}`);
   }
   for (const [key, names] of (LIST_EDITS[PHASE] ?? [])) {
     const cur = byKey.get(key);
