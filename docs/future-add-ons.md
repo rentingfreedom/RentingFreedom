@@ -258,3 +258,70 @@ Twilio console, Monitor, Logs, Errors.
   opt-out state rather than storing it.
 - **Email still works.** `scope: all` would also stop the email twins. A
   narrower "SMS only" scope does not exist yet.
+
+---
+
+## Message customization in /settings
+
+**Raised** 2026-12-10 (Justin), after the consult follow-up wording was changed by
+script (`CONSULT_FOLLOWUP_COPY_MARKER`, `CONSULT_DAY0_COPY_MARKER`). **Not approved,
+not scoped.** Effort figures are estimates from the docs; the dashboard code was not read.
+
+### What was asked for
+
+A `/settings` area where Justin or an admin can see every lead-facing message and
+change it, and ideally add, remove or re-time messages (e.g. a 14-day follow-up,
+drop the 3-day, a 30-minute lockbox code message) without a script.
+
+### Today
+
+Some copy is already a Settings key (`sms_template`, the access-code, cancellation,
+identity and reminder SMS templates, `sms_footer`). Most of the rest is hardcoded in
+Code nodes, notably `Build Message` in the Cal Cron Poll (`3hGnl6mPnu2AMbZ1`, ~19
+steps), the confirmation emails and the staff emails. Changing those takes a script.
+
+### Three levels, in increasing difficulty
+
+1. **Edit wording only** — ~1-2 days for the Cal.com follow-ups, ~3-5 for all
+   lead-facing copy. A `Message_Templates` tab (key, channel, subject, body,
+   updated_by, updated_at), `{{placeholders}}`, an admin-only page with preview and
+   SMS segment counter, audit rows in `Dashboard_Audit_Log` plus kept prior versions.
+   Each Code node reads the template and **falls back to the current hardcoded text**
+   if the row is missing or blank, and refuses to send an empty body or unknown
+   placeholders (the blank-door-code lesson, `BLANK_CODE_GUARD_MARKER`). Verifiers
+   that pin the copy need updating. Suggested first step: a read-only "Messages" page
+   (~half a day).
+2. **Timing and on/off of existing steps** — ~2-4 days. Turn the `RULES` array into
+   a table. **Disable, never delete**, and give each step a go-forward start date:
+   follow-ups are end-anchored with no upper bound, so re-enabling one would otherwise
+   fire for every past booking.
+3. **Add arbitrary new steps** — ~1.5-3 weeks, risky. Each step has two hardcoded
+   `Cal Bookings` columns (63 wide already), so this needs a `Message_Sends` state
+   tab and a rewrite of `Find Due Notifications` / `Mark Step Sent`. The per-step
+   safety rules (no-code gate, pre/post-visit stage gates, suppression scopes,
+   no-phone skip, late-booking guard, recipient types, `skipped_*` sentinels) must be
+   expressed in the table or they get bypassed. About eight verifiers are rewritten,
+   and `/outreach` and the message-loops diagram (`in-flight.ts`) hardcode the step
+   lists too.
+
+### What makes it harder than it looks
+
+- **Door-code timing is a separate system.** A "30 minutes before" lockbox message
+  belongs to Access Code Dispatch (`ztUEx7Htu620SLbj`, fixed T-2h/T-1h windows,
+  Populife code reuse, the highest-consequence send). Generalizing it to a list of
+  windows is its own ~3-5 day job and is not covered by anything above.
+- **Sheets reads.** Level 1 is nearly free: one `executeOnce` read of the templates
+  tab, chained before `Build Message` and placed after the due-check so idle ticks pay
+  nothing (~1 request per sending execution; worst execution today is ~11 of 60/min).
+  Level 3 is where it bites: a per-booking send log grows forever, Sheets cannot
+  filter, and the 5-minute cron would read the whole tab every tick — the
+  `Identity_Verifications` growth problem, and a Supabase-migration trigger
+  (`docs/supabase-migration-plan.md`).
+- **Live editing bypasses the script convention** (backup, dry run, `--revert`), so
+  the audit log and version history have to replace it.
+
+### Recommendation
+
+Do level 1 (read-only page first), then level 2 only if asked. A scripted new step
+(new columns + rule + copy, with backup and verifier) is about an hour of work, so
+levels 3 and door-code windows only pay off if the schedule changes often.
