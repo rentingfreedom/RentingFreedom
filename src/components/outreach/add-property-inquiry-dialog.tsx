@@ -61,6 +61,7 @@ export function AddPropertyInquiryDialog({
   const [verified, setVerified] = useState(false);
 
   const [propertyKey, setPropertyKey] = useState("");
+  const [search, setSearch] = useState("");
   const [liftSuppression, setLiftSuppression] = useState(false);
   const [reason, setReason] = useState("");
   const [saving, setSaving] = useState(false);
@@ -73,6 +74,7 @@ export function AddPropertyInquiryDialog({
     setProperties([]);
     setVerified(false);
     setPropertyKey("");
+    setSearch("");
     setLiftSuppression(false);
     setReason("");
     setConfirming(false);
@@ -90,9 +92,20 @@ export function AddPropertyInquiryDialog({
   }, [target]);
 
   const property = properties.find((p) => p.propertyKey === propertyKey) ?? null;
+  // Type-to-search over the ~100-entry list. Every word typed must appear in the
+  // address or the property key ("lady 7601" finds "7601 Lady St"). The property
+  // already picked is always kept, so narrowing the search can never silently
+  // change or drop the selection.
+  const searchWords = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const visible = properties.filter(
+    (p) =>
+      p.propertyKey === propertyKey ||
+      searchWords.every((w) => `${p.address} ${p.propertyKey}`.toLowerCase().includes(w))
+  );
   // Already sorted showable-first by the repository; split here for the separator.
-  const showableProperties = properties.filter((p) => p.showable);
-  const otherProperties = properties.filter((p) => !p.showable);
+  const showableProperties = visible.filter((p) => p.showable);
+  const otherProperties = visible.filter((p) => !p.showable);
+  const matchCount = visible.filter((p) => p.propertyKey !== propertyKey || searchWords.length === 0).length;
   const canSubmit = Boolean(target) && Boolean(propertyKey);
   // A new inquiry is never created suppressed (OUTREACH_SUPPRESSION_INDIVIDUAL_MARKER)
   // — this property is always freed regardless of the checkbox below. The
@@ -199,13 +212,34 @@ export function AddPropertyInquiryDialog({
 
           <div>
             <label className="text-xs font-medium text-gray-600 dark:text-gray-400">Property</label>
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by address, e.g. lady"
+              className="mt-1"
+              disabled={loadingOptions}
+              aria-label="Search properties"
+            />
+            {searchWords.length > 0 && (
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                {matchCount === 0
+                  ? "No property matches. Only properties on the Properties page with a booking calendar can be picked."
+                  : `${matchCount} of ${properties.length} properties match.`}
+              </p>
+            )}
             <NativeSelect
               value={propertyKey}
               onChange={(e) => setPropertyKey(e.target.value)}
               className="mt-1 w-full"
               disabled={loadingOptions}
             >
-              <option value="">{loadingOptions ? "Loading…" : "Select a property…"}</option>
+              <option value="">
+                {loadingOptions
+                  ? "Loading…"
+                  : searchWords.length && matchCount
+                  ? `Select from ${matchCount} match${matchCount === 1 ? "" : "es"}…`
+                  : "Select a property…"}
+              </option>
               {/* Showable (vacant, or occupied with "Show anyway") first, then
                   a separator, then the rest — same convention as the manual
                   booking dialog's property picker. */}
