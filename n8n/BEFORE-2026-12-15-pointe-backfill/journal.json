@@ -1,0 +1,43 @@
+{
+  "at": "2026-12-15T13:48:29.504Z",
+  "row598_before": {
+    "person_id": "3298",
+    "property_key": "",
+    "cal_link": "",
+    "inquired_at": "2026-12-14T20:48:23Z",
+    "link_sent": "FALSE",
+    "link_sent_at": "",
+    "source": "Zillow Rentals",
+    "event_id": "2732",
+    "property_address": "801 Recess Pointe Dr",
+    "match_status": "unmatched",
+    "phone": "",
+    "email": "3bbvacc3gg3tai50neqekt19r2z@convo.zillow.com",
+    "alert_sent": "",
+    "booking_reminder_count": "",
+    "booking_reminder_last_at": "",
+    "booked_at": "",
+    "verification_required": "TRUE",
+    "original_link_sent_at": ""
+  },
+  "appended_3300": {
+    "person_id": "3300",
+    "property_key": "801-recess-point-drive",
+    "cal_link": "booking.rentingfreedom.com/rentingfreedom/801-recess-point-drive",
+    "inquired_at": "2026-12-15T00:23:41.808Z",
+    "link_sent": "FALSE",
+    "link_sent_at": "",
+    "source": "Zillow Rental Application",
+    "event_id": "application-1a277154fe86218e",
+    "property_address": "801 Recess Pointe Dr",
+    "match_status": "matched",
+    "phone": "",
+    "email": "",
+    "alert_sent": "",
+    "booking_reminder_count": "",
+    "booking_reminder_last_at": "",
+    "booked_at": "",
+    "verification_required": "",
+    "original_link_sent_at": ""
+  }
+}
