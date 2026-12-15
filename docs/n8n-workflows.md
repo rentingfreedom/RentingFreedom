@@ -432,6 +432,14 @@ node scripts/address-suffix-fold-verify.mjs                 # 18 assertions, inc
 ```
 Backup `n8n/BEFORE-address-suffix-fold/`. **Not yet observed on a real inquiry.**
 
+**Pointe too — `ADDRESS_POINTE_FOLD_MARKER` (2026-12-15).** Zillow lists `801 Recess
+Point Drive` as `801 Recess Pointe Dr`, so 4 inquiries and 6 applications (11/17–12/15)
+were `unmatched`. Same two nodes, pointe→pt added to the fold; 0 new Properties
+collisions. Existing unmatched rows are not backfilled by the script.
+`node scripts/n8n-fix-address-pointe-fold.mjs [--apply] [--revert --apply]` (self-tests
+and prints live impact first), backup `n8n/BEFORE-address-pointe-fold/`.
+`address-suffix-fold-verify.mjs` still applies.
+
 ### Append-race fix — verify-and-retry (2026-08-05)
 
 Two inquiry events ~800ms apart produced only **one row**, and a lost row here means the
