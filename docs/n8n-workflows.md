@@ -1998,6 +1998,13 @@ shape would pass every behavioural assertion while silently reintroducing it.
 caught by `Already Recorded?` and skipped, so testing the send path needs a
 genuinely new `booking_uid`.
 
+### Walkthrough cancellation links the booking page — `WALKTHROUGH_CANCEL_LINK_MARKER` (2026-12-15, APPLIED)
+
+The hosted cal.com account was closed 2026-12-15. `Build Cancellation Email` (`5LwTZS4dw5qmInL2`) told a cancelled
+walkthrough invitee to "reschedule using the property's Cal.com booking link"; it now links
+`cal_property_walkthrough_url` (booking.rentingfreedom.com), and drops the sentence if that key is empty.
+`node scripts/n8n-fix-walkthrough-cancel-link.mjs [--apply] [--revert --apply]`, backup `n8n/BEFORE-walkthrough-cancel-link/`.
+
 ### Consult and walkthrough bookings crashed the Booking Handler — `NON_SHOWING_SKIP_MARKER` (APPLIED 2026-09-18)
 
 Cal.com fires **one** `BOOKING_CREATED` webhook for all three event categories,
