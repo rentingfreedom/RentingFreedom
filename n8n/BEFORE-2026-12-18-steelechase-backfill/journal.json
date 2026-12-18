@@ -1,0 +1,408 @@
+{
+  "at": "2026-12-18T14:43:47.193Z",
+  "apply": true,
+  "updates": [
+    {
+      "row": 514,
+      "event_id": "2615",
+      "action": "match",
+      "why": "3207 Alexander Reiring: pending verification",
+      "before": {
+        "_row": 514,
+        "person_id": "3207",
+        "property_key": "",
+        "cal_link": "",
+        "inquired_at": "2026-11-30T18:00:51Z",
+        "link_sent": "FALSE",
+        "link_sent_at": "",
+        "source": "Zillow Rentals",
+        "event_id": "2615",
+        "property_address": "1039 Steelechase Ln",
+        "match_status": "unmatched",
+        "phone": "",
+        "email": "6snffst7v9pxi2ejz13mnzgc5h@convo.zillow.com",
+        "alert_sent": "TRUE",
+        "booking_reminder_count": "",
+        "booking_reminder_last_at": "",
+        "booked_at": "",
+        "verification_required": "TRUE",
+        "original_link_sent_at": ""
+      },
+      "set": {
+        "property_key": "1039-steelchase-lane",
+        "cal_link": "booking.rentingfreedom.com/rentingfreedom/1039-steelchase-lane",
+        "match_status": "matched"
+      }
+    },
+    {
+      "row": 517,
+      "event_id": "2618",
+      "action": "duplicate",
+      "why": "3213 Maida Maury: older of two unsent rows (2654 kept)",
+      "before": {
+        "_row": 517,
+        "person_id": "3213",
+        "property_key": "",
+        "cal_link": "",
+        "inquired_at": "2026-12-01T11:58:37Z",
+        "link_sent": "FALSE",
+        "link_sent_at": "",
+        "source": "Zillow Rentals",
+        "event_id": "2618",
+        "property_address": "1039 Steelechase Ln",
+        "match_status": "unmatched",
+        "phone": "",
+        "email": "1ktc6g85p332pi3ew6axghrk2pm@convo.zillow.com",
+        "alert_sent": "",
+        "booking_reminder_count": "",
+        "booking_reminder_last_at": "",
+        "booked_at": "",
+        "verification_required": "TRUE",
+        "original_link_sent_at": ""
+      },
+      "set": {
+        "property_key": "1039-steelchase-lane",
+        "cal_link": "booking.rentingfreedom.com/rentingfreedom/1039-steelchase-lane",
+        "match_status": "matched",
+        "link_sent": "skipped_duplicate"
+      }
+    },
+    {
+      "row": 521,
+      "event_id": "2622",
+      "action": "duplicate",
+      "why": "3216 Evandro Da: already sent by hand and booked (manual-booking row)",
+      "before": {
+        "_row": 521,
+        "person_id": "3216",
+        "property_key": "",
+        "cal_link": "",
+        "inquired_at": "2026-12-01T20:50:05Z",
+        "link_sent": "FALSE",
+        "link_sent_at": "",
+        "source": "Zillow Rentals",
+        "event_id": "2622",
+        "property_address": "1039 Steelechase Ln",
+        "match_status": "unmatched",
+        "phone": "",
+        "email": "5wfwb71fz0y4i4a9ww10689xds@convo.zillow.com",
+        "alert_sent": "",
+        "booking_reminder_count": "",
+        "booking_reminder_last_at": "",
+        "booked_at": "",
+        "verification_required": "TRUE",
+        "original_link_sent_at": ""
+      },
+      "set": {
+        "property_key": "1039-steelchase-lane",
+        "cal_link": "booking.rentingfreedom.com/rentingfreedom/1039-steelchase-lane",
+        "match_status": "matched",
+        "link_sent": "skipped_duplicate"
+      }
+    },
+    {
+      "row": 536,
+      "event_id": "2634",
+      "action": "match",
+      "why": "3232 Haley Cummings: Trash, no phone; gated anyway",
+      "before": {
+        "_row": 536,
+        "person_id": "3232",
+        "property_key": "",
+        "cal_link": "",
+        "inquired_at": "2026-12-04T04:37:27Z",
+        "link_sent": "FALSE",
+        "link_sent_at": "",
+        "source": "Zillow Rentals",
+        "event_id": "2634",
+        "property_address": "1039 Steelechase Ln",
+        "match_status": "unmatched",
+        "phone": "",
+        "email": "3uyxy9ph8aea8i2re1fj5ug1n8t@convo.zillow.com",
+        "alert_sent": "",
+        "booking_reminder_count": "",
+        "booking_reminder_last_at": "",
+        "booked_at": "",
+        "verification_required": "TRUE",
+        "original_link_sent_at": ""
+      },
+      "set": {
+        "property_key": "1039-steelchase-lane",
+        "cal_link": "booking.rentingfreedom.com/rentingfreedom/1039-steelchase-lane",
+        "match_status": "matched"
+      }
+    },
+    {
+      "row": 552,
+      "event_id": "2650",
+      "action": "match",
+      "why": "3249 Marcelina Novais De Oliveira: Cold; gated anyway",
+      "before": {
+        "_row": 552,
+        "person_id": "3249",
+        "property_key": "",
+        "cal_link": "",
+        "inquired_at": "2026-12-06T18:05:50Z",
+        "link_sent": "FALSE",
+        "link_sent_at": "",
+        "source": "Zillow Rentals",
+        "event_id": "2650",
+        "property_address": "1039 Steelechase Ln",
+        "match_status": "unmatched",
+        "phone": "",
+        "email": "5tq1u3zaaw03i2vpxqj6k1x3z5@convo.zillow.com",
+        "alert_sent": "",
+        "booking_reminder_count": "",
+        "booking_reminder_last_at": "",
+        "booked_at": "",
+        "verification_required": "TRUE",
+        "original_link_sent_at": ""
+      },
+      "set": {
+        "property_key": "1039-steelchase-lane",
+        "cal_link": "booking.rentingfreedom.com/rentingfreedom/1039-steelchase-lane",
+        "match_status": "matched"
+      }
+    },
+    {
+      "row": 557,
+      "event_id": "2654",
+      "action": "match",
+      "why": "3213 Maida Maury: newest row (Cold + No Response Trash, gated anyway)",
+      "before": {
+        "_row": 557,
+        "person_id": "3213",
+        "property_key": "",
+        "cal_link": "",
+        "inquired_at": "2026-12-07T23:08:35Z",
+        "link_sent": "FALSE",
+        "link_sent_at": "",
+        "source": "Zillow Rentals",
+        "event_id": "2654",
+        "property_address": "1039 Steelechase Ln",
+        "match_status": "unmatched",
+        "phone": "18439260679",
+        "email": "1ktc6g85p332pi3ew6axghrk2pm@convo.zillow.com",
+        "alert_sent": "",
+        "booking_reminder_count": "",
+        "booking_reminder_last_at": "",
+        "booked_at": "",
+        "verification_required": "TRUE",
+        "original_link_sent_at": ""
+      },
+      "set": {
+        "property_key": "1039-steelchase-lane",
+        "cal_link": "booking.rentingfreedom.com/rentingfreedom/1039-steelchase-lane",
+        "match_status": "matched"
+      }
+    },
+    {
+      "row": 568,
+      "event_id": "2676",
+      "action": "match",
+      "why": "3269 Evelyn Matos (dup record): skipped_stage_gate kept",
+      "before": {
+        "_row": 568,
+        "person_id": "3269",
+        "property_key": "",
+        "cal_link": "",
+        "inquired_at": "2026-12-10T21:21:03Z",
+        "link_sent": "skipped_stage_gate",
+        "link_sent_at": "",
+        "source": "Zillow Rentals",
+        "event_id": "2676",
+        "property_address": "1039 Steelechase Ln",
+        "match_status": "unmatched",
+        "phone": "",
+        "email": "2epknyj96mrdkivu0bme8amje4@convo.zillow.com",
+        "alert_sent": "",
+        "booking_reminder_count": "",
+        "booking_reminder_last_at": "",
+        "booked_at": "",
+        "verification_required": "TRUE",
+        "original_link_sent_at": ""
+      },
+      "set": {
+        "property_key": "1039-steelchase-lane",
+        "cal_link": "booking.rentingfreedom.com/rentingfreedom/1039-steelchase-lane",
+        "match_status": "matched"
+      }
+    },
+    {
+      "row": 589,
+      "event_id": "2719",
+      "action": "match",
+      "why": "3290 Eddie Harris: skipped_stage_gate kept, pending verification",
+      "before": {
+        "_row": 589,
+        "person_id": "3290",
+        "property_key": "",
+        "cal_link": "",
+        "inquired_at": "2026-12-13T23:37:03Z",
+        "link_sent": "skipped_stage_gate",
+        "link_sent_at": "",
+        "source": "Zillow Rentals",
+        "event_id": "2719",
+        "property_address": "1039 Steelechase Ln",
+        "match_status": "unmatched",
+        "phone": "",
+        "email": "35v5xdsk6jajti4yxnfg22405vx@convo.zillow.com",
+        "alert_sent": "",
+        "booking_reminder_count": "",
+        "booking_reminder_last_at": "",
+        "booked_at": "",
+        "verification_required": "TRUE",
+        "original_link_sent_at": ""
+      },
+      "set": {
+        "property_key": "1039-steelchase-lane",
+        "cal_link": "booking.rentingfreedom.com/rentingfreedom/1039-steelchase-lane",
+        "match_status": "matched"
+      }
+    },
+    {
+      "row": 593,
+      "event_id": "2723",
+      "action": "duplicate",
+      "why": "3294 Latoya Gavins: older of two unsent rows (2743 kept)",
+      "before": {
+        "_row": 593,
+        "person_id": "3294",
+        "property_key": "",
+        "cal_link": "",
+        "inquired_at": "2026-12-14T16:26:27Z",
+        "link_sent": "FALSE",
+        "link_sent_at": "",
+        "source": "Zillow Rentals",
+        "event_id": "2723",
+        "property_address": "1039 Steelechase Ln",
+        "match_status": "unmatched",
+        "phone": "",
+        "email": "3f7kwz840ew95i2sw8kd8mhdtgr@convo.zillow.com",
+        "alert_sent": "",
+        "booking_reminder_count": "",
+        "booking_reminder_last_at": "",
+        "booked_at": "",
+        "verification_required": "TRUE",
+        "original_link_sent_at": ""
+      },
+      "set": {
+        "property_key": "1039-steelchase-lane",
+        "cal_link": "booking.rentingfreedom.com/rentingfreedom/1039-steelchase-lane",
+        "match_status": "matched",
+        "link_sent": "skipped_duplicate"
+      }
+    },
+    {
+      "row": 594,
+      "event_id": "2724",
+      "action": "duplicate",
+      "why": "3268 Evelyn Matos: already sent by hand and booked (manual-booking row)",
+      "before": {
+        "_row": 594,
+        "person_id": "3268",
+        "property_key": "",
+        "cal_link": "",
+        "inquired_at": "2026-12-14T17:58:01Z",
+        "link_sent": "FALSE",
+        "link_sent_at": "",
+        "source": "Zillow Rentals",
+        "event_id": "2724",
+        "property_address": "1039 Steelechase Ln",
+        "match_status": "unmatched",
+        "phone": "18437511610",
+        "email": "4pwfj0x7cuud2i4b7a52qpv4ane@convo.zillow.com",
+        "alert_sent": "",
+        "booking_reminder_count": "",
+        "booking_reminder_last_at": "",
+        "booked_at": "",
+        "verification_required": "TRUE",
+        "original_link_sent_at": ""
+      },
+      "set": {
+        "property_key": "1039-steelchase-lane",
+        "cal_link": "booking.rentingfreedom.com/rentingfreedom/1039-steelchase-lane",
+        "match_status": "matched",
+        "link_sent": "skipped_duplicate"
+      }
+    },
+    {
+      "row": 608,
+      "event_id": "2742",
+      "action": "match",
+      "why": "3310 Ashlie Nicole Perez: pending verification",
+      "before": {
+        "_row": 608,
+        "person_id": "3310",
+        "property_key": "",
+        "cal_link": "",
+        "inquired_at": "2026-12-16T04:11:16Z",
+        "link_sent": "FALSE",
+        "link_sent_at": "",
+        "source": "Zillow Rentals",
+        "event_id": "2742",
+        "property_address": "1039 Steelechase Ln",
+        "match_status": "unmatched",
+        "phone": "",
+        "email": "55va8m8sfxq1zi1rn4brr1bryqv@convo.zillow.com",
+        "alert_sent": "",
+        "booking_reminder_count": "",
+        "booking_reminder_last_at": "",
+        "booked_at": "",
+        "verification_required": "TRUE",
+        "original_link_sent_at": ""
+      },
+      "set": {
+        "property_key": "1039-steelchase-lane",
+        "cal_link": "booking.rentingfreedom.com/rentingfreedom/1039-steelchase-lane",
+        "match_status": "matched"
+      }
+    },
+    {
+      "row": 611,
+      "event_id": "2743",
+      "action": "match",
+      "why": "3294 Latoya Gavins: newest row, pending verification",
+      "before": {
+        "_row": 611,
+        "person_id": "3294",
+        "property_key": "",
+        "cal_link": "",
+        "inquired_at": "2026-12-16T17:27:45Z",
+        "link_sent": "FALSE",
+        "link_sent_at": "",
+        "source": "Zillow Rentals",
+        "event_id": "2743",
+        "property_address": "1039 Steelechase Ln",
+        "match_status": "unmatched",
+        "phone": "18436099006",
+        "email": "3f7kwz840ew95i2sw8kd8mhdtgr@convo.zillow.com",
+        "alert_sent": "",
+        "booking_reminder_count": "",
+        "booking_reminder_last_at": "",
+        "booked_at": "",
+        "verification_required": "TRUE",
+        "original_link_sent_at": ""
+      },
+      "set": {
+        "property_key": "1039-steelchase-lane",
+        "cal_link": "booking.rentingfreedom.com/rentingfreedom/1039-steelchase-lane",
+        "match_status": "matched"
+      }
+    }
+  ],
+  "appended": [
+    {
+      "person_id": "3333",
+      "property_key": "1039-steelchase-lane",
+      "cal_link": "booking.rentingfreedom.com/rentingfreedom/1039-steelchase-lane",
+      "inquired_at": "2026-12-18T08:13:39.353Z",
+      "link_sent": "FALSE",
+      "source": "Zillow Rental Application",
+      "event_id": "application-1a28835e789d0469",
+      "property_address": "1039 Steelechase Ln",
+      "match_status": "matched",
+      "why": "3333 Ebony Davis: applied 12-18, pending verification, no Steelchase row"
+    }
+  ]
+}

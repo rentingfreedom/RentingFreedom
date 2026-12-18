@@ -440,6 +440,18 @@ collisions. Existing unmatched rows are not backfilled by the script.
 and prints live impact first), backup `n8n/BEFORE-address-pointe-fold/`.
 `address-suffix-fold-verify.mjs` still applies.
 
+**Steelechase too — `ADDRESS_STEELECHASE_FOLD_MARKER` (2026-12-18).** Zillow spells
+Properties' `1039 Steelchase Lane` as `1039 Steelechase Ln`, so 11 inquiries and 6
+applications (11/30–12/18) were `unmatched`. Not a suffix: a one-street spelling alias,
+`steelechase→steelchase`, in the same fold map and the same two nodes. **Put the next
+street misspelling in that map too.** 0 new Properties collisions. Backfilled the same
+day by `scripts/_oneoff-2026-12-18-steelechase-backfill.mjs` (journal
+`n8n/BEFORE-2026-12-18-steelechase-backfill/`): rows matched, `link_sent` left as-is,
+4 rows marked `skipped_duplicate` (an older twin, or a lead already sent the link by
+hand), one application row added. Nobody was verified and unserved, so nothing was sent.
+`node scripts/n8n-fix-address-steelechase-fold.mjs [--apply] [--revert --apply]`, backup
+`n8n/BEFORE-address-steelechase-fold/`.
+
 ### Append-race fix — verify-and-retry (2026-08-05)
 
 Two inquiry events ~800ms apart produced only **one row**, and a lost row here means the
